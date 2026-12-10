@@ -92,6 +92,10 @@ describe('courbes des indicateurs : mise en forme', () => {
     expect(plain(formatSeriesValue(2_500_000, 'fcfa', true))).toBe('2,5 M');
     expect(plain(formatSeriesValue(800, 'fcfa', true))).toBe('800');
     expect(formatSeriesValue(75, 'seconds')).toBe('1 min 15 s');
+    expect(plain(formatSeriesValue(1_250_000_000, 'bytes'))).toBe('1,25 Go');
+    expect(plain(formatSeriesValue(1_250_000_000, 'bytes', true))).toBe('1,3 Go');
+    expect(plain(formatSeriesValue(1.25, 'credits'))).toBe('1,25');
+    expect(plain(formatSeriesValue(1.25, 'hours'))).toBe('1,25 h');
   });
 
   it('jours en français', () => {

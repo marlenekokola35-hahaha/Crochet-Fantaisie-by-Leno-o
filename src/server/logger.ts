@@ -15,3 +15,7 @@ export function logInfo(event: string, context: Record<string, unknown> = {}): v
   console.info(JSON.stringify({ level: 'info', event, ...context, time: new Date().toISOString() }));
 }
 
+export function logWarn(event: string, context: Record<string, unknown> = {}): void {
+  console.warn(JSON.stringify({ level: 'warn', event, ...context, time: new Date().toISOString() }));
+}
+

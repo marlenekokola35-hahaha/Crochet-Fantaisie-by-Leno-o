@@ -234,7 +234,7 @@ export interface ServiceView {
 export interface HistorySeries {
   key: string;
   label: string;
-  unit: 'bytes' | 'count' | 'decimal';
+  unit: UsageUnit;
   points: SeriesPoint[];
 }
 
@@ -265,8 +265,6 @@ export function isStaleSnapshot(takenAt: Date, now: Date): boolean {
   return now.getTime() - takenAt.getTime() > MONITORING_STALE_AFTER_HOURS * HOUR_MS;
 }
 
-const chartUnit = (unit: UsageUnit): HistorySeries['unit'] => (unit === 'bytes' ? 'bytes' : unit === 'count' ? 'count' : 'decimal');
-
 /** Courbe d'une métrique : le dernier relevé de chaque jour ; un jour sans relevé reprend le précédent (ce sont des cumuls). */
 export function buildSeries(rows: readonly SnapshotRow[], now: Date): HistorySeries[] {
   const keys = lastDayKeys(now, MONITORING_HISTORY_DAYS);
@@ -295,7 +293,7 @@ export function buildSeries(rows: readonly SnapshotRow[], now: Date): HistorySer
       if (measured !== undefined) carry = measured;
       points.push({ day, value: carry });
     }
-    series.push({ key, label: `${SERVICE_SHORT_LABELS[service]} · ${definition.label}`, unit: chartUnit(definition.unit), points });
+    series.push({ key, label: `${SERVICE_SHORT_LABELS[service]} · ${definition.label}`, unit: definition.unit, points });
   }
   const order = (entry: HistorySeries) => {
     const [service, metric] = entry.key.split(':') as [ServiceKey, string];
