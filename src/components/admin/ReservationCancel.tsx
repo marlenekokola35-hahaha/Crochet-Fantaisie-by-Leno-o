@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { adminApi } from '@/lib/admin-api';
 import { formatFcfa } from '@/lib/money';
 import { parseAmount } from '@/lib/rental/desk/display';
-import { PAYMENT_METHODS, PAYMENT_METHOD_LABELS, type RentalPaymentMethodValue } from '@/lib/rental/desk/labels';
+import { PAYMENT_METHODS, PAYMENT_METHOD_LABELS, type ManualRentalPaymentMethodValue } from '@/lib/rental/desk/labels';
 import type { CancelProposalView } from '@/lib/rental/desk/views';
 import { useAdminAction } from './use-admin-action';
 
@@ -25,7 +25,7 @@ export function ReservationCancel({ reservationId, proposal, hasMadeToMeasure }:
   const [down, setDown] = useState(String(proposal.downPaymentRefund));
   const [deposit, setDeposit] = useState(String(proposal.depositRefund));
   const [extra, setExtra] = useState('0');
-  const [method, setMethod] = useState<RentalPaymentMethodValue>('WAVE');
+  const [method, setMethod] = useState<ManualRentalPaymentMethodValue>('WAVE');
   const [adjustment, setAdjustment] = useState('');
   const [localError, setLocalError] = useState<string | null>(null);
 
@@ -93,7 +93,7 @@ export function ReservationCancel({ reservationId, proposal, hasMadeToMeasure }:
         </div>
         <div className="field">
           <label htmlFor="cancel-method">Rendu par</label>
-          <select id="cancel-method" value={method} onChange={(event) => setMethod(event.target.value as RentalPaymentMethodValue)}>
+          <select id="cancel-method" value={method} onChange={(event) => setMethod(event.target.value as ManualRentalPaymentMethodValue)}>
             {PAYMENT_METHODS.map((value) => (
               <option key={value} value={value}>
                 {PAYMENT_METHOD_LABELS[value]}

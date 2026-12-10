@@ -89,6 +89,7 @@ export type ChargeKind = (typeof CHARGE_KINDS)[number];
 export type RentalPaymentMethodValue = 'WAVE' | 'ORANGE_MONEY' | 'MTN_MONEY' | 'MOOV_MONEY' | 'CASH' | 'OTHER' | 'SASPAY';
 /** Moyens qu'on SAISIT à la main : « SasPay » n'en fait pas partie (un paiement en ligne s'inscrit seul, après vérification). */
 export const PAYMENT_METHODS = ['WAVE', 'ORANGE_MONEY', 'MTN_MONEY', 'MOOV_MONEY', 'CASH', 'OTHER'] as const satisfies readonly RentalPaymentMethodValue[];
+export type ManualRentalPaymentMethodValue = (typeof PAYMENT_METHODS)[number];
 export const PAYMENT_METHOD_LABELS: Record<RentalPaymentMethodValue, string> = {
   WAVE: 'Wave',
   ORANGE_MONEY: 'Orange Money',

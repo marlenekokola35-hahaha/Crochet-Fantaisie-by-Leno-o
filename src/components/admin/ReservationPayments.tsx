@@ -4,7 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { adminApi } from '@/lib/admin-api';
 import { formatFcfa } from '@/lib/money';
 import { parseAmount, shortDateTime, todayInputValue } from '@/lib/rental/desk/display';
-import { MANUAL_PAYMENT_KINDS, PAYMENT_KIND_LABELS, PAYMENT_METHODS, PAYMENT_METHOD_LABELS, type ManualPaymentKind, type RentalPaymentMethodValue } from '@/lib/rental/desk/labels';
+import { MANUAL_PAYMENT_KINDS, PAYMENT_KIND_LABELS, PAYMENT_METHODS, PAYMENT_METHOD_LABELS, type ManualPaymentKind, type ManualRentalPaymentMethodValue } from '@/lib/rental/desk/labels';
 import type { LedgerView, PaymentView } from '@/lib/rental/desk/views';
 import { useAdminAction } from './use-admin-action';
 
@@ -49,7 +49,7 @@ export function ReservationPayments({ reservationId, ledger, payments, locked }:
   const action = useAdminAction((body: Parameters<typeof adminApi.reservations.act>[1]) => adminApi.reservations.act(reservationId, body));
   const [kind, setKind] = useState<ManualPaymentKind>(() => defaultKind(ledger));
   const [amount, setAmount] = useState(() => String(suggested(defaultKind(ledger), ledger) || ''));
-  const [method, setMethod] = useState<RentalPaymentMethodValue>('WAVE');
+  const [method, setMethod] = useState<ManualRentalPaymentMethodValue>('WAVE');
   const [receivedOn, setReceivedOn] = useState('');
   const [providerRef, setProviderRef] = useState('');
   const [note, setNote] = useState('');
@@ -208,7 +208,7 @@ export function ReservationPayments({ reservationId, ledger, payments, locked }:
             </div>
             <div className="field">
               <label htmlFor="pay-method">Mode</label>
-              <select id="pay-method" value={method} onChange={(event) => setMethod(event.target.value as RentalPaymentMethodValue)}>
+              <select id="pay-method" value={method} onChange={(event) => setMethod(event.target.value as ManualRentalPaymentMethodValue)}>
                 {PAYMENT_METHODS.map((value) => (
                   <option key={value} value={value}>
                     {PAYMENT_METHOD_LABELS[value]}

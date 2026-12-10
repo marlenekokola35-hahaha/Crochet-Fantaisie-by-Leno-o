@@ -5,14 +5,12 @@ import { adminApi } from '@/lib/admin-api';
 import { formatFcfa } from '@/lib/money';
 import { CREATION_PAYMENT_KINDS, CREATION_PAYMENT_KIND_LABELS, type CreationPaymentKindValue } from '@/lib/rental/desk/creation';
 import { parseAmount, shortDateTime, todayInputValue } from '@/lib/rental/desk/display';
-import { PAYMENT_METHODS, PAYMENT_METHOD_LABELS, type RentalPaymentMethodValue } from '@/lib/rental/desk/labels';
+import { PAYMENT_METHODS, PAYMENT_METHOD_LABELS, type ManualRentalPaymentMethodValue, type RentalPaymentMethodValue } from '@/lib/rental/desk/labels';
 import type { CreationDetailView } from '@/lib/rental/desk/views';
 import type { CreationActionPayload } from '@/lib/validation/creation.schema';
 import { useAdminAction } from './use-admin-action';
 
 type Transition = CreationDetailView['transitions'][number];
-type ManualPaymentMethod = (typeof PAYMENT_METHODS)[number];
-
 export function CreationActions({ order }: { order: CreationDetailView }) {
   const action = useAdminAction((body: CreationActionPayload) => adminApi.creations.act(order.id, body));
   const closed = order.status === 'CLOSED' || order.status === 'CANCELLED';
@@ -24,7 +22,7 @@ export function CreationActions({ order }: { order: CreationDetailView }) {
 
   const [kind, setKind] = useState<CreationPaymentKindValue>(defaultKind);
   const [amount, setAmount] = useState(() => suggest(defaultKind));
-  const [method, setMethod] = useState<ManualPaymentMethod>('WAVE');
+  const [method, setMethod] = useState<ManualRentalPaymentMethodValue>('WAVE');
   const [receivedOn, setReceivedOn] = useState('');
   const [note, setNote] = useState('');
   const [localError, setLocalError] = useState<string | null>(null);
@@ -162,7 +160,7 @@ export function CreationActions({ order }: { order: CreationDetailView }) {
               </div>
               <div className="field">
                 <label htmlFor="cpay-method">Mode</label>
-                <select id="cpay-method" value={method} onChange={(event) => setMethod(event.target.value as ManualPaymentMethod)}>
+                <select id="cpay-method" value={method} onChange={(event) => setMethod(event.target.value as ManualRentalPaymentMethodValue)}>
                   {PAYMENT_METHODS.map((value) => (
                     <option key={value} value={value}>
                       {PAYMENT_METHOD_LABELS[value]}

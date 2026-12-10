@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { adminApi } from '@/lib/admin-api';
 import { formatFcfa } from '@/lib/money';
 import { dateTime, parseAmount, plural } from '@/lib/rental/desk/display';
-import { PAYMENT_KIND_LABELS, PAYMENT_METHODS, PAYMENT_METHOD_LABELS, type RentalPaymentMethodValue } from '@/lib/rental/desk/labels';
+import { PAYMENT_KIND_LABELS, PAYMENT_METHODS, PAYMENT_METHOD_LABELS, type ManualRentalPaymentMethodValue } from '@/lib/rental/desk/labels';
 import type { LedgerView, SettlementView } from '@/lib/rental/desk/views';
 import { useAdminAction } from './use-admin-action';
 
@@ -43,7 +43,7 @@ export function ReservationSettlement({ reservationId, settlement, ledger }: Pro
     })),
   );
   const [confirming, setConfirming] = useState(false);
-  const [method, setMethod] = useState<RentalPaymentMethodValue>('WAVE');
+  const [method, setMethod] = useState<ManualRentalPaymentMethodValue>('WAVE');
   const [localError, setLocalError] = useState<string | null>(null);
 
   const total = drafts.reduce((sum, draft) => sum + (parseAmount(draft.amount) ?? 0), 0);
@@ -167,7 +167,7 @@ export function ReservationSettlement({ reservationId, settlement, ledger }: Pro
               <div className="inline-form">
                 <div className="field">
                   <label htmlFor="refund-method">Rendue par</label>
-                  <select id="refund-method" value={method} onChange={(event) => setMethod(event.target.value as RentalPaymentMethodValue)}>
+                  <select id="refund-method" value={method} onChange={(event) => setMethod(event.target.value as ManualRentalPaymentMethodValue)}>
                     {PAYMENT_METHODS.map((value) => (
                       <option key={value} value={value}>
                         {PAYMENT_METHOD_LABELS[value]}
