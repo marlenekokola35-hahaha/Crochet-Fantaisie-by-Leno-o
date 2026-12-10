@@ -1,0 +1,35 @@
+MANIFESTE — crochet-fantaisie-v0_8-lot-H-fichiers-modifies.zip
+Généré le 2026-12-07 · base : crochet-fantaisie-v0_7-projet-complet.zip
+
+Ce zip contient UNIQUEMENT les fichiers nouveaux ou modifiés par le lot H (Infrastructure), avec leur chemin d'origine : à dézipper À LA RACINE du projet,
+en acceptant d'écraser. Aucun secret (.env*), aucun dossier généré. Rien n'est supprimé.
+
+CE QU'IL FAIT : page /admin/infrastructure (propriétaire) : consommation de Neon, Cloudinary et Resend, anneaux, historique de 30 jours, alertes par e-mail,
+bouton « Actualiser » ; une seule tâche quotidienne /api/cron/daily (expiration des demandes, collecte, e-mails, rétention). Repris de Meëra (boutique-23.zip, lot 4).
+
+NOUVEAUX (33)
+  src/lib/constants/service-limits.ts · src/lib/monitoring/{metrics,levels,format,donut}.ts
+  src/server/services/monitoring.service.ts · src/server/services/monitoring/{neon,cloudinary,resend,http,types,index}.ts · src/server/services/daily-job.service.ts
+  src/app/api/cron/daily/route.ts · src/app/api/v1/admin/monitoring/refresh/route.ts
+  src/app/admin/(protege)/infrastructure/page.tsx · src/components/admin/infrastructure/{RefreshButton,ServiceCard,SplitBlock,UsageBar,UsageDonut,UsageHistory,UsageOverview}.tsx
+  tests/unit/{daily-job,donut,monitoring-email,monitoring-levels,monitoring.collectors,monitoring.routes,monitoring.service,notifications.monitor}.test.ts
+  tests/unit/infrastructure-render.test.tsx · docs/MONITORING.md
+
+MODIFIÉS (ajouts, sauf mention)
+  prisma/schema.prisma            enum ServiceName, enum UsageSource, tables ServiceUsageSnapshot et ServiceAlert, valeur MONITOR_ALERT de EmailType
+  vercel.json                     ⚠ la tâche planifiée devient /api/cron/daily (6 h UTC) à la place de /api/cron/send-emails
+  tests/unit/cron.route.test.ts   ⚠ attend désormais /api/cron/daily dans vercel.json
+  src/server/services/notifications.service.ts, email-templates.ts   e-mail d'alerte de surveillance (MONITOR_ALERT) et envoi immédiat
+  src/components/admin/AdminNav.tsx   entrée « Infrastructure » (propriétaire seulement)
+  src/lib/admin-api.ts, src/lib/constants/audit.ts, src/lib/env.ts, .env.example   appel « Actualiser », actions d'audit, NEON_API_KEY et NEON_PROJECT_ID (facultatives)
+  docs/ETAT-DU-PROJET.md, README.md
+
+À FAIRE CHEZ VOUS
+  1. Appliquer le schéma : npx prisma migrate dev (ou la migration `init` quand elle sera créée) puis npx prisma generate.
+  2. Définir CRON_SECRET sur Vercel ; facultatif : NEON_API_KEY, NEON_PROJECT_ID.
+  3. npm run typecheck && npm test (le vrai Vitest n'a jamais tourné sur ce lot).
+  4. Ouvrir /admin/infrastructure avec le compte propriétaire, cliquer « Actualiser » : les API Neon et Cloudinary n'ont pas été appelées pour de vrai.
+  5. Vérifier l'adresse e-mail de notification des paramètres (sans elle, aucune alerte n'est envoyée).
+
+PAS ENCORE TOUCHÉ : lot A (formulaire de demande, teaser, branchements, migration init) · B (SasPay) · C (e-mails à la cliente) · D (vidéos et liens) ·
+E (promotions) · F (newsletter) · G (analytique du parcours) · I (vidéo au scroll) · accueil complet · recette et lancement.

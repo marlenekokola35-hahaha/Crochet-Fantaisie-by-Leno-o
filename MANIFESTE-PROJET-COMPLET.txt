@@ -1,0 +1,30 @@
+MANIFESTE — crochet-fantaisie-v0_9-projet-complet.zip
+Généré le 2026-12-07 · plan de modification : maj 11 · cahier des charges : v1.11 (à passer en v1.12, voir le plan)
+
+VERSION 0.9 (lots A et B) : crochet-fantaisie-v0_7-projet-complet.zip + crochet-fantaisie-v0_9-fichiers-modifies.zip. LOT A : nom et prénom, commune puis quartier, GPS facultatif, teaser retiré, aide à la migration. LOT B : paiement en ligne de l'acompte par SasPay (inactif sans clés ; guide docs/PAIEMENT-EN-LIGNE.md).
+GPS facultatif, teaser retiré, aide à la migration de la contrainte). Détail : docs/ETAT-DU-PROJET.md, section « v0.8 — lot A ». Ce qui suit décrit la fusion v0.7 (historique).
+
+CE ZIP EST LE PROJET COMPLET, à dézipper dans un dossier vide (il crée `crochet-fantaisie/`).
+Il assemble, dans l'ordre : crochet-fantaisie-v0_2.zip (qui contient déjà la v0.1), puis les livraisons v0.3, v0.4, v0.5 (étape 7), v0.6 et v0.7.
+603 fichiers. Aucun secret (.env*), aucun `node_modules`, aucun `.next`. Les anciens manifestes et documents remplacés ont été retirés.
+
+CORRECTIONS APPORTÉES À LA FUSION (par rapport à un simple empilement des zips)
+  1. src/content/faq.ts : la v0.6 avait écrasé ce fichier (FAQ boutique de Meëra, utilisée par tests/unit/delivery-delay.test.ts). Il est RESTAURÉ à l'identique ;
+     la FAQ de location est dans src/content/rental-faq.ts (fonction rentalFaqItems). Importeurs mis à jour : ContentViews.tsx, ContentParts.tsx,
+     src/lib/seo/content-json-ld.ts, src/app/(boutique)/faq/page.tsx, tests content-views et content-pages.
+  2. src/server/services/hold-expiry.service.ts : utilise le nombre renvoyé par releaseExpiredHolds et la même condition (holdUntil <= maintenant) ; test mis à jour.
+  3. tests/unit/contact-email.test.ts : la ligne de sujet attendait « Ma commande » ; le libellé du code est « Ma réservation » (src/content/landing.ts).
+  4. src/app/(boutique)/contact/page.tsx : commentaire corrigé (ContactForm existe : @/components/shop/ContactForm ; non branché, voir ETAT-DU-PROJET).
+  5. docs/ETAT-DU-PROJET.md (nouvelle section « Fusion complète ») et docs/plan_modification…maj_8.md (nom du fichier de contenu).
+
+À SAVOIR AVANT DE DÉPLOYER
+  - prisma/migrations n'existe pas : générer la migration `init` et transformer prisma/sql/occupation_no_overlap.sql en vraie migration
+    (docs/DEPLOIEMENT-AUTOMATIQUE.md, §« avant le premier déploiement ») ; sinon `prisma migrate deploy` ne crée aucune table.
+  - Rien n'a pu être exécuté ici : ni `npm install`, ni typecheck, ni build, ni le vrai Vitest. 96 des 123 fichiers de test passent sur un banc d'essai
+    hors ligne qui imite Vitest ; les 27 autres n'ont pas pu être jugés (voir ETAT-DU-PROJET). À faire chez vous :
+    npm install && npx prisma generate && npm run typecheck && npm test && npm run build
+  - Les branchements décrits dans docs/BRANCHEMENTS-v0.7.md (demande de réservation, accueil sans teaser, menu, pied de page, plan du site) ne sont PAS faits.
+  - Tâche planifiée : une seule par jour (Vercel Hobby). L'entrée */15 de l'étape 7 ne doit pas être ajoutée ; la route /api/cron/daily n'existe pas encore.
+
+DOCUMENTS : README.md · docs/ETAT-DU-PROJET.md · docs/BRANCHEMENTS-v0.7.md · docs/DEPLOIEMENT-AUTOMATIQUE.md · docs/RECETTE-ET-LANCEMENT.md · docs/VIDEO-SCROLL.md
+            docs/cahier_des_charges_crochet_fantaisie_v1_16.md · docs/plan_modification_code_meera_vers_crochet_fantaisie_maj_8.md · docs/flows/*.svg

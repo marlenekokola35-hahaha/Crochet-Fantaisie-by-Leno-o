@@ -1,0 +1,24 @@
+/* Titres de la charte Crochet Fantaisie : Cormorant Garamond en grandes majuscules, centrés, avec un petit surtitre (CDC §4.8).
+   Chargé APRÈS shop.css et ui.css : à spécificité égale, ces règles les remplacent. */
+.hero .hero-title { font-size: var(--text-hero); max-width: none; }
+
+.hero-title,
+.hero-title-main,
+.hero-title-script,
+.section > .container > h2,
+.container.section > h2,
+.section-head h2,
+.contact-intro h2,
+.category-title,
+.focus-grid h2,
+.about-block h2,
+.cta-body h2 {
+  font-family: var(--font-title);
+  font-weight: 500;
+  font-synthesis: none;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.05;
+}
+.section-head { text-align: center; }
+.section-kicker { font-family: var(--font-body); font-size: 0.875rem; color: var(--color-text-muted); text-align: center; margin: 0 0 var(--space-2); }

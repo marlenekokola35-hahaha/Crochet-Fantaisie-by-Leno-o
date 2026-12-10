@@ -1,0 +1,62 @@
+{
+  "brand/icon-192.png": {
+    "hash": "c2b061b88ce5dafd2c42ac55b8c1959d9d0d6efb810f1adf399aaeb59090f5fe",
+    "publicId": "crochet-fantaisie/public/brand/icon-192",
+    "resourceType": "image",
+    "updatedAt": "2026-12-10T12:58:53.659Z"
+  },
+  "brand/icon-512.png": {
+    "hash": "8cc86fd68275350491b27a3d0167b5d1901e58878bb9338c43ee2b419deff692",
+    "publicId": "crochet-fantaisie/public/brand/icon-512",
+    "resourceType": "image",
+    "updatedAt": "2026-12-10T12:58:56.934Z"
+  },
+  "brand/logo-crochet-fantaisie-512.jpg": {
+    "hash": "1f4e496cdd2009c92b2ae6bb9c75084ac9592d61b3b1732c12dfcacca8ba42cf",
+    "publicId": "crochet-fantaisie/public/brand/logo-crochet-fantaisie-512",
+    "resourceType": "image",
+    "updatedAt": "2026-12-10T12:58:58.388Z"
+  },
+  "brand/logo-crochet-fantaisie.jpg": {
+    "hash": "c244c890198cf3ae8511284f525edeeb7d376350fabdbd0e93973087ebf17522",
+    "publicId": "crochet-fantaisie/public/brand/logo-crochet-fantaisie",
+    "resourceType": "image",
+    "updatedAt": "2026-12-10T12:59:04.606Z"
+  },
+  "video/robe-16x9.mp4": {
+    "hash": "4df5794d15b3af66258a378a71d925ac44474ecbeafcf621210851bfd0ba68e9",
+    "publicId": "crochet-fantaisie/public/video/robe-16x9",
+    "resourceType": "video",
+    "updatedAt": "2026-12-10T12:59:15.463Z"
+  },
+  "video/robe-9x16.mp4": {
+    "hash": "c3c2273134fd6bd82fbb6edaed8bd65f189bc5ae478e9b7939baafc119a2d3bc",
+    "publicId": "crochet-fantaisie/public/video/robe-9x16",
+    "resourceType": "video",
+    "updatedAt": "2026-12-10T12:59:39.425Z"
+  },
+  "video/robe-fin.jpg": {
+    "hash": "56be2288fc581784d815966adab4664a86e73fdec5a22e6ea97d3c20fd4194a0",
+    "publicId": "crochet-fantaisie/public/video/robe-fin",
+    "resourceType": "image",
+    "updatedAt": "2026-12-10T12:59:40.184Z"
+  },
+  "video/robe-maille.jpg": {
+    "hash": "744febb761392f013f878ccf924c10529bbd75d261746956dc4dd38d1ecee270",
+    "publicId": "crochet-fantaisie/public/video/robe-maille",
+    "resourceType": "image",
+    "updatedAt": "2026-12-10T12:59:41.626Z"
+  },
+  "video/robe-poster-16x9.jpg": {
+    "hash": "7cb5fef208798341165794c989eb8e9c241eae558d8849cbfda0e2f03e0c298c",
+    "publicId": "crochet-fantaisie/public/video/robe-poster-16x9",
+    "resourceType": "image",
+    "updatedAt": "2026-12-10T12:59:42.594Z"
+  },
+  "video/robe-poster.jpg": {
+    "hash": "da95c7672648698564bfd46af6c4350fc837ce3670c54af5e9e6c7e5c85437fd",
+    "publicId": "crochet-fantaisie/public/video/robe-poster",
+    "resourceType": "image",
+    "updatedAt": "2026-12-10T12:59:44.004Z"
+  }
+}

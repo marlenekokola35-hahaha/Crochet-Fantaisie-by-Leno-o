@@ -1,0 +1,98 @@
+/* Mise en page éditoriale « luxe minimal » (décision du 10 déc. 2026, référence : maquette fournie).
+   Deux colonnes : à gauche, une PETITE marge qui porte le titre de la section, en très grand, un ou deux mots ;
+   à droite, la GRANDE marge : petits textes, justifiés, avec beaucoup d'air. Fond vert profond (le « noir » de la marque) ou ivoire.
+   Or : filets et détails sur vert seulement (jamais en texte sur ivoire, contraste 2,2:1). Aucun effet d'entrée : le calme est le parti pris. */
+
+.ed {
+  --ed-bg: var(--color-green, #0c2014);
+  --ed-fg: var(--color-ivory, #f8f5ef);
+  --ed-line: rgb(197 161 91 / 0.55);
+  --ed-muted: rgb(248 245 239 / 0.72);
+  background: var(--ed-bg);
+  color: var(--ed-fg);
+  padding-block: clamp(4rem, 12vw, 9rem);
+  padding-inline: clamp(1.25rem, 5vw, 4rem);
+}
+.ed--light {
+  --ed-bg: var(--color-ivory, #f8f5ef);
+  --ed-fg: var(--color-green, #0c2014);
+  --ed-line: rgb(12 32 20 / 0.28);
+  --ed-muted: rgb(12 32 20 / 0.72);
+}
+.ed__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); /* petite marge | grande marge, même sur téléphone */
+  column-gap: clamp(1rem, 4vw, 4rem);
+  align-items: start;
+  max-width: 90rem;
+  margin-inline: auto;
+}
+.ed__grid + .ed__grid { margin-top: clamp(4rem, 11vw, 9rem); padding-top: clamp(2rem, 5vw, 3.5rem); border-top: 1px solid var(--ed-line); }
+
+/* Titre : un ou deux mots, très grand. La taille suit la largeur de SA colonne (unités de conteneur), donc il ne déborde jamais. */
+.ed__head { container-type: inline-size; min-width: 0; }
+.ed__title {
+  margin: 0;
+  font-family: var(--font-title, 'Cormorant Garamond', Georgia, serif);
+  font-weight: 300;
+  font-size: clamp(1.7rem, 28cqi, 7.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  overflow-wrap: normal;
+  hyphens: manual;
+  color: inherit;
+}
+.ed__tag { display: block; margin: 0.9rem 0 0; font-family: var(--font-body); font-size: 0.75rem; letter-spacing: 0.04em; color: var(--ed-muted); }
+
+/* Grande marge : petit texte justifié. */
+.ed__body { min-width: 0; display: grid; gap: 1.5rem; font-family: var(--font-body); font-size: clamp(0.8125rem, 0.5vw + 0.74rem, 0.9375rem); line-height: 1.7; }
+.ed__body p { margin: 0; max-width: 38rem; text-align: left; hyphens: auto; text-wrap: pretty; color: var(--ed-fg); }
+@media (min-width: 48rem) { .ed__body p { text-align: justify; } } /* justifié seulement quand la colonne est assez large : pas de « rivières » sur téléphone */
+.ed__body p.ed__quiet { color: var(--ed-muted); font-size: 0.875em; max-width: 24rem; }
+.ed__figure { margin: 0; justify-self: end; width: min(100%, 15rem); }
+.ed__figure img { display: block; width: 100%; height: auto; aspect-ratio: 9 / 16; object-fit: cover; }
+.ed__link { justify-self: start; color: inherit; font-size: 0.8125rem; letter-spacing: 0.06em; text-decoration: none; padding-bottom: 0.2rem; border-bottom: 1px solid var(--ed-line); min-height: 44px; display: inline-flex; align-items: flex-end; }
+.ed__link:hover, .ed__link:focus-visible { border-bottom-color: var(--color-gold, #c5a15b); }
+.ed__link:focus-visible { outline: 2px solid var(--color-gold, #c5a15b); outline-offset: 4px; }
+
+/* Signature de page. */
+.ed__signature { margin: 0; font-family: var(--font-title, 'Cormorant Garamond', Georgia, serif); font-weight: 300; font-size: clamp(1.25rem, 3.2vw, 2rem); line-height: 1.25; max-width: 30rem; }
+
+/* Chiffres (bandeau de l'accueil). */
+.ed__stats { display: grid; gap: 1.75rem 2rem; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
+.ed__stat { display: grid; gap: 0.35rem; align-content: start; }
+.ed__stat-value { font-family: var(--font-title, 'Cormorant Garamond', Georgia, serif); font-weight: 300; font-size: clamp(2rem, 6vw, 3.75rem); line-height: 1; }
+.ed__stat-label { font-size: 0.8125rem; line-height: 1.5; color: var(--ed-muted); }
+
+/* Sections successives de MÊME ton : un seul grand vide, séparé par un filet. Deux tons différents gardent chacun leur marge entière. */
+.ed:not(.ed--light) + .ed:not(.ed--light),
+.ed--light + .ed--light { padding-top: 0; }
+.ed:not(.ed--light) + .ed:not(.ed--light) > .ed__grid,
+.ed--light + .ed--light > .ed__grid { padding-top: clamp(2rem, 5vw, 3.5rem); border-top: 1px solid var(--ed-line); }
+.ed__wide { max-width: 90rem; margin: clamp(2rem, 5vw, 3.5rem) auto 0; }
+
+/* Page entièrement éditoriale (À propos) : fond vert jusque sous l'en-tête translucide. */
+main#contenu:has(.ed-page) { padding-top: 0; background: var(--color-green, #0c2014); }
+.ed-page > .ed:first-child { padding-top: calc(var(--header-h, 72px) + clamp(3rem, 10vw, 7rem)); }
+.ed-page > .ed:first-child .ed__title { font-size: clamp(2.2rem, 30cqi, 9rem); }
+
+/* Grille des étapes (accueil, lot J). Une colonne sur téléphone, deux à partir de 1024 px (la grande marge est alors assez large). */
+.steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 clamp(1.5rem, 4vw, 3rem); margin: 0; padding: 0; list-style: none; }
+.steps__item { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr); column-gap: 0.75rem; padding: 1.25rem 0 1.5rem; border-top: 1px solid var(--ed-line); }
+.steps__num { grid-row: 1 / span 2; font-family: var(--font-title, 'Cormorant Garamond', Georgia, serif); font-weight: 300; font-size: 1.5rem; line-height: 1.1; }
+.steps__title { margin: 0; font-family: var(--font-title, 'Cormorant Garamond', Georgia, serif); font-weight: 500; font-size: clamp(1.25rem, 1.2vw + 0.9rem, 1.6rem); line-height: 1.15; }
+.steps__text { grid-column: 2; margin: 0.4rem 0 0; font-size: 0.8125rem; line-height: 1.65; color: var(--ed-fg); }
+@media (min-width: 64rem) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* Mise en avant au défilement : seulement quand le script a démarré (data-enhanced). 70 % garde un contraste ≥ 5,5:1 sur ivoire. */
+.steps[data-enhanced='true'] .steps__item { opacity: 0.7; transition: opacity 0.4s ease, border-color 0.4s ease; }
+.steps[data-enhanced='true'] .steps__item[data-active='true'] { opacity: 1; border-top-color: var(--color-gold-text, #7a5c24); }
+@media (prefers-reduced-motion: reduce) { .steps[data-enhanced='true'] .steps__item { transition: none; } }
+
+/* Lenis (équivalent de lenis.css) : appliqué seulement quand la bibliothèque est active sur l'accueil. */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: clip; }
+.lenis.lenis-smooth iframe { pointer-events: none; }
+/* Le titre reste visible pendant que les huit étapes défilent (section haute). */
+#etapes .ed__head { position: sticky; top: calc(var(--header-h, 72px) + 2rem); align-self: start; }

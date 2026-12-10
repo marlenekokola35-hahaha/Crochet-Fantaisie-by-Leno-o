@@ -1,0 +1,40 @@
+// Textes de l'accueil quand la réservation est fermée (valeur `0` de l'interrupteur). Le teaser avec liste d'attente est abandonné
+// (décision du 6 déc. 2026). Propositions à valider avec Leno'o (CDC §17.2, P-14 : accroche).
+export const TEASER = {
+  kicker: 'Crochet Fantaisie',
+  tagline: 'Chaque maille raconte une histoire.',
+  mark: 'By Leno’o',
+  title: 'Bientôt à Bouaké',
+  lead: 'Des robes événementielles confectionnées par Leno’o, à louer pour vos plus beaux moments. La réservation en ligne n’est pas ouverte pour le moment : écrivez-nous sur WhatsApp pour être prévenue de l’ouverture.',
+  /** Photo plein écran du héros (chemin dans public/). `null` tant que la vraie photo n'est pas fournie : fond vert du logo. */
+  heroImage: null as string | null,
+  whatsappLabel: 'Écrire sur WhatsApp',
+  contactId: 'contact',
+} as const;
+
+/**
+ * Accueil quand la réservation est ouverte (par défaut) : la landing complète (CDC §17.2) arrive à l'étape 8 ; d'ici là, le même
+ * écran d'accueil mène à la collection au lieu d'annoncer une ouverture déjà faite. Propositions de texte à valider avec Leno'o.
+ */
+export const OPEN_HOME = {
+  /** Accroche de marque (CDC §17.2, P-14 : à valider avec Leno'o). */
+  tagline: 'Chaque maille raconte une histoire.',
+  title: 'Robes événementielles à Bouaké',
+  lead: 'Des robes confectionnées par Leno’o, à louer pour vos plus beaux moments. Choisissez la vôtre, vérifiez ses dates libres et envoyez votre demande : la robe est livrée chez vous, à Bouaké.',
+  collectionLabel: 'Découvrir la collection',
+} as const;
+
+export const WAITLIST = {
+  title: 'Être prévenue de l’ouverture',
+  firstNameLabel: 'Prénom',
+  firstNamePlaceholder: 'Votre prénom',
+  phoneLabel: 'Numéro WhatsApp',
+  consent: 'J’accepte d’être contactée sur WhatsApp au sujet de l’ouverture de la collection. Mon numéro ne sert qu’à cela.',
+  submit: 'Me prévenir',
+  sending: 'Envoi…',
+  success: 'Merci ! Vous serez prévenue dès l’ouverture de la collection.',
+  error: 'L’envoi n’a pas abouti. Vérifiez votre connexion et réessayez.',
+  incomplete: 'Vérifiez les champs signalés.',
+  rateLimited: 'Trop de tentatives. Réessayez dans quelques minutes.',
+  unavailable: 'L’inscription est momentanément indisponible. Écrivez-nous sur WhatsApp.',
+} as const;

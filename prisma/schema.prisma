@@ -1,0 +1,1015 @@
+// ============================================================================
+// Boutique e-commerce — commandes confirmées via WhatsApp
+// Schéma Prisma v0.5 (MVP) — PostgreSQL (Neon) — aligné sur le cahier de cadrage v1.0
+//
+// Règles de conception (v6, niveau 2 « application web ») :
+//  - Argent en entiers (FCFA n'a pas de décimales) : jamais de Float.
+//  - Prix et totaux RECALCULÉS côté serveur depuis la base, jamais lus du navigateur.
+//  - Une commande est un instantané : noms et prix copiés dans OrderItem.
+//  - Les statuts sont des enums anglais ; les libellés français vivent dans le code
+//    (src/lib/constants/order-status.ts), pas en base.
+//
+// Livraison et paiement sont deux statuts SÉPARÉS : une commande peut être confirmée sans être payée.
+// Paiements : hors site pour l'instant (Wave). La vendeuse les saisit dans le back-office ;
+// chaque encaissement est une ligne `Payment`. Le futur webhook de paiement en ligne écrira
+// dans la même table (voir Payment.providerRef).
+// Reçu : une ligne `Receipt` par commande, avec les données FIGÉES à la création ; le PDF est
+// généré à la demande à partir de ces données et des paiements enregistrés.
+//
+// Les variantes et l’analytique propriétaire font désormais partie du MVP.
+// ============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL") // Neon : URL poolée
+  directUrl = env("DIRECT_URL")   // Neon : URL directe, utilisée par `prisma migrate`
+  // Prisma 7+ : url/directUrl se déclarent dans prisma.config.ts — à adapter selon ta version.
+}
+
+// ----------------------------------------------------------------------------
+// ENUMS
+// ----------------------------------------------------------------------------
+
+enum AdminRole {
+  OWNER // la vendeuse : tout, y compris paramètres et comptes
+  STAFF // peut traiter commandes et produits, pas les paramètres
+}
+
+// Statut de LIVRAISON, mis à jour à la main par la vendeuse.
+enum DeliveryStatus {
+  PENDING   // En attente : commande reçue, à vérifier
+  CONFIRMED // Confirmée : validée par la vendeuse
+  PREPARING // En préparation
+  SHIPPED   // En livraison : colis remis au livreur ou expédié
+  DELIVERED // Livrée : commande remise au client
+  CANCELLED // Annulée (restitue le stock si suivi)
+}
+
+// Statut de PAIEMENT, séparé de la livraison. Calculé par le service à partir des lignes
+// Payment ; REFUNDED et CANCELLED sont posés à la main.
+enum PaymentStatus {
+  TO_CONFIRM     // À confirmer : montant ou frais pas encore fixés
+  DEPOSIT_DUE    // Acompte attendu (Abidjan)
+  DEPOSIT_PAID   // Acompte reçu
+  PARTIALLY_PAID // Paiement partiel
+  PAID           // Paiement intégral reçu
+  REFUNDED       // Remboursé
+  CANCELLED      // Annulé
+}
+
+// Ce qu'enregistre une ligne de l'historique des changements.
+enum StatusKind {
+  DELIVERY
+  PAYMENT
+}
+
+enum OrderSource {
+  WEBSITE // commande passée sur le site
+  MANUAL  // saisie par la vendeuse (client venu par WhatsApp, par exemple)
+}
+
+enum ProductStatus {
+  DRAFT     // Brouillon : invisible pour les clients
+  PUBLISHED // Publié
+  ARCHIVED  // Archivé : retiré du site, conservé pour l'historique des commandes
+}
+
+enum SlugEntity {
+  PRODUCT
+  CATEGORY
+}
+
+enum PaymentMethod {
+  WAVE  // l'acompte passe toujours par Wave
+  CASH  // solde remis à la livraison
+  OTHER
+}
+
+enum PaymentKind {
+  DEPOSIT // acompte (Abidjan)
+  BALANCE // solde à la livraison (Abidjan)
+  FULL    // paiement intégral (hors Abidjan)
+  REFUND  // remboursement : se SOUSTRAIT du total encaissé
+}
+
+enum ZoneType {
+  ABIDJAN       // communes d'Abidjan : acompte + solde à la livraison
+  INTERIOR      // intérieur du pays : paiement intégral par Wave avant expédition
+  INTERNATIONAL // étranger : paiement intégral par Wave avant expédition
+}
+
+enum EmailType {
+  NEW_ORDER_SELLER         // alerte à la vendeuse
+  ORDER_RECEIVED_CUSTOMER  // accusé de réception au client (si email fourni)
+  STATUS_CHANGED_CUSTOMER  // changement de statut (si activé et email fourni)
+  NEW_VISITOR              // alerte d’arrivée analytics (consentement requis)
+  MONITOR_ALERT            // alerte de seuil de consommation d’un service (Neon, Cloudinary, Resend) — lot H
+}
+
+enum EmailStatus {
+  PENDING
+  PROCESSING
+  SENT
+  FAILED // abandon après le nombre maximal de tentatives
+}
+
+// ----------------------------------------------------------------------------
+// ADMIN : comptes et sessions
+// ----------------------------------------------------------------------------
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique // stocké en minuscules
+  passwordHash String // bcrypt — jamais le mot de passe en clair
+  role         AdminRole @default(OWNER)
+  isActive     Boolean   @default(true)
+
+  // Pas de compteur d'échecs ici : la limitation des tentatives passe par RateLimitBucket
+  // (par IP et par email, y compris pour les emails inconnus), sinon un verrouillage
+  // révélerait qu'un compte existe.
+  lastLoginAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions         AdminSession[]
+  statusChanges    OrderStatusHistory[]
+  recordedPayments Payment[]
+  auditLogs        AdminAuditLog[]
+}
+
+// Session opaque : le cookie contient un jeton aléatoire, la base ne garde que son hash.
+// Pourquoi en base plutôt qu'un cookie signé : une session se révoque (déconnexion partout,
+// changement de mot de passe, compte désactivé).
+model AdminSession {
+  id          String   @id @default(cuid())
+  tokenHash   String   @unique // sha256 du jeton
+  adminUserId String
+  adminUser   AdminUser @relation(fields: [adminUserId], references: [id], onDelete: Cascade)
+  userAgent   String?
+  expiresAt   DateTime
+  createdAt   DateTime @default(now())
+
+  @@index([adminUserId])
+  @@index([expiresAt])
+}
+
+model AdminAuditLog {
+  id          String     @id @default(cuid())
+  action      String
+  adminUserId String?
+  adminUser   AdminUser? @relation(fields: [adminUserId], references: [id], onDelete: SetNull)
+  details     Json?
+  createdAt   DateTime   @default(now())
+  @@index([createdAt])
+  @@index([action, createdAt])
+  @@index([adminUserId])
+}
+
+// ----------------------------------------------------------------------------
+// CATALOGUE
+// ----------------------------------------------------------------------------
+
+model Category {
+  id          String  @id @default(cuid())
+  name        String
+  slug        String  @unique // /categorie/[slug]
+  description String? @db.Text
+  // Image de la carte « Collection » de la landing (URL + identifiant Cloudinary).
+  imageUrl      String?
+  imagePublicId String?
+  // Couleur de la section sticky de la catégorie sur la landing (#RRGGBB). La couleur du texte est
+  // calculée pour rester lisible (contraste), jamais choisie à la main.
+  accentColor   String?
+  position      Int     @default(0)
+  // Archivée : masquée du site, jamais supprimée si des commandes historiques s'y rattachent.
+  isArchived Boolean @default(false)
+
+  products  Product[]
+  redirects SlugRedirect[]
+}
+
+model Product {
+  id          String  @id @default(cuid())
+  name        String
+  slug        String  @unique // /produit/[slug]
+  description String  @db.Text
+  // Caractéristiques / composition, une ligne par entrée. Données structurées :
+  // l'assistant IA pourra les lire plus tard sans parser du texte libre.
+  characteristics String[]
+  usageAdvice     String?  @db.Text
+
+  price Int // FCFA, entier. Une seule devise au lancement : la devise vit dans StoreSettings.
+  // Prix promotionnel facultatif, toujours < price. S'il existe, c'est LUI que le client paie :
+  // le serveur facture `salePrice ?? price`.
+  salePrice Int?
+  // Libellé affiché devant les options lorsqu’un produit possède plusieurs variantes.
+  optionLabel String @default("Option")
+  // Poids en grammes (affiché en g ou en kg dans l'interface).
+  weightGrams Int?
+  // Référence interne facultative.
+  sku String? @unique
+  // null = stock non suivi (jamais « épuisé ») ; sinon décrémenté de façon atomique à la commande.
+  stock Int?
+
+  status    ProductStatus @default(DRAFT)
+  sortOrder Int           @default(0)
+  // « Mis en avant » : alimente la section Best-sellers de la landing (choix de la vendeuse).
+  isFeatured Boolean @default(false)
+  // Date de PREMIÈRE publication, posée une seule fois : sert au badge « Nouveau » (30 jours ou moins).
+  publishedAt DateTime?
+
+  // SEO : si vides, le site génère un titre et une méta-description à partir du nom et de la description.
+  seoTitle        String?
+  metaDescription String?
+
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  // --- Location de robes (CDC §9.2). Tous ces champs sont facultatifs : le code de vente de la boutique d'origine reste valable (V2). ---
+  kind                ProductKind     @default(RENTAL) // RENTAL en V1 ; SALE et QUOTE en V2 (P-17)
+  audience            ProductAudience @default(WOMEN) // MEN : V2
+  reference           String?         @unique // R001…
+  price24h            Int? // FCFA, location événement pour 24 h
+  pricePerExtraDay    Int? // chaque tranche de 24 h supplémentaire
+  pricePhotoShoot     Int? // photographe : forfait shooting
+  pricePhotoHalfDay   Int? // photographe : forfait demi-journée
+  pricePhotoExtraHour Int? // photographe : heure supplémentaire
+  depositAmount       Int? // caution (30 000 à 50 000 FCFA)
+  replacementValue    Int? // valeur de remplacement (D-33)
+  careInstructions    String? @db.Text
+  occasions           String[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  reservationItems ReservationItem[]
+  images     ProductImage[]
+  variants   ProductVariant[]
+  orderItems OrderItem[]
+  redirects  SlugRedirect[]
+  focusedIn  StoreSettings[] @relation("FocusProduct")
+
+  @@index([status, sortOrder])
+  @@index([status, isFeatured])
+  @@index([categoryId, status])
+}
+
+model ProductVariant {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  label     String
+  sku       String? @unique
+  price     Int?
+  salePrice Int?
+  stock     Int?
+  isActive  Boolean @default(true)
+  position  Int     @default(0)
+
+  // --- Exemplaire d'une robe (CDC §9.2) : `label` porte la taille affichée ; ces champs la précisent. ---
+  size         String? // « 38 », « M »…
+  measurements Json? // { poitrine, taille, hanches, longueur… } en cm
+  isAdjustable Boolean @default(false)
+  condition    String? // « En confection » pour un exemplaire sur mesure (RM-46)
+  bufferHours  Int     @default(24) // battement entre le retour et la remise en location (RM-09)
+  notes        String? @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orderItems       OrderItem[]
+  occupations      Occupation[]
+  reservationItems ReservationItem[]
+
+  @@unique([productId, label])
+  @@index([productId, isActive, position])
+}
+
+// Quand le slug d'une page déjà publiée change, l'ancien est conservé ici : le site renvoie une
+// redirection permanente vers le slug actuel (aucun lien partagé ni référencé ne casse).
+// La ligne pointe vers l'entité (pas vers un slug) : A → B → C ne fait jamais de chaîne.
+model SlugRedirect {
+  id         String     @id @default(cuid())
+  entity     SlugEntity
+  fromSlug   String
+  productId  String?
+  product    Product?   @relation(fields: [productId], references: [id], onDelete: Cascade)
+  categoryId String?
+  category   Category?  @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt  DateTime   @default(now())
+
+  @@unique([entity, fromSlug])
+  @@index([productId])
+  @@index([categoryId])
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  publicId  String // identifiant Cloudinary, pour supprimer / transformer
+  alt       String
+  position  Int     @default(0)
+
+  @@index([productId, position])
+}
+
+// ----------------------------------------------------------------------------
+// LIVRAISON
+// ----------------------------------------------------------------------------
+
+// Une ligne = une commune (ABIDJAN), une ville (INTERIOR) ou un pays (INTERNATIONAL).
+model DeliveryZone {
+  id       String   @id @default(cuid())
+  name     String
+  type     ZoneType
+  fee      Int? // FCFA ; null = « frais à confirmer » par la vendeuse
+  deliveryMinHours Int?
+  deliveryMaxHours Int?
+  isActive Boolean  @default(true)
+  position Int      @default(0)
+  orders   Order[]
+
+  @@unique([type, name])
+  @@index([type, isActive])
+}
+
+// ----------------------------------------------------------------------------
+// CLIENTS ET COMMANDES
+// ----------------------------------------------------------------------------
+
+// Léger à dessein : l'adresse varie d'une commande à l'autre, elle vit donc dans Order.
+// Dédoublonnage par numéro (format international normalisé, ex. +2250700000000).
+model Customer {
+  id        String   @id @default(cuid())
+  // Nom et prénom dans un seul champ (formulaire de commande : « Nom complet »).
+  fullName  String
+  phone     String   @unique
+  email     String? // facultatif tant que WhatsApp est le canal principal
+  anonymizedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders         Order[]
+  reservations   Reservation[]
+  creationOrders CreationOrder[]
+
+  @@index([anonymizedAt])
+}
+
+model Order {
+  id        String @id @default(cuid())
+  // Référence publique, courte, NON séquentielle (ex. CMD-7K3M9QXP) : une référence
+  // devinable permettrait de lire les commandes des autres.
+  reference String @unique
+  // Générée côté navigateur à l'ouverture du formulaire : protège du double clic et des
+  // renvois réseau. Une même clé renvoie la commande déjà créée.
+  idempotencyKey String @unique
+
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+
+  source         OrderSource    @default(WEBSITE)
+  deliveryStatus DeliveryStatus @default(PENDING)
+  // Copie de travail pour filtrer la liste ; recalculée par le service à chaque paiement
+  // ajouté ou annulé, à partir des lignes Payment (source de vérité).
+  paymentStatus  PaymentStatus  @default(TO_CONFIRM)
+
+  // Livraison
+  zoneType        ZoneType
+  deliveryZoneId  String?
+  deliveryZone    DeliveryZone? @relation(fields: [deliveryZoneId], references: [id], onDelete: SetNull)
+  shippingCountry String
+  shippingCity    String
+  shippingAddress String        @db.Text
+  customerNote    String?       @db.Text
+  internalNote    String?       @db.Text // visible de la vendeuse uniquement
+
+  // Montants (FCFA, entiers)
+  currency      String @default("XOF")
+  subtotal      Int
+  deliveryFee   Int? // null tant que « frais à confirmer »
+  total         Int? // null tant que deliveryFee est null : jamais de total définitif inventé
+  // Montant à régler pour confirmer : acompte (Abidjan, StoreSettings.depositAmount) ou
+  // total (hors Abidjan, une fois les frais connus). null tant que non déterminé.
+  upfrontAmount Int?
+  stockRestoredAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items    OrderItem[]
+  history  OrderStatusHistory[]
+  payments Payment[]
+  receipt  Receipt?
+  emails   EmailNotification[]
+
+  @@index([deliveryStatus, createdAt])
+  @@index([createdAt])
+  @@index([customerId])
+  @@index([paymentStatus])
+  @@index([zoneType])
+}
+
+model OrderItem {
+  id      String @id @default(cuid())
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  // SetNull : supprimer un produit ne doit jamais effacer l'historique d'une commande.
+  // (En pratique : dépublier plutôt que supprimer.)
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  variantId String?
+  variant   ProductVariant? @relation(fields: [variantId], references: [id], onDelete: SetNull)
+
+  productNameSnapshot String
+  variantLabelSnapshot String?
+  unitPriceSnapshot   Int
+  quantity            Int
+  lineTotal           Int // unitPriceSnapshot × quantity, calculé côté serveur
+
+  @@index([orderId])
+  @@index([productId])
+  @@index([variantId])
+}
+
+// Registre des paiements : une ligne = un encaissement = un reçu.
+// Saisi à la main par la vendeuse après réception du paiement (Wave pour l'acompte).
+// Le « montant payé » d'une commande = encaissements non annulés − remboursements : on ne le stocke pas.
+model Payment {
+  id      String      @id @default(cuid())
+  orderId String
+  order   Order       @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  kind    PaymentKind
+  method  PaymentMethod @default(WAVE)
+  amount  Int // FCFA, entier, toujours positif (le signe vient de `kind`)
+  receivedAt DateTime @default(now()) // date de l'encaissement, modifiable par la vendeuse
+
+  // Identifiant de transaction du prestataire. Prévu pour le futur webhook de paiement en
+  // ligne : l'unicité rend le traitement idempotent (un webhook rejoué ne crée pas un second
+  // paiement). null pour les paiements saisis à la main.
+  providerRef String? @unique
+
+  // null = système (futur webhook)
+  recordedById String?
+  recordedBy   AdminUser? @relation(fields: [recordedById], references: [id], onDelete: SetNull)
+  note         String?
+
+  // Un reçu déjà remis au client ne se supprime pas : une erreur de saisie s'annule.
+  voidedAt   DateTime?
+  voidReason String?
+
+  createdAt DateTime @default(now())
+
+  @@index([orderId])
+}
+
+// Reçu : un par commande, créé dans la même transaction que la commande.
+// `data` fige ce qui ne doit JAMAIS changer après coup : boutique, client, adresse, lignes
+// (nom, prix, quantité), montants et modalités de paiement annoncées. Modifier le catalogue
+// ou la fiche client plus tard ne touche pas aux anciens reçus.
+// Le PDF est généré à la demande : données figées + paiements enregistrés (acompte, solde).
+// Document de suivi de commande : à ne pas présenter comme une facture fiscale sans vérification.
+model Receipt {
+  id       String   @id @default(cuid())
+  orderId  String   @unique
+  order    Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  number   String   @unique // non séquentiel, dérivé de la référence de commande : REC-7K3M9QXP
+  issuedAt DateTime @default(now())
+  data     Json
+}
+
+// Journal des changements de statut, avec la date et le compte administrateur.
+// Une ligne = un changement de LIVRAISON ou de PAIEMENT (`kind`). Les valeurs sont les noms des
+// enums DeliveryStatus / PaymentStatus, validées par le service.
+// Création de la commande : previousValue = null, changedById = null (client / système).
+model OrderStatusHistory {
+  id            String     @id @default(cuid())
+  orderId       String
+  order         Order      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  kind          StatusKind
+  previousValue String?
+  newValue      String
+  changedById   String? // null = système / client
+  changedBy     AdminUser? @relation(fields: [changedById], references: [id], onDelete: SetNull)
+  note          String?
+  createdAt     DateTime   @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+// ----------------------------------------------------------------------------
+// PARAMÈTRES (une seule ligne, id fixe)
+// ----------------------------------------------------------------------------
+
+model StoreSettings {
+  id                String   @id @default("singleton")
+  storeName         String
+  sellerWhatsApp    String // numéro de la vendeuse ; sert à construire le lien wa.me
+  notificationEmail String // reçoit l'alerte « nouvelle commande »
+  contactEmail      String?
+  contactPhone      String?
+  // Pour le reçu et les mentions légales (à fournir par la cliente).
+  legalName         String?
+  address           String?
+  // Produit de la section « Focus produit » de la landing : masquée s'il n'y en a pas.
+  focusProductId    String?
+  focusProduct      Product? @relation("FocusProduct", fields: [focusProductId], references: [id], onDelete: SetNull)
+  // Réseaux sociaux : un réseau sans lien n'est pas affiché.
+  instagramUrl      String?
+  tiktokUrl         String?
+  facebookUrl       String?
+  // Jamais affiché sur le site public : la vendeuse le communique après confirmation.
+  waveNumber        String?
+  defaultCurrency   String   @default("XOF") // affichée « FCFA »
+  depositAmount     Int      @default(2000) // acompte demandé pour les commandes à Abidjan
+  paymentRules      String?  @db.Text
+  deliveryRules     String?  @db.Text
+  deliveryLeadTimeNote String? @db.Text
+
+  // --- Location (CDC §9.2 et moteur src/lib/rental/rules.ts : mêmes noms et mêmes valeurs par défaut) ---
+  city                    String @default("Bouaké")
+  downPaymentPercent      Int    @default(50)
+  cancelRefundPercent     Int    @default(25)
+  latePenaltyPercent      Int    @default(10)
+  minLeadDaysAvailable    Int    @default(7)
+  minLeadDaysCustom       Int    @default(30)
+  depositDueDaysAvailable Int    @default(14)
+  depositDueDaysCustom    Int    @default(30)
+  holdHours               Int    @default(48)
+  creationAdvancePercent  Int    @default(50) // commande de création : avance (RM-52, D-40)
+  depositRefundHours      Int    @default(24) // délai maximal de restitution de la caution après le retour et le contrôle (RM-62)
+  // Numéros Wave, Orange Money, MTN, Moov : jamais publics (RM-26). Ex. { "wave": "+225…", "orange": "+225…" }
+  paymentNumbers          Json?
+
+  updatedAt         DateTime @updatedAt
+}
+
+// Visite propriétaire : aucune adresse IP et aucun lien vers un client ou une commande.
+model VisitorSession {
+  id                 String   @id @default(cuid())
+  visitorKey         String   @unique
+  firstSeenAt        DateTime @default(now())
+  lastSeenAt         DateTime @default(now())
+  durationSeconds    Int      @default(0)
+  country            String?
+  region             String?
+  city               String?
+  source             String   @default("direct")
+  landingPath        String?
+  device             String?
+  browser            String?
+  arrivalAlertSentAt DateTime?
+  events             VisitorEvent[]
+
+  @@index([firstSeenAt])
+  @@index([source, firstSeenAt])
+  @@index([country, region, city])
+}
+
+model VisitorEvent {
+  id              String         @id @default(cuid())
+  sessionId       String
+  session         VisitorSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  type            String
+  path            String?
+  target          String?
+  durationSeconds Int?
+  metadata        Json?
+  occurredAt      DateTime       @default(now())
+
+  @@index([sessionId, occurredAt])
+  @@index([type, occurredAt])
+}
+
+// ----------------------------------------------------------------------------
+// INFRASTRUCTURE : emails fiables et limitation d'abus
+// ----------------------------------------------------------------------------
+
+// Outbox : la ligne est créée DANS la transaction de la commande. L'envoi Resend se fait
+// ensuite ; s'il échoue, la ligne reste PENDING et un cron la reprend. Une commande ne se
+// perd jamais parce que l'email est indisponible.
+model EmailNotification {
+  id                String      @id @default(cuid())
+  // Empêche les doublons : `${orderId}:NEW_ORDER_SELLER`, `${orderId}:STATUS:${status}`…
+  dedupeKey         String      @unique
+  type              EmailType
+  orderId           String?
+  order             Order?      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  toEmail           String
+  status            EmailStatus @default(PENDING)
+  attempts          Int         @default(0)
+  nextAttemptAt     DateTime    @default(now())
+  lastError         String?
+  providerMessageId String?
+  sentAt            DateTime?
+  createdAt         DateTime    @default(now())
+
+  @@index([status, nextAttemptAt])
+  @@index([orderId])
+}
+
+// Compteur à fenêtre fixe, en base : un compteur en mémoire ne marche pas sur Vercel
+// (chaque requête peut tomber sur une instance différente).
+// key : `login:ip:${sha256(ip)}`, `login:email:${sha256(email)}`, `order:ip:${sha256(ip)}`…
+// (jamais l'IP ni l'email en clair)
+model RateLimitBucket {
+  key     String   @id
+  count   Int      @default(0)
+  resetAt DateTime
+
+  @@index([resetAt])
+}
+
+// L’assistant IA reste hors de cette itération : il lira ces modèles en lecture seule dans une phase dédiée.
+
+// Liste d'attente du teaser (CDC §9.2) : prénom, numéro WhatsApp et consentement, rien d'autre. Un numéro n'est inscrit qu'une fois.
+model WaitlistEntry {
+  id         String    @id @default(cuid())
+  firstName  String
+  phone      String    @unique // E.164 (+225…)
+  consentAt  DateTime
+  notifiedAt DateTime? // posé quand l'inscrite a été prévenue de l'ouverture
+  createdAt  DateTime  @default(now())
+
+  @@index([createdAt])
+}
+
+// ----------------------------------------------------------------------------
+// LOCATION DE ROBES (CDC §9.2, §9.3). Argent en entiers (FCFA). Tout est recalculé côté serveur (RM-02).
+// ----------------------------------------------------------------------------
+
+enum ProductKind {
+  RENTAL
+  SALE
+  QUOTE
+}
+
+enum ProductAudience {
+  WOMEN
+  MEN
+}
+
+enum RentalMode {
+  EVENT // location événement, par tranche de 24 h
+  PHOTO_SHOOT // photographe : forfait shooting
+  PHOTO_HALF_DAY // photographe : demi-journée
+}
+
+enum ReservationLineKind {
+  AVAILABLE // exemplaire existant
+  MADE_TO_MEASURE // robe à confectionner pour la location (RM-19)
+}
+
+enum ReservationStatus {
+  REQUESTED
+  CONFIRMED
+  IN_PRODUCTION
+  READY
+  PICKED_UP
+  RETURNED
+  CLOSED
+  EXPIRED
+  CANCELLED
+}
+
+enum RentalPaymentStatus {
+  DOWN_PAYMENT_DUE
+  DOWN_PAYMENT_RECEIVED
+  PAID
+  PARTLY_REFUNDED
+}
+
+enum DepositStatus {
+  NOT_DUE
+  EXPECTED
+  RECEIVED
+  REFUNDED
+  PARTLY_WITHHELD
+  FULLY_WITHHELD
+}
+
+enum RentalPaymentKind {
+  DOWN_PAYMENT
+  BALANCE
+  DEPOSIT_RECEIVED
+  DEPOSIT_REFUNDED
+  DAMAGE_WITHHELD
+  CLEANING_WITHHELD
+  LOSS_COMPENSATION
+  LATE_PENALTY
+  REFUND
+  EXTRA_CHARGE_PAID // complément payé par la cliente quand les retenues dépassent la caution (étape 6, RM-60)
+}
+
+enum RentalPaymentMethod {
+  WAVE
+  ORANGE_MONEY
+  MTN_MONEY
+  MOOV_MONEY
+  CASH
+  OTHER
+}
+
+enum OccupationType {
+  RESERVATION
+  BLOCK // blocage manuel : entretien, retouche… (RM-11)
+}
+
+enum InspectionStage {
+  DEPARTURE
+  RETURN
+}
+
+enum InspectionOutcome {
+  GOOD
+  DIRTY // rendue sale ou mal entretenue : frais d'entretien retenus (D-34)
+  DAMAGE
+  LOSS
+}
+
+enum CreationOrderStatus {
+  REQUESTED
+  ADVANCE_RECEIVED
+  IN_PRODUCTION
+  VIDEO_SENT
+  BALANCE_RECEIVED
+  DELIVERED
+  CLOSED
+  CANCELLED
+}
+
+enum CreationPaymentKind {
+  ADVANCE
+  BALANCE
+  REFUND
+}
+
+/// Une demande ou une réservation (référence LOC-XXXXXXXX). Les montants sont figés à la demande.
+model Reservation {
+  id             String   @id @default(cuid())
+  reference      String   @unique
+  idempotencyKey String   @unique // une double soumission ne crée qu'une réservation
+  customerId     String
+  customer       Customer @relation(fields: [customerId], references: [id])
+
+  mode            RentalMode  @default(EVENT)
+  occasion        String?
+  pickupAt        DateTime // instant de la remise : la robe est livrée chez la cliente (D-38)
+  returnAt        DateTime
+  deliveryAddress String // quartier et adresse de livraison à Bouaké (RM-20)
+
+  status        ReservationStatus   @default(REQUESTED)
+  depositStatus DepositStatus       @default(NOT_DUE)
+  paymentStatus RentalPaymentStatus @default(DOWN_PAYMENT_DUE)
+
+  rentalTotal    Int
+  discountAmount Int @default(0) // remise saisie à la main (RM-08)
+  downPayment    Int
+  balance        Int
+  depositTotal   Int
+  depositDueAt   DateTime?
+  holdUntil      DateTime? // fin de l'occupation d'une demande non confirmée (RM-13)
+
+  idChecked       Boolean   @default(false)
+  idType          String? // type de pièce seulement : ni copie ni numéro (P-05)
+  termsAcceptedAt DateTime
+  contractData    Json? // figé à l'émission du contrat (RM-38)
+  customerNote    String?   @db.Text
+  internalNote    String?   @db.Text
+  cancelledAt     DateTime?
+  cancelReason    String?
+
+  // --- Back-office (étape 6) ---
+  deliveryFee           Int? // frais de livraison fixés par Leno'o ; null = « à confirmer » (RM-03), jamais compté comme 0
+  discountReason        String? // motif de la remise (RM-08)
+  pickedUpAt            DateTime? // remise effective de la robe, chez la cliente (RM-29)
+  returnedAt            DateTime? // retour effectif : base de la pénalité de retard (RM-31)
+  closedAt              DateTime?
+  contractIssuedAt      DateTime? // le contrat PDF est figé à l'émission (RM-38)
+  contractSignedAt      DateTime?
+  settlementValidatedAt DateTime? // décompte du retour validé par Leno'o (RM-30)
+  depositRefundDueAt    DateTime? // retour + délai de restitution de la caution (24 h, RM-62)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items    ReservationItem[]
+  payments ReservationPayment[]
+  history  ReservationStatusHistory[]
+
+  @@index([status, pickupAt])
+  @@index([status, returnAt])
+  @@index([customerId])
+  @@index([holdUntil])
+  @@index([depositRefundDueAt])
+}
+
+/// Une robe de la réservation. Noms, tailles et tarifs sont copiés : un changement de tarif ne touche pas une réservation passée.
+model ReservationItem {
+  id            String              @id @default(cuid())
+  reservationId String
+  reservation   Reservation         @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  productId     String
+  product       Product             @relation(fields: [productId], references: [id])
+  variantId     String? // vide pour une ligne sur mesure jusqu'à la confirmation (RM-46)
+  variant       ProductVariant?     @relation(fields: [variantId], references: [id])
+  kind          ReservationLineKind @default(AVAILABLE)
+
+  customMeasurements Json?
+  nameSnapshot       String
+  referenceSnapshot  String?
+  sizeSnapshot       String?
+  price24hSnapshot   Int
+  pricePerExtraDaySnapshot Int? // null : tarif de la tranche supplémentaire non renseigné au moment de la demande (RM-03 : jamais inventé)
+  rentalAmount       Int // montant de location de la ligne
+  depositAmount      Int // caution de la ligne
+  replacementValueSnapshot Int?
+
+  occupations Occupation[]
+  inspections Inspection[]
+
+  @@index([reservationId])
+  @@index([variantId])
+}
+
+/// Une plage occupée dans le calendrier d'un exemplaire : retrait → retour + battement.
+/// La garantie « jamais deux plages qui se chevauchent » est une contrainte PostgreSQL : voir prisma/sql/occupation_no_overlap.sql (CDC §9.3).
+model Occupation {
+  id                String          @id @default(cuid())
+  variantId         String
+  variant           ProductVariant  @relation(fields: [variantId], references: [id])
+  startsAt          DateTime
+  blockedUntil      DateTime // retour + battement
+  type              OccupationType  @default(RESERVATION)
+  reservationItemId String?
+  reservationItem   ReservationItem? @relation(fields: [reservationItemId], references: [id], onDelete: SetNull)
+  reason            String?
+  releasedAt        DateTime? // libérée (demande expirée ou annulée) : garde sa ligne pour l'historique, ne bloque plus
+  createdAt         DateTime        @default(now())
+
+  @@index([variantId, startsAt])
+  @@index([reservationItemId])
+}
+
+/// Un mouvement d'argent (RM-23). On n'efface jamais : on annule avec un motif (RM-24).
+model ReservationPayment {
+  id            String              @id @default(cuid())
+  reservationId String
+  reservation   Reservation         @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  kind          RentalPaymentKind
+  method        RentalPaymentMethod @default(OTHER)
+  amount        Int
+  receivedAt    DateTime            @default(now())
+  providerRef   String?
+  recordedById  String?
+  note          String?
+  voidedAt      DateTime?
+  voidReason    String?
+
+  @@index([reservationId, kind])
+}
+
+model ReservationStatusHistory {
+  id            String            @id @default(cuid())
+  reservationId String
+  reservation   Reservation       @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  fromStatus    ReservationStatus?
+  toStatus      ReservationStatus
+  actorId       String?
+  note          String?
+  createdAt     DateTime          @default(now())
+
+  @@index([reservationId, createdAt])
+}
+
+/// Contrôle de la robe au départ et au retour (RM-29, RM-30). Les photos sont hébergées sur Cloudinary.
+model Inspection {
+  id                String            @id @default(cuid())
+  reservationItemId String
+  reservationItem   ReservationItem   @relation(fields: [reservationItemId], references: [id], onDelete: Cascade)
+  stage             InspectionStage
+  photos            String[]
+  outcome           InspectionOutcome @default(GOOD)
+  damageAmount      Int? // coût réel de la réparation (D-18)
+  cleaningAmount    Int? // frais d'entretien réels quand la robe est rendue sale (D-34)
+  notes             String?           @db.Text
+  inspectedById     String?
+  inspectedAt       DateTime          @default(now())
+
+  @@unique([reservationItemId, stage]) // un contrôle par robe et par étape ; refaire le contrôle le remplace tant que rien n'est validé
+}
+
+// ----------------------------------------------------------------------------
+// COMMANDES DE CRÉATION (CDC RM-52, D-37, D-40) : un parcours distinct de la location (RM-53) — ni calendrier, ni caution, ni occupation.
+// Avance de 50 %, confection, vidéo de la tenue terminée, solde avant la livraison, livraison ou expédition.
+// ----------------------------------------------------------------------------
+
+model CreationOrder {
+  id         String   @id @default(cuid())
+  reference  String   @unique // CRE-XXXXXXXX
+  customerId String
+  customer   Customer @relation(fields: [customerId], references: [id])
+
+  title           String // la création commandée
+  modelName       String? // modèle de départ, s'il y en a un (texte libre)
+  details         String? @db.Text
+  totalAmount     Int // prix convenu (FCFA)
+  advanceAmount   Int // avance due, figée à la création (creationAdvancePercent % du prix)
+  shipping        Boolean @default(false) // expédition (V2, hors Bouaké) plutôt que livraison
+  deliveryAddress String?
+  promisedAt      DateTime? // date de livraison promise ; le délai de confection reste à confirmer (CDC §14.1-20)
+
+  status       CreationOrderStatus @default(REQUESTED)
+  videoSentAt  DateTime?
+  deliveredAt  DateTime?
+  cancelledAt  DateTime?
+  cancelReason String?
+  internalNote String?             @db.Text
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  payments CreationPayment[]
+  history  CreationStatusHistory[]
+
+  @@index([status, createdAt])
+  @@index([customerId])
+}
+
+/// Mouvement d'argent d'une commande de création. On n'efface jamais : on annule avec un motif (RM-24).
+model CreationPayment {
+  id              String              @id @default(cuid())
+  creationOrderId String
+  creationOrder   CreationOrder       @relation(fields: [creationOrderId], references: [id], onDelete: Cascade)
+  kind            CreationPaymentKind
+  method          RentalPaymentMethod @default(OTHER)
+  amount          Int
+  receivedAt      DateTime            @default(now())
+  providerRef     String?
+  recordedById    String?
+  note            String?
+  voidedAt        DateTime?
+  voidReason      String?
+
+  @@index([creationOrderId, kind])
+}
+
+model CreationStatusHistory {
+  id              String               @id @default(cuid())
+  creationOrderId String
+  creationOrder   CreationOrder        @relation(fields: [creationOrderId], references: [id], onDelete: Cascade)
+  fromStatus      CreationOrderStatus?
+  toStatus        CreationOrderStatus
+  actorId         String?
+  note            String?
+  createdAt       DateTime             @default(now())
+
+  @@index([creationOrderId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Surveillance de l'infrastructure (lot H, /admin/infrastructure) : repris de Meëra Kinks, sans Vercel ni saisie manuelle.
+// ---------------------------------------------------------------------------
+
+enum ServiceName {
+  NEON
+  CLOUDINARY
+  RESEND
+}
+
+enum UsageSource {
+  API         // mesuré chez le fournisseur
+  DATABASE    // mesuré dans notre base (taille)
+  LOCAL_COUNT // compté dans notre base (e-mails envoyés)
+}
+
+model ServiceUsageSnapshot {
+  id      String      @id @default(cuid())
+  service ServiceName
+  metric  String // ex. « storage_bytes », « credits », « emails_day » (liste : lib/monitoring/metrics.ts)
+  used    Float
+  limit   Float? // limite de l'offre au moment du relevé ; null = pas de limite propre à cette métrique
+  unit    String // bytes | count | credits | hours
+  source  UsageSource
+  takenAt DateTime    @default(now())
+
+  @@index([service, metric, takenAt])
+}
+
+model ServiceAlert {
+  id        String      @id @default(cuid())
+  service   ServiceName
+  metric    String
+  level     String
+  dedupeKey String      @unique
+  createdAt DateTime    @default(now())
+}

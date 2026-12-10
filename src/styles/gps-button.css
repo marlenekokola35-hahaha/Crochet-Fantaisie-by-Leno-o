@@ -1,0 +1,95 @@
+/* Bouton « Utiliser ma position » (src/components/reservation/GpsButton.tsx). Feuille autonome :
+   les jetons du site sont utilisés quand ils existent, avec une valeur de repli. */
+
+.cf-gps {
+  --gps-green: var(--color-green, #0c2014);
+  --gps-gold: var(--color-gold, #c5a15b);
+  --gps-ivory: var(--color-ivory, #f8f5ef);
+  --gps-ink: var(--color-ink, #1b1b18);
+  --gps-muted: var(--color-muted, #5a5a52);
+  --gps-error: var(--color-error, #9b1c1c);
+
+  display: grid;
+  gap: 0.5rem;
+}
+
+.cf-gps__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.cf-gps__button,
+.cf-gps__clear {
+  min-height: 48px; /* zone tactile confortable */
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cf-gps__button {
+  border: 1px solid var(--gps-green);
+  background: var(--gps-green);
+  color: var(--gps-ivory);
+}
+
+.cf-gps__button:hover:not(:disabled) {
+  border-color: var(--gps-gold);
+}
+
+.cf-gps__clear {
+  border: 1px solid var(--gps-muted);
+  background: transparent;
+  color: var(--gps-ink);
+}
+
+.cf-gps__button:focus-visible,
+.cf-gps__clear:focus-visible,
+.cf-gps__map:focus-visible {
+  outline: 3px solid var(--gps-gold);
+  outline-offset: 2px;
+}
+
+.cf-gps__button:disabled,
+.cf-gps__clear:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.cf-gps[data-status='ok'] .cf-gps__button {
+  background: transparent;
+  color: var(--gps-green);
+}
+
+.cf-gps__hint,
+.cf-gps__status {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.45;
+  color: var(--gps-muted);
+}
+
+.cf-gps__status:empty {
+  display: none;
+}
+
+.cf-gps[data-status='ok'] .cf-gps__status {
+  color: var(--gps-ink);
+  font-weight: 600;
+}
+
+.cf-gps[data-status='error'] .cf-gps__status,
+.cf-gps__error {
+  margin: 0;
+  color: var(--gps-error);
+  font-weight: 600;
+}
+
+.cf-gps__map {
+  justify-self: start;
+  color: var(--gps-green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

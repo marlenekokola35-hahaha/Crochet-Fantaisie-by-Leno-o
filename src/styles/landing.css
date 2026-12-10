@@ -1,0 +1,31 @@
+/* Blocs de l'accueil (étape 8) : curseur des robes, occasions, extrait de FAQ, galerie, liens d'appel. Mise en page éditoriale : editorial.css. */
+
+/* Curseur : cartes à largeur fixe, défilement horizontal aimanté, barre masquée ; défilable au doigt, à la souris et au clavier. */
+.slider__track { display: flex; gap: clamp(0.75rem, 2vw, 1.5rem); margin: 0; padding: 0 0 0.25rem; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+.slider__track::-webkit-scrollbar { display: none; }
+.slider__track > .dress-card { flex: 0 0 clamp(11rem, 46vw, 17rem); scroll-snap-align: start; }
+.slider__track .dress-card-name { font-family: var(--font-title, 'Cormorant Garamond', Georgia, serif); font-weight: 500; font-size: 1.25rem; }
+.slider__controls { display: flex; gap: 1.5rem; margin-top: 1rem; }
+.slider__btn { min-height: 44px; padding: 0 0 0.2rem; background: none; border: 0; border-bottom: 1px solid var(--ed-line); color: inherit; font: inherit; font-size: 0.8125rem; letter-spacing: 0.06em; cursor: pointer; }
+.slider__btn:hover, .slider__btn:focus-visible { border-bottom-color: var(--color-gold, #c5a15b); }
+.slider__btn:focus-visible { outline: 2px solid var(--color-gold, #c5a15b); outline-offset: 4px; }
+
+/* Occasions : six mots en grand, sans lien. */
+.occasions { display: flex; flex-wrap: wrap; gap: 0.25rem 1.75rem; margin: 0.5rem 0 0; padding: 0; list-style: none; font-family: var(--font-title, 'Cormorant Garamond', Georgia, serif); font-weight: 300; font-size: clamp(1.6rem, 3.4vw, 2.75rem); line-height: 1.2; }
+
+/* FAQ : éléments natifs, filets fins. */
+.faq-x { display: grid; border-bottom: 1px solid var(--ed-line); }
+.faq-x details { border-top: 1px solid var(--ed-line); }
+.faq-x summary { display: flex; justify-content: space-between; gap: 1rem; padding: 1rem 0; min-height: 44px; cursor: pointer; list-style: none; font-family: var(--font-title, 'Cormorant Garamond', Georgia, serif); font-weight: 500; font-size: clamp(1.1rem, 1vw + 0.85rem, 1.4rem); line-height: 1.25; }
+.faq-x summary::-webkit-details-marker { display: none; }
+.faq-x summary::after { content: '+'; flex: none; font-family: var(--font-body); font-weight: 400; }
+.faq-x details[open] summary::after { content: '−'; }
+.faq-x summary:focus-visible { outline: 2px solid var(--color-gold-text, #7a5c24); outline-offset: 2px; }
+.faq-x details p { margin: 0 0 1.25rem; max-width: 38rem; }
+
+/* Galerie (affichée seulement avec de vraies photos). */
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: clamp(0.5rem, 2vw, 1.25rem); margin: 0; padding: 0; list-style: none; }
+.gallery img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+
+/* Liens d'appel final. */
+.ed__links { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; }

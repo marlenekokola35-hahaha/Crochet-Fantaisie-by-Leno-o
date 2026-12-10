@@ -1,0 +1,31 @@
+/* Bloc « Payer l'acompte en ligne » (src/components/shop/PayOnline.tsx). Feuille autonome : jetons du site avec valeur de repli. */
+
+.pay-online {
+  --po-green: var(--color-green, #0c2014);
+  --po-gold: var(--color-gold, #c5a15b);
+  --po-ivory: var(--color-ivory, #f8f5ef);
+
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.5rem 0;
+  padding: 1.25rem;
+  border: 1px solid var(--po-green);
+  border-radius: 12px;
+  background: var(--po-ivory);
+}
+
+.pay-online h2 {
+  margin: 0;
+}
+
+.pay-online p {
+  margin: 0;
+}
+
+.pay-online.is-done {
+  border-color: var(--po-gold);
+}
+
+.pay-online-received {
+  font-weight: 700;
+}

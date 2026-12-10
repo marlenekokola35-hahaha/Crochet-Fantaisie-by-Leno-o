@@ -1,0 +1,4 @@
+{
+  "buildCommand": "if [ \"$VERCEL_ENV\" = \"production\" ]; then npm run build:vercel; else npm run build; fi",
+  "crons": [{ "path": "/api/cron/daily", "schedule": "0 6 * * *" }]
+}

@@ -1,0 +1,125 @@
+/* Scène « vidéo pilotée par le scroll » (src/components/landing/ScrollVideo.tsx), PLEIN ÉCRAN sur ordinateur et sur téléphone.
+   `data-mode="static"` : image plein écran puis légendes en liste (sans JavaScript, « réduire les animations », vidéo en erreur).
+   `data-mode="scrub"`  : scène collée (sticky) de la hauteur de l'écran ; la vidéo suit le défilement ; une légende à la fois.
+   Légendes en deux colonnes comme le reste du site : petit titre-mot à gauche, texte à droite (editorial.css).
+   Or sur vert uniquement. Aucun ancêtre de la section ne doit avoir `overflow: hidden|auto` (cela casse `position: sticky`). */
+
+.cf-scrollvideo {
+  --sv-green: var(--color-green, #0c2014);
+  --sv-gold: var(--color-gold, #c5a15b);
+  --sv-ivory: var(--color-ivory, #f8f5ef);
+
+  position: relative;
+  background: var(--sv-green);
+  color: var(--sv-ivory);
+}
+
+.cf-scrollvideo__stage { position: relative; }
+
+.cf-scrollvideo__media {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.cf-scrollvideo__media picture,
+.cf-scrollvideo__poster,
+.cf-scrollvideo__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover; /* plein écran : la vidéo remplit l'écran, rognée au centre */
+  object-position: 50% 40%;
+}
+
+.cf-scrollvideo__veil { display: none; }
+
+/* Légendes : deux colonnes (petite marge | grande marge). */
+.cf-scrollvideo__beats {
+  display: grid;
+  gap: clamp(2rem, 6vw, 3.5rem);
+  margin: 0;
+  padding: clamp(3rem, 9vw, 6rem) clamp(1.25rem, 5vw, 4rem);
+  list-style: none;
+}
+
+.cf-scrollvideo__beat {
+  display: grid;
+  grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
+  column-gap: clamp(1rem, 4vw, 4rem);
+  align-items: end;
+  max-width: 90rem;
+  margin-inline: auto;
+  width: 100%;
+}
+
+.cf-scrollvideo__head { container-type: inline-size; min-width: 0; }
+
+.cf-scrollvideo__title {
+  margin: 0;
+  font-family: var(--font-title, 'Cormorant Garamond', Georgia, serif);
+  font-weight: 300;
+  font-size: clamp(1.7rem, 28cqi, 7.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  overflow-wrap: normal;
+}
+
+.cf-scrollvideo__text {
+  margin: 0;
+  max-width: 24rem;
+  font-family: var(--font-body);
+  font-size: clamp(0.8125rem, 0.5vw + 0.74rem, 0.9375rem);
+  line-height: 1.65;
+  color: rgb(248 245 239 / 0.86);
+  text-align: left;
+  hyphens: auto;
+}
+@media (min-width: 48rem) { .cf-scrollvideo__text { text-align: justify; } }
+
+/* Mode défilement : la scène occupe tout l'écran, collée pendant que la section défile. */
+.cf-scrollvideo[data-mode='scrub'] .cf-scrollvideo__stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+}
+
+.cf-scrollvideo[data-mode='scrub'] .cf-scrollvideo__media {
+  position: absolute;
+  inset: 0;
+  height: auto;
+}
+
+.cf-scrollvideo[data-mode='scrub'] .cf-scrollvideo__veil {
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgb(12 32 20 / 0.82) 0%, rgb(12 32 20 / 0.38) 34%, rgb(12 32 20 / 0) 62%);
+  pointer-events: none;
+}
+
+.cf-scrollvideo[data-mode='scrub'] .cf-scrollvideo__beats {
+  position: absolute;
+  inset: auto 0 0;
+  display: block;
+  padding: 0;
+  min-height: 12rem;
+}
+
+.cf-scrollvideo[data-mode='scrub'] .cf-scrollvideo__beat {
+  position: absolute;
+  inset: auto clamp(1.25rem, 5vw, 4rem) calc(clamp(2rem, 6vh, 4rem) + env(safe-area-inset-bottom, 0px));
+  width: auto;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  pointer-events: none;
+}
+
+.cf-scrollvideo[data-mode='scrub'] .cf-scrollvideo__beat[data-active='true'] { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-scrollvideo__beat { transition: none !important; }
+}

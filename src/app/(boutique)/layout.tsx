@@ -1,0 +1,59 @@
+import type { Metadata } from 'next';
+import { SEO } from '@/content/seo';
+import { AnalyticsTracker } from '@/components/shop/AnalyticsTracker';
+import { ConsentGatedAnalytics } from '@/components/shop/ConsentGatedAnalytics';
+import { CookieBanner } from '@/components/shop/CookieBanner';
+import { Footer } from '@/components/shop/Footer';
+import { Header } from '@/components/shop/Header';
+import { MenuModal } from '@/components/shop/MenuModal';
+import { ModalRouteSync } from '@/components/shop/ModalRouteSync';
+import { PageTransition } from '@/components/shop/PageTransition';
+import { HOME_ANALYTICS_ENABLED, RESERVATION_ENABLED } from '@/lib/constants/features';
+import { hasContactChannels } from '@/lib/shop/contact';
+import { buildMenuItems } from '@/lib/shop/menu';
+import { buildSocialLinks } from '@/lib/shop/socials';
+import { getPublicSettings } from '@/server/services/catalog.queries';
+import '@/styles/shop.css';
+import '@/styles/ui.css';
+import '@/styles/fiche.css';
+import '@/styles/titles.css';
+import '@/styles/cf.css';
+import '@/styles/editorial.css';
+import '@/styles/landing.css';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const settings = await getPublicSettings();
+  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  return {
+    ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
+    title: { default: SEO.home.title, template: `%s – ${settings.storeName}` },
+    description: SEO.home.description,
+    openGraph: { siteName: settings.storeName, locale: 'fr_FR', type: 'website' },
+  };
+}
+
+export default async function ShopLayout({ children }: { children: React.ReactNode }) {
+  const settings = await getPublicSettings();
+  const socials = buildSocialLinks(settings);
+  const menuItems = buildMenuItems({ reservationEnabled: RESERVATION_ENABLED, showContact: hasContactChannels(settings) });
+
+  return (
+    <>
+      <a className="skip-link" href="#contenu">
+        Aller au contenu
+      </a>
+      <Header storeName={settings.storeName} />
+      <main id="contenu" tabIndex={-1}>
+        {children}
+      </main>
+      <Footer settings={settings} reservationEnabled={RESERVATION_ENABLED} />
+      {/* Le menu est un modal qui entre par la droite (CurtainModal) et occupe tout l'écran sur téléphone. */}
+      <MenuModal storeName={settings.storeName} items={menuItems} socials={socials} />
+      <ModalRouteSync />
+      <PageTransition />
+      <CookieBanner homeAnalytics={HOME_ANALYTICS_ENABLED} />
+      <ConsentGatedAnalytics />
+      {HOME_ANALYTICS_ENABLED && <AnalyticsTracker />}
+    </>
+  );
+}

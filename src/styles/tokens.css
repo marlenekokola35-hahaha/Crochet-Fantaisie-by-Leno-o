@@ -1,0 +1,37 @@
+/* Charte Crochet Fantaisie by Leno'o — palette mesurée sur le logo reçu (CDC §4.2).
+   - Vert du logo (#0C2014) : fond du logo, en-tête, pied de page, boutons principaux, texte foncé sur ivoire.
+   - Or champagne (#C5A15B) : accents, filets, détails ; JAMAIS en texte sur ivoire (2,2:1) : on y utilise l'or foncé (#7A5C24, 5,7:1).
+   - Ivoire (#F8F5EF) : fond principal.
+   - Rouge d'état (#9B1C1C) : uniquement l'état « Réservé » et les erreurs (7,5:1 sur ivoire). Ce n'est pas une couleur de marque.
+   Contrastes (WCAG) : vert sur ivoire 15,7:1 · ivoire sur vert 15,7:1 · or sur vert 7,0:1 · encre sur ivoire > 14:1.
+   Polices : Cormorant Garamond (titres), Cinzel (surtitres, filigrane), Manrope (texte), chargées par next/font dans app/layout.tsx. */
+:root {
+  --color-green: #0C2014; --color-green-soft: #17402B;
+  --color-gold: #C5A15B; --color-gold-text: #7A5C24;
+  --color-ivory: #F8F5EF; --color-ink: #10241D; --color-muted: #5B6661; --color-reserved: #9B1C1C;
+  --color-bg: var(--color-ivory); --color-surface: #FFFFFF; --color-text: var(--color-ink);
+  --color-text-muted: var(--color-muted); --color-border: #DDD6C6; --color-primary: var(--color-green);
+  --color-primary-contrast: var(--color-ivory); /* texte posé sur le vert */
+  --color-danger: var(--color-reserved); --color-success: #2F6B4A; --color-focus: var(--color-gold-text);
+
+  /* Alias de l'ancienne charte (les feuilles shop.css, ui.css et admin.css les utilisent encore) : ils pointent vers la nouvelle palette. */
+  --color-beige: var(--color-ivory); --color-orange: var(--color-gold); --color-brown: var(--color-ink);
+  --color-brown-deep: var(--color-green); --color-gold-orange: var(--color-gold); --color-terracotta: var(--color-reserved); --color-peach: #EFE6D2;
+
+  --font-body: var(--font-manrope), system-ui, sans-serif;
+  --font-brand: var(--font-cormorant), Georgia, serif;
+  --font-logo: var(--font-cinzel), Georgia, serif;
+  --font-title: var(--font-cormorant), Georgia, serif;
+
+  /* Échelle typographique mobile (CDC §4.8) : titres de section ≈ 40 px en majuscules, textes ≈ 17 px à interligne serré. */
+  --text-hero: clamp(3.5rem, 22vw, 6.5rem);
+  --text-hero-script: clamp(3.5rem, 22vw, 6.5rem);
+  --text-content: clamp(1.5rem, 5.6vw, 2.25rem);
+  --text-section: clamp(1.875rem, 7.4vw, 3rem);
+  --text-title: clamp(2.25rem, 10.5vw, 3.5rem);
+  --text-desc: clamp(1.0625rem, 4.3vw, 1.25rem);
+  --radius: 8px;
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem; --space-6: 1.5rem; --space-8: 2rem;
+  --tap-target: 44px;
+  --header-h: 72px;
+}

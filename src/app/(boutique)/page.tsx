@@ -1,0 +1,71 @@
+import type { Metadata } from 'next';
+import { JsonLd } from '@/components/shop/JsonLd';
+import '@/styles/scroll-video.css';
+import { AboutTeaser } from '@/components/landing/AboutTeaser';
+import { CollectionBlock } from '@/components/landing/CollectionBlock';
+import { FaqExtract } from '@/components/landing/FaqExtract';
+import { FinalCta } from '@/components/landing/FinalCta';
+import { GalleryBlock } from '@/components/landing/GalleryBlock';
+import { HowItWorksBlock } from '@/components/landing/HowItWorksBlock';
+import { OccasionsBlock } from '@/components/landing/OccasionsBlock';
+import { SmoothScroll } from '@/components/landing/SmoothScroll';
+import { CustomTeaser, PhotographersTeaser } from '@/components/landing/StudioTeasers';
+import { ScrollVideo } from '@/components/landing/ScrollVideo';
+import { StatsBand } from '@/components/landing/StatsBand';
+import { Teaser } from '@/components/shop/Teaser';
+import { HOME_SCROLL, STATS_CONFIG } from '@/content/home';
+import { visibleStats } from '@/lib/home-stats';
+import { getHomeStatsCounts } from '@/server/services/home-stats.service';
+import { listHomeDresses } from '@/server/services/rental-catalog.queries';
+import { getSiteInfo } from '@/server/services/site-info.service';
+import { SEO } from '@/content/seo';
+import { RESERVATION_ENABLED } from '@/lib/constants/features';
+import { absoluteUrl } from '@/lib/shop/seo';
+import { getPublicSettings } from '@/server/services/catalog.queries';
+
+// Page statique régénérée toutes les heures, et immédiatement après chaque modification du back-office.
+export const revalidate = 3600;
+
+export const metadata: Metadata = { title: { absolute: SEO.home.title }, description: SEO.home.description, alternates: { canonical: '/' } };
+
+/**
+ * Accueil complet (CDC §17.2, 13 blocs, étape 8), dans l'ordre : héros, chiffres, scène vidéo « atelier », aperçu À propos, collection, étapes,
+ * moments, shooting, sur mesure, galerie (seulement avec de vraies photos), FAQ, appel final ; le pied de page vient de la mise en page.
+ * Réservation fermée (`NEXT_PUBLIC_RESERVATION_ENABLED=0`) : héros sans bouton vers la collection, chiffres, vidéo, À propos et appel final.
+ */
+export default async function HomePage() {
+  const [settings, counts, info, home] = await Promise.all([getPublicSettings(), getHomeStatsCounts(), getSiteInfo(), RESERVATION_ENABLED ? listHomeDresses() : Promise.resolve({ dresses: [], featured: false })]);
+  const siteUrl = absoluteUrl('/');
+  const sameAs = [settings.instagramUrl, settings.tiktokUrl, settings.facebookUrl].filter(Boolean);
+
+  return (
+    <>
+      <Teaser whatsappHref={settings.whatsappLink} contactEmail={settings.contactEmail} reservationOpen={RESERVATION_ENABLED} />
+      <StatsBand stats={visibleStats(counts, STATS_CONFIG)} />
+      <ScrollVideo label={HOME_SCROLL.label} posters={HOME_SCROLL.poster} sources={HOME_SCROLL.sources} beats={HOME_SCROLL.beats} lengthVh={HOME_SCROLL.lengthVh} />
+      <AboutTeaser />
+      {RESERVATION_ENABLED ? (
+        <>
+          <CollectionBlock dresses={home.dresses} featured={home.featured} />
+          <HowItWorksBlock rules={info.rules} />
+          <OccasionsBlock />
+          <PhotographersTeaser />
+          <CustomTeaser />
+          <GalleryBlock />
+          <FaqExtract rules={info.rules} />
+        </>
+      ) : null}
+      <FinalCta whatsappHref={settings.whatsappLink} reservationOpen={RESERVATION_ENABLED} />
+      <SmoothScroll />
+      <JsonLd
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: settings.storeName,
+          ...(siteUrl ? { url: siteUrl, logo: `${siteUrl.replace(/\/$/, '')}/brand/logo-crochet-fantaisie.jpg` } : {}),
+          ...(sameAs.length > 0 ? { sameAs } : {}),
+        }}
+      />
+    </>
+  );
+}

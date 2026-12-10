@@ -1,0 +1,44 @@
+# Dépendances et fichiers générés
+node_modules/
+.next/
+out/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Fichiers d'environnement locaux : seul le modèle .env.example est versionné.
+.env
+.env.*
+!.env.example
+.vercel/
+
+# Journaux et fichiers système
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Éditeurs
+.idea/
+.vscode/
+
+# Archives locales (ne pas les envoyer dans le dépôt lors d'un push).
+*.zip
+*.7z
+*.rar
+*.tar
+*.tar.gz
+*.tgz
+*.tar.bz2
+*.tbz2
+*.tar.xz
+*.txz
+
+# Résultats de tests
+e2e/output/
+test-results/
+playwright-report/
+
+# Notes de lancement locales
+lancement.txt

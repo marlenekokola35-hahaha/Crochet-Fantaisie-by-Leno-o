@@ -1,0 +1,46 @@
+import { z } from 'zod';
+
+// Variables lues par l'application. Resend, Cloudinary et le secret du cron sont facultatifs : sans eux, la fonction
+// correspondante reste simplement inactive (emails en attente, photos désactivées, tâche planifiée fermée).
+// Une variable laissée vide (« RESEND_API_KEY= », comme dans .env.example) équivaut à une variable absente : sans cela,
+// copier .env.example tel quel ferait échouer toute la validation et planter l'application.
+const optional = <T extends z.ZodTypeAny>(schema: T) => z.preprocess((value) => (value === '' ? undefined : value), schema.optional());
+const siteUrl = z.preprocess(
+  (value) => typeof value === 'string' && value !== '' && !/^[a-z][a-z\d+.-]*:\/\//i.test(value) ? `https://${value}` : value,
+  z.string().url(),
+);
+
+const serverEnvSchema = z.object({
+  DATABASE_URL: z.string().min(1),
+  NEXT_PUBLIC_SITE_URL: optional(siteUrl),
+  RESEND_API_KEY: optional(z.string().min(1)),
+  EMAIL_FROM: optional(z.string().min(1)),
+  CLOUDINARY_CLOUD_NAME: optional(z.string().min(1)),
+  CLOUDINARY_API_KEY: optional(z.string().min(1)),
+  CLOUDINARY_API_SECRET: optional(z.string().min(1)),
+  // Surveillance de l'infrastructure (lot H) : facultatives. Sans elles, la carte Neon n'affiche que la taille de la base (mesurée par la base elle-même).
+  NEON_API_KEY: optional(z.string().min(1)),
+  NEON_PROJECT_ID: optional(z.string().min(1)),
+  CRON_SECRET: optional(z.string().min(16)),
+  // Compte propriétaire du back-office. Validés (forme, longueur) par server/auth/env-admin.ts : une valeur refusée ne doit
+  // pas empêcher le site de démarrer, seulement le compte de se créer.
+  ADMIN_EMAIL: optional(z.string().min(1)),
+  ADMIN_PASSWORD: optional(z.string().min(1)),
+  ADMIN_NAME: optional(z.string().min(1)),
+});
+
+export type ServerEnv = z.infer<typeof serverEnvSchema>;
+
+let cachedEnv: ServerEnv | undefined;
+
+/** Valide l'environnement une fois. L'erreur ne cite que les NOMS des variables, jamais leurs valeurs. */
+export function getServerEnv(): ServerEnv {
+  if (cachedEnv) return cachedEnv;
+  const parsed = serverEnvSchema.safeParse(process.env);
+  if (!parsed.success) {
+    const names = parsed.error.issues.map((issue) => issue.path.join('.')).join(', ');
+    throw new Error(`Variables d'environnement invalides ou manquantes : ${names}`);
+  }
+  cachedEnv = parsed.data;
+  return cachedEnv;
+}

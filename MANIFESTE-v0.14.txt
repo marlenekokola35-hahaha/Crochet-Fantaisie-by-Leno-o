@@ -1,0 +1,93 @@
+CROCHET FANTAISIE — v0.14 : CGU et CGV, .gitignore, correctifs (fichiers modifiés, CUMULATIF)
+Date : 10 décembre 2026
+
+Ce zip ne contient QUE des fichiers créés ou modifiés. Copier le contenu à la racine du projet, en écrasant.
+Il est CUMULATIF : il reprend le lot J et l'étape 8 (v0.13) et ajoute la v0.14. Il REMPLACE le zip v0.13 (inutile de l'appliquer avant).
+
+DOSSIER public/ : il manquait dans l'archive crochet-fantaisie-1.zip (logo, icônes, favicon, vidéos de la scène « atelier », images de la page
+À propos). Il est inclus ici. Vérifiez qu'il est bien dans votre dépôt GitHub : sans lui, le site n'a ni logo ni vidéo.
+
+FICHIERS À SUPPRIMER (remplacés par les versions v1_16 / maj_16) :
+  - docs/cahier_des_charges_crochet_fantaisie_v1_11.md
+  - docs/cahier_des_charges_crochet_fantaisie_v1_13.md
+  - docs/cahier_des_charges_crochet_fantaisie_v1_14.md
+  - docs/cahier_des_charges_crochet_fantaisie_v1_15.md
+  - docs/plan_modification_code_meera_vers_crochet_fantaisie_maj_10.md
+  - docs/plan_modification_code_meera_vers_crochet_fantaisie_maj_13.md
+  - docs/plan_modification_code_meera_vers_crochet_fantaisie_maj_14.md
+  - docs/plan_modification_code_meera_vers_crochet_fantaisie_maj_15.md
+  - MANIFESTE-v0.13-lot-J-et-etape-8.txt
+
+APRÈS COPIE : lancer « npm install » (lenis n'est pas encore dans package-lock.json), puis committer package-lock.json.
+
+NOUVEAUTÉS v0.14
+  - CGU (12 articles) et CGV (21 sections) : src/content/terms-pages.ts, pages /cgu et /cgv, test terms-pages.test.ts.
+    Brouillon en mode juridique : provisoire et non indexé tant que TERMS_TEXTS_VALIDATED (src/content/legal-status.ts) vaut false.
+  - docs/CONFORMITE-LEGALE.md §8 : matrice de conformité, informations à fournir, questions pour le juriste.
+  - .gitignore corrigé.
+  - Correctif : le test du lot J (content-pages.test.ts) comparait des nombres avec des espaces ordinaires ; les nombres du site utilisent des espaces insécables.
+  - tests/unit/legal-pages.test.ts : la date « 10 décembre 2026 » contient un accent ; le motif de test l'accepte désormais.
+
+CONTENU (59 fichiers)
+  .gitignore
+  MANIFESTE-PROJET-COMPLET.txt
+  README.md
+  docs/CONFORMITE-LEGALE.md
+  docs/ETAT-DU-PROJET.md
+  docs/cahier_des_charges_crochet_fantaisie_v1_16.md
+  docs/plan_modification_code_meera_vers_crochet_fantaisie_maj_16.md
+  package.json
+  public/brand/apple-touch-icon.png
+  public/brand/favicon-icon.png
+  public/brand/icon-192.png
+  public/brand/icon-512.png
+  public/brand/logo-crochet-fantaisie-512.jpg
+  public/brand/logo-crochet-fantaisie.jpg
+  public/favicon.ico
+  public/robes/.gitkeep
+  public/video/robe-16x9.mp4
+  public/video/robe-9x16.mp4
+  public/video/robe-fin.jpg
+  public/video/robe-maille.jpg
+  public/video/robe-poster-16x9.jpg
+  public/video/robe-poster.jpg
+  src/app/(boutique)/cgu/page.tsx
+  src/app/(boutique)/cgv/page.tsx
+  src/app/(boutique)/layout.tsx
+  src/app/(boutique)/page.tsx
+  src/app/sitemap.ts
+  src/components/landing/CollectionBlock.tsx
+  src/components/landing/FaqExtract.tsx
+  src/components/landing/FeaturedSlider.tsx
+  src/components/landing/FinalCta.tsx
+  src/components/landing/GalleryBlock.tsx
+  src/components/landing/HowItWorksBlock.tsx
+  src/components/landing/OccasionsBlock.tsx
+  src/components/landing/SmoothScroll.tsx
+  src/components/landing/StepGrid.tsx
+  src/components/landing/StudioTeasers.tsx
+  src/components/shop/Footer.tsx
+  src/components/shop/LegalDocument.tsx
+  src/components/shop/Teaser.tsx
+  src/components/ui/EditorialSection.tsx
+  src/content/help-delivery.ts
+  src/content/home.ts
+  src/content/how-it-works.ts
+  src/content/legal-status.ts
+  src/content/teaser.ts
+  src/content/terms-pages.ts
+  src/lib/seo/content-pages.ts
+  src/lib/shop/menu.ts
+  src/server/services/rental-catalog.queries.ts
+  src/styles/cf.css
+  src/styles/editorial.css
+  src/styles/landing.css
+  tests/unit/content-pages.test.ts
+  tests/unit/home-blocks.test.ts
+  tests/unit/legal-pages.test.ts
+  tests/unit/menu.test.ts
+  tests/unit/seo-indexation.test.ts
+  tests/unit/terms-pages.test.ts
+
+VÉRIFICATIONS À FAIRE CHEZ VOUS (rien n'a été exécuté : pas de réseau pour npm)
+  npm install && npm run typecheck && npm test && npm run build

@@ -1,0 +1,105 @@
+/* Pages de contenu (étape 8) : Comment ça marche, FAQ, Conditions, Photographes, Sur mesure, Contact.
+   Direction artistique du CDC §21 : vert du logo, or champagne, ivoire ; titres en Cormorant Garamond, texte en Manrope ou DM Sans.
+   Tout est rangé sous `.cf-content` et ses propres variables : rien ne dépend des classes du reste du site, rien ne les modifie.
+   Mobile d'abord (une colonne, boutons de 3 rem), deux colonnes pour les cartes à partir de 48 rem. */
+
+.cf-content {
+  --cf-green: #0c2014;
+  --cf-gold: #c5a15b;
+  --cf-gold-deep: #8a6d2f;
+  --cf-ivory: #f8f5ef;
+  --cf-ink: #18211c;
+  --cf-muted: #4f5b54;
+  --cf-line: rgb(12 32 20 / 0.16);
+  --cf-card: #fffdf9;
+  background: var(--cf-ivory);
+  color: var(--cf-ink);
+  /* Le header du site est fixe et translucide : on laisse la place de son bandeau avant le fil d'Ariane. */
+  padding: max(6rem, calc(env(safe-area-inset-top, 0px) + 5.5rem)) 1.25rem 4.5rem;
+  font-size: 1rem;
+  line-height: 1.65;
+}
+.cf-content *, .cf-content *::before, .cf-content *::after { box-sizing: border-box; }
+.cf-content__inner { max-width: 46rem; margin: 0 auto; }
+
+.cf-content h1, .cf-content h2, .cf-content h3 {
+  font-family: var(--font-cormorant, 'Cormorant Garamond', 'Times New Roman', serif);
+  color: var(--cf-green);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.005em;
+  margin: 0;
+  text-wrap: balance;
+}
+.cf-content h1 { font-size: clamp(2.25rem, 8vw, 3.4rem); }
+.cf-content h2 { font-size: clamp(1.55rem, 5vw, 2rem); margin-bottom: 1rem; }
+.cf-content h3 { font-size: 1.3rem; margin-bottom: 0.35rem; }
+.cf-content p { margin: 0 0 1rem; max-width: 40rem; }
+.cf-content a:not(.cf-btn) { color: var(--cf-green); text-decoration-color: var(--cf-gold); text-underline-offset: 0.2em; text-decoration-thickness: 2px; }
+.cf-content a:not(.cf-btn):hover { text-decoration-color: var(--cf-green); }
+.cf-content :focus-visible { outline: 3px solid var(--cf-gold); outline-offset: 3px; border-radius: 4px; }
+
+/* Fil d'Ariane */
+.cf-crumbs ol { display: flex; flex-wrap: wrap; gap: 0.25rem 0.6rem; margin: 0 0 1.75rem; padding: 0; list-style: none; font-size: 0.875rem; color: var(--cf-muted); }
+.cf-crumbs li + li::before { content: '›'; margin-right: 0.6rem; color: var(--cf-gold-deep); }
+.cf-crumbs a { color: inherit; }
+
+/* Titre de page */
+.cf-content__head { margin-bottom: 2.25rem; }
+.cf-content__head::after { content: ''; display: block; width: 3.5rem; height: 2px; margin-top: 1.25rem; background: var(--cf-gold); }
+.cf-content__lead { margin: 1.25rem 0 0; font-size: 1.125rem; color: var(--cf-muted); }
+
+.cf-section { margin: 0 0 2.75rem; }
+
+/* Étapes numérotées */
+.cf-steps { display: grid; gap: 1.5rem; margin: 0; padding: 0; list-style: none; }
+.cf-steps li { display: grid; grid-template-columns: 3rem 1fr; gap: 1rem; align-items: start; }
+.cf-steps__n {
+  display: grid; place-items: center; width: 3rem; height: 3rem; border: 1.5px solid var(--cf-gold); border-radius: 50%;
+  font-family: var(--font-cormorant, 'Cormorant Garamond', 'Times New Roman', serif); font-size: 1.5rem; font-weight: 600; color: var(--cf-green); background: var(--cf-card);
+}
+.cf-steps p { margin: 0; }
+
+/* Cartes de règles et de blocs */
+.cf-rules { display: grid; gap: 1rem; margin: 0 0 1.5rem; }
+.cf-rules article { padding: 1.25rem 1.25rem 0.5rem; border: 1px solid var(--cf-line); border-top: 3px solid var(--cf-gold); border-radius: 0.75rem; background: var(--cf-card); }
+.cf-more { color: var(--cf-muted); }
+
+/* Liste à puces sobre */
+.cf-list { margin: 0 0 1.25rem; padding-left: 1.2rem; max-width: 40rem; }
+.cf-list li { margin-bottom: 0.6rem; padding-left: 0.2rem; }
+.cf-list li::marker { color: var(--cf-gold-deep); }
+
+/* FAQ : <details> natifs */
+.cf-faq { border-top: 1px solid var(--cf-line); margin: 0 0 2.5rem; }
+.cf-faq__item { border-bottom: 1px solid var(--cf-line); }
+.cf-faq__item summary {
+  display: flex; justify-content: space-between; align-items: center; gap: 1rem; min-height: 3.5rem; padding: 0.9rem 0; cursor: pointer; list-style: none;
+  font-family: var(--font-cormorant, 'Cormorant Garamond', 'Times New Roman', serif); font-size: 1.3rem; font-weight: 600; line-height: 1.25; color: var(--cf-green);
+}
+.cf-faq__item summary::-webkit-details-marker { display: none; }
+.cf-faq__item summary::after { content: '+'; flex: none; font-family: inherit; font-size: 1.75rem; line-height: 1; color: var(--cf-gold-deep); }
+.cf-faq__item[open] summary::after { content: '−'; }
+.cf-faq__item p { margin: 0 0 1.25rem; }
+
+/* Bandeau d'information (texte provisoire) */
+.cf-notice { margin: 0 0 2rem; padding: 0.9rem 1rem; border-left: 4px solid var(--cf-gold); background: rgb(197 161 91 / 0.14); border-radius: 0 0.5rem 0.5rem 0; color: var(--cf-ink); }
+
+/* Boutons */
+.cf-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 2rem 0 0; }
+.cf-actions--first { margin-top: 0; margin-bottom: 2.5rem; }
+.cf-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0.8rem 1.6rem; border: 1.5px solid var(--cf-green); border-radius: 999px;
+  background: var(--cf-green); color: var(--cf-ivory); font-weight: 700; font-size: 1rem; line-height: 1.2; text-align: center; text-decoration: none;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+.cf-btn:hover { background: #17402a; }
+.cf-btn--ghost { background: transparent; color: var(--cf-green); }
+.cf-btn--ghost:hover { background: rgb(12 32 20 / 0.08); }
+@media (max-width: 30rem) { .cf-actions .cf-btn { width: 100%; } }
+@media (prefers-reduced-motion: reduce) { .cf-btn { transition: none; } }
+
+@media (min-width: 48rem) {
+  .cf-content { padding-left: 2rem; padding-right: 2rem; }
+  .cf-rules { grid-template-columns: 1fr 1fr; }
+}
