@@ -185,7 +185,7 @@ async function settleSuccess(data: unknown, config: SaspayConfig): Promise<Webho
   // Déjà traité (rejeu du même événement) : rien à refaire.
   const [knownAttempt, knownPayment] = await Promise.all([
     prisma.reservationPaymentAttempt.findUnique({ where: { providerPaymentId: paymentId }, select: { status: true } }),
-    prisma.reservationPayment.findUnique({ where: { providerRef: paymentId }, select: { id: true } }),
+    prisma.reservationPayment.findFirst({ where: { providerRef: paymentId }, select: { id: true } }),
   ]);
   if (knownPayment || (knownAttempt && (knownAttempt.status === 'SUCCEEDED' || knownAttempt.status === 'REVIEW'))) return 'duplicate';
 
