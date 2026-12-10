@@ -1,12 +1,19 @@
 import type { Metadata, Viewport } from 'next';
-import { Cinzel, Cormorant_Garamond, Manrope } from 'next/font/google';
+import localFont from 'next/font/local';
 import '@/styles/globals.css';
 import { SEO } from '@/content/seo';
 
-// Polices de la charte (CDC §4.3), servies par le site lui-même (next/font les télécharge au build : aucun appel à Google côté visiteur).
-const cormorant = Cormorant_Garamond({ subsets: ['latin'], weight: ['300', '500', '600'], style: ['normal', 'italic'], variable: '--font-cormorant', display: 'swap' });
-const cinzel = Cinzel({ subsets: ['latin'], weight: ['500'], variable: '--font-cinzel', display: 'swap' });
-const manrope = Manrope({ subsets: ['latin'], weight: ['400', '600', '700'], variable: '--font-manrope', display: 'swap' });
+// Polices de la charte (CDC §4.3), hébergées dans le projet pour que le build ne dépende pas de Google Fonts.
+const cormorant = localFont({
+  src: [
+    { path: './fonts/cormorant-garamond-latin.woff2', weight: '300 600', style: 'normal' },
+    { path: './fonts/cormorant-garamond-italic-latin.woff2', weight: '300 600', style: 'italic' },
+  ],
+  variable: '--font-cormorant',
+  display: 'swap',
+});
+const cinzel = localFont({ src: './fonts/cinzel-medium-latin.woff2', weight: '500', variable: '--font-cinzel', display: 'swap' });
+const manrope = localFont({ src: './fonts/manrope-latin.woff2', weight: '400 700', variable: '--font-manrope', display: 'swap' });
 
 export const metadata: Metadata = {
   title: { default: SEO.home.title, template: '%s – Crochet Fantaisie' },
