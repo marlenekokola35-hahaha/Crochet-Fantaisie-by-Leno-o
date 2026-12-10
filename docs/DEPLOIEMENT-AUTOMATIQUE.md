@@ -6,7 +6,7 @@ Objectif : à chaque déploiement **en production**, Vercel applique les migrati
 
 - `vercel.json` a déjà un `buildCommand` : en production (`VERCEL_ENV=production`) il lance `npm run build:vercel`, sinon `npm run build`. Il a aussi une tâche quotidienne `/api/cron/send-emails` à 06:00.
 - `package.json` : `build:vercel` vaut `prisma generate && prisma migrate deploy && next build`. **Les migrations s'appliquent donc déjà automatiquement en production.**
-- Ce qui manque : le dossier `prisma/migrations` (voir §3). Sans lui, `migrate deploy` ne crée aucune table.
+- Les migrations `20261210145000_init` et `20261210145100_occupation_no_overlap` sont maintenant générées et versionnées. Elles n'ont pas encore été appliquées à Neon : tester d'abord sur une branche de développement. `migrate deploy` applique les migrations présentes, il ne les génère pas.
 - Aperçus (previews) : `npm run build`, sans toucher à la base. Une migration qui **échoue arrête** le déploiement : le site en ligne reste sur sa version précédente.
 
 ## 2. Seed au déploiement (proposition, à décider)
@@ -21,11 +21,11 @@ Sinon, lancer le seed une fois à la main (`npm run db:seed` avec `ADMIN_EMAIL` 
 
 ## 3. Préalables propres à Crochet Fantaisie
 
-1. **La migration `init` n'existe pas encore** (`docs/ETAT-DU-PROJET.md`). La générer en local, sur une branche Neon de développement : `npx prisma migrate dev --name init`, puis la committer (dossier `prisma/migrations/`).
-2. **La contrainte d'exclusion** (`prisma/sql/occupation_no_overlap.sql`, CDC §9.3) doit devenir **une vraie migration** : aujourd'hui elle se lance à la main avec `psql`, donc `migrate deploy` ne la voit pas. Séquence : `npx prisma migrate dev --create-only --name occupation_no_overlap`, puis **`npm run db:occupation`** (copie le contenu du fichier SQL dans la migration vide ; elle refuse de s'exécuter si la migration initiale n'existe pas encore), puis `npx prisma migrate dev`. À la main, c'est créer `prisma/migrations/<date>_occupation_no_overlap/migration.sql` avec le contenu du fichier SQL (y compris l'extension `btree_gist` si le fichier la crée), avec une date **postérieure** à `init`.
+1. **Migration initiale** : `prisma/migrations/20261210145000_init/migration.sql` a été générée depuis le schéma Prisma. Sur une branche Neon de développement, appliquer et vérifier les migrations avec `npx prisma migrate deploy` avant tout déploiement en production.
+2. **Contrainte d'exclusion** : elle est maintenant une migration SQL versionnée, `prisma/migrations/20261210145100_occupation_no_overlap/migration.sql`, exécutée après `init`. Elle crée `btree_gist` et utilise `tsrange`, correspondant aux colonnes `TIMESTAMP(3)` générées par Prisma. Le fichier source reste `prisma/sql/occupation_no_overlap.sql`.
 3. **Seed idempotent**, sans robes de démonstration en production : ne **jamais** poser `SEED_DEMO` sur Vercel. Le seed tourne à chaque déploiement de production, il ne doit donc rien dupliquer.
 4. **`DATABASE_URL` et `DIRECT_URL`** (si le schéma déclare `directUrl`) disponibles à la **construction** de l'environnement Production.
-5. **Base déjà préparée à la main** (par `migrate dev` et `psql`) : avant le premier déploiement, marquer ses migrations comme déjà appliquées avec `npx prisma migrate resolve --applied <nom_de_la_migration>`, pour que `migrate deploy` ne les rejoue pas (la contrainte d'exclusion échouerait : elle existe déjà).
+5. **Base déjà préparée à la main** : ne pas lancer automatiquement ces migrations sans vérifier l'état complet du schéma. Si la base contient déjà des tables, comparer son schéma à `init` et résoudre explicitement l'historique avec `prisma migrate resolve`; ne jamais marquer une migration appliquée sans avoir vérifié que son contenu existe déjà.
 
 ## 4. Règles de prudence
 
@@ -59,4 +59,4 @@ Décision de lecture à confirmer : le site reste sur Vercel **Hobby**, qui n'au
 
 ## Mise à jour du 10 déc. 2026 : seed du catalogue réel
 `build:vercel` lance désormais `prisma generate && prisma migrate deploy && (prisma db seed || echo ATTENTION…) && next build` : migrations, compte propriétaire et **robes de `prisma/seed-data/dresses.ts`** partent ensemble à chaque déploiement de production. Plus aucune robe ni réservation de démonstration (`SEED_DEMO` supprimé). Une robe déjà en base n'est jamais modifiée par le seed. Photos : `public/robes/<slug>/`.
-⚠ Toujours bloquant : `prisma/migrations` n'existe pas (voir ci-dessus) ; sans la migration `init`, `migrate deploy` ne crée aucune table et le seed échoue.
+⚠ Les fichiers de migration sont générés mais pas encore appliqués à Neon. Vérifier d'abord leur application sur une branche Neon de test; ensuite, le déploiement de production les appliquera automatiquement via `migrate deploy`.

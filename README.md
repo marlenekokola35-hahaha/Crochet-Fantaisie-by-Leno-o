@@ -39,8 +39,9 @@ refaits d'après le cahier des charges v1.11 (`docs/cahier_des_charges_crochet_f
 ## Démarrer
 ```bash
 cp .env.example .env.local        # remplir DATABASE_URL, DIRECT_URL, ADMIN_EMAIL, ADMIN_PASSWORD…
+# Pour le premier essai, utiliser une branche Neon de test (pas la base de production).
 npm install
-npx prisma migrate dev --name init   # PREMIÈRE migration : le dossier prisma/migrations a été volontairement retiré (nouvelle base Neon)
+npx prisma migrate deploy            # Applique les migrations versionnées dans prisma/migrations
 npm run db:seed
 npm run dev
 ```
@@ -54,8 +55,7 @@ Contrôles : `npm run typecheck`, `npm run lint`, `npm test`.
 | `NEXT_PUBLIC_CONTACT_FORM_ENABLED`, `NEXT_PUBLIC_HOME_ANALYTICS_ENABLED` | inchangés (formulaire de contact Resend, mesure d'audience avec consentement) |
 
 ## Vérifier à la main : demande de réservation et robes
-À faire sur une branche Neon de test, après `npx prisma migrate dev --name init` **et** l'application de `prisma/sql/occupation_no_overlap.sql`
-(la contrainte d'exclusion n'est pas générée par Prisma) :
+À faire sur une branche Neon de test, après `npx prisma migrate deploy` (applique le schéma initial et la contrainte d'exclusion) :
 1. `npm run db:seed` (crée les robes de `prisma/seed-data/dresses.ts`, aucune démonstration), puis `/collection`nstration ; la troisième affiche « Tarif à confirmer » et un simple lien WhatsApp.
 2. Fiche d'une robe : choisir des dates libres → « Demander cette réservation » → le récapitulatif s'affiche (calculé par le serveur) → envoyer → référence `LOC-…`,
    bouton WhatsApp, dates en rouge et bandeau « Réservé » sur la fiche. La ligne `Reservation` (statut Demandée), ses lignes et ses `Occupation` existent en base.

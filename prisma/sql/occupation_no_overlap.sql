@@ -17,6 +17,6 @@ ALTER TABLE "Occupation"
   ADD CONSTRAINT "occupation_no_overlap"
   EXCLUDE USING gist (
     "variantId" WITH =,
-    tstzrange("startsAt", "blockedUntil", '[)') WITH &&
+    tsrange("startsAt", "blockedUntil", '[)') WITH &&
   )
   WHERE ("releasedAt" IS NULL);
