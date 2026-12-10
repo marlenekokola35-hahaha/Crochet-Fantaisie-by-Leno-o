@@ -688,6 +688,13 @@ enum RentalPaymentStatus {
   PARTLY_REFUNDED
 }
 
+enum ReservationPaymentAttemptStatus {
+  PENDING
+  FAILED
+  SUCCEEDED
+  REVIEW
+}
+
 enum DepositStatus {
   NOT_DUE
   EXPECTED
@@ -804,6 +811,7 @@ model Reservation {
 
   items    ReservationItem[]
   payments ReservationPayment[]
+  paymentAttempts ReservationPaymentAttempt[]
   history  ReservationStatusHistory[]
 
   @@index([status, pickupAt])
@@ -876,6 +884,25 @@ model ReservationPayment {
   voidReason    String?
 
   @@index([reservationId, kind])
+}
+
+/// Tentative de paiement en ligne (SasPay) : le webhook n'est crédité qu'après vérification serveur.
+model ReservationPaymentAttempt {
+  id                String                          @id @default(cuid())
+  reservationId     String
+  reservation       Reservation                     @relation(fields: [reservationId], references: [id], onDelete: Cascade)
+  provider          String
+  amount            Int
+  status            ReservationPaymentAttemptStatus @default(PENDING)
+  sessionId         String?
+  checkoutUrl       String?
+  providerPaymentId String?                         @unique
+  reviewReason      String?
+  expiresAt         DateTime
+  createdAt         DateTime                        @default(now())
+
+  @@index([reservationId, status, amount, expiresAt])
+  @@index([sessionId])
 }
 
 model ReservationStatusHistory {
