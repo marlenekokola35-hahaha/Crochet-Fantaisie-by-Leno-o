@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 const load = async (env: Record<string, string | undefined>) => {
   vi.resetModules();
   vi.unstubAllEnvs();
-  for (const name of ['DATABASE_URL', 'NEXT_PUBLIC_SITE_URL', 'RESEND_API_KEY', 'EMAIL_FROM', 'CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET', 'CRON_SECRET']) {
+  for (const name of ['DATABASE_URL', 'NEXT_PUBLIC_SITE_URL', 'RESEND_API_KEY', 'EMAIL_FROM', 'SASPAY_API_KEY', 'SASPAY_WEBHOOK_SECRET', 'SASPAY_API_BASE', 'SASPAY_ENABLED', 'SASPAY_FEE_MODE', 'CLOUDINARY_CLOUD_NAME', 'CLOUDINARY_API_KEY', 'CLOUDINARY_API_SECRET', 'CRON_SECRET']) {
     vi.stubEnv(name, env[name] ?? '');
   }
   return (await import('@/lib/env')).getServerEnv();
@@ -15,6 +15,8 @@ describe('environnement', () => {
     const env = await load({ DATABASE_URL: 'postgresql://u:p@localhost:5432/db' });
     expect(env.RESEND_API_KEY).toBeUndefined();
     expect(env.EMAIL_FROM).toBeUndefined();
+    expect(env.SASPAY_API_KEY).toBeUndefined();
+    expect(env.SASPAY_WEBHOOK_SECRET).toBeUndefined();
     expect(env.CRON_SECRET).toBeUndefined();
     expect(env.CLOUDINARY_API_SECRET).toBeUndefined();
     expect(env.NEXT_PUBLIC_SITE_URL).toBeUndefined();
@@ -25,10 +27,14 @@ describe('environnement', () => {
       DATABASE_URL: 'postgresql://u:p@localhost:5432/db',
       RESEND_API_KEY: 're_test',
       EMAIL_FROM: 'commandes@awa.example',
+      SASPAY_API_KEY: 'sk_test',
+      SASPAY_WEBHOOK_SECRET: 'webhook-secret',
+      SASPAY_FEE_MODE: 'DEDUCTED',
       CRON_SECRET: 'un-secret-de-plus-de-16-caracteres',
       NEXT_PUBLIC_SITE_URL: 'https://boutique.example',
     });
     expect(env).toMatchObject({ RESEND_API_KEY: 're_test', EMAIL_FROM: 'commandes@awa.example', NEXT_PUBLIC_SITE_URL: 'https://boutique.example' });
+    expect(env).toMatchObject({ SASPAY_API_KEY: 'sk_test', SASPAY_WEBHOOK_SECRET: 'webhook-secret', SASPAY_FEE_MODE: 'DEDUCTED' });
     expect(env.CRON_SECRET).toBe('un-secret-de-plus-de-16-caracteres');
   });
 
