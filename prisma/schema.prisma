@@ -773,6 +773,9 @@ model Reservation {
   pickupAt        DateTime // instant de la remise : la robe est livrée chez la cliente (D-38)
   returnAt        DateTime
   deliveryAddress String // quartier et adresse de livraison à Bouaké (RM-20)
+  deliveryCommune String?
+  deliveryLatitude Float?
+  deliveryLongitude Float?
 
   status        ReservationStatus   @default(REQUESTED)
   depositStatus DepositStatus       @default(NOT_DUE)
