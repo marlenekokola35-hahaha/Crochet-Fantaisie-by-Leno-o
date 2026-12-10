@@ -32,6 +32,7 @@ describe('siteBaseUrl', () => {
   it('adresse configurée : sans « / » final', () => {
     expect(siteBaseUrl('https://boutique.ci', 'production')).toBe('https://boutique.ci');
     expect(siteBaseUrl('https://boutique.ci///', 'production')).toBe('https://boutique.ci');
+    expect(siteBaseUrl('byleno.com', 'production')).toBe('https://byleno.com');
   });
 
   it('production sans adresse : null (jamais d’adresse locale publiée)', () => {
