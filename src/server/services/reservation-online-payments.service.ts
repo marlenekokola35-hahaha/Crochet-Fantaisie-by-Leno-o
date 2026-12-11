@@ -5,11 +5,14 @@ import { STORE_SETTINGS_ID } from '@/lib/constants/store';
 import { getServerEnv } from '@/lib/env';
 import { formatFcfa } from '@/lib/money';
 import { extractHints, onlineDownPaymentOffer, parseProviderAmount, paymentReviewReason, pickAttemptByPaidAmount, toDecimalAmount, type OnlinePaymentState, type WebhookHints } from '@/lib/rental/online-payment';
+import { sellerRecipient } from '@/lib/rental/reservation-emails';
 import { prisma } from '@/server/db';
 import { HttpError } from '@/server/http';
 import { createCheckoutSession, getSaspayConfig, SaspayError, verifyPayment, type SaspayConfig, type VerifiedPayment } from '@/server/integrations/saspay';
 import { logError, logInfo } from '@/server/logger';
+import { sendReservationEmailsNow } from '@/server/services/notifications.service';
 import { recordAudit } from '@/server/services/rental-audit';
+import { queueReservationEmails } from '@/server/services/reservation-email-queue';
 import { findReservationForPayment, recordOnlineDownPaymentTx, type PaymentSnapshot } from '@/server/services/reservations-admin.service';
 
 // Paiement en ligne de l'ACOMPTE (SasPay), repris de Meëra et adapté aux réservations. Principe : la réservation enregistrée fait foi pour le
@@ -256,15 +259,20 @@ async function creditOnce(input: { attempt: AttemptRow; paymentId: string; verif
     }
 
     if (reason !== null) {
-      if (settledByAnother) {
-        await tx.reservationPaymentAttempt.create({
-          data: { reservationId: attempt.reservationId, provider: ONLINE_PROVIDER, amount: attempt.amount, status: 'REVIEW', providerPaymentId: paymentId, reviewReason: reason, expiresAt: new Date() },
-          select: { id: true },
-        });
-      } else {
-        await tx.reservationPaymentAttempt.update({ where: { id: attempt.id }, data: { status: 'REVIEW', providerPaymentId: paymentId, reviewReason: reason }, select: { id: true } });
-      }
+      const reviewed = settledByAnother
+        ? await tx.reservationPaymentAttempt.create({
+            data: { reservationId: attempt.reservationId, provider: ONLINE_PROVIDER, amount: attempt.amount, status: 'REVIEW', providerPaymentId: paymentId, reviewReason: reason, expiresAt: new Date() },
+            select: { id: true },
+          })
+        : await tx.reservationPaymentAttempt.update({ where: { id: attempt.id }, data: { status: 'REVIEW', providerPaymentId: paymentId, reviewReason: reason }, select: { id: true } });
       await recordAudit(tx, 'reservation.online-payment.review', null, { reference, reason, providerRef: paymentId, amount: attempt.amount });
+      // Lot C (point 13 du plan) : alerte « paiement à vérifier » à Leno'o, en plus du bandeau de la fiche.
+      const settings = await tx.storeSettings.findUnique({ where: { id: STORE_SETTINGS_ID }, select: { notificationEmail: true } });
+      await queueReservationEmails(
+        tx,
+        [{ type: 'RESERVATION_PAYMENT_REVIEW_SELLER', reservationId: attempt.reservationId, reference, toEmail: sellerRecipient(settings?.notificationEmail), discriminator: reviewed.id }],
+        new Date(),
+      );
       return 'review';
     }
 
@@ -273,6 +281,8 @@ async function creditOnce(input: { attempt: AttemptRow; paymentId: string; verif
   }, TX_OPTIONS);
 
   if (outcome === 'review') logError('online_payment.review', { reference, providerRef: paymentId });
+  // Lot C : alerte à Leno'o (acompte reçu ou à vérifier) et confirmation à la cliente, tout de suite ; ne lève jamais.
+  if (outcome === 'credited' || outcome === 'review') await sendReservationEmailsNow(reference);
   return outcome;
 }
 

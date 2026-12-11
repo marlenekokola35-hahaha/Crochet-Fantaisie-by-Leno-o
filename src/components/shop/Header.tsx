@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import type { MenuItem } from '@/lib/shop/menu';
 import { MODAL_HASHES, PUBLIC_ROUTES } from '@/lib/constants/routes';
 import { ModalLink } from './ModalLink';
 
@@ -11,20 +12,42 @@ function MenuIcon() {
 }
 
 /**
- * En-tête (CDC §17.1) : barre translucide fixe, menu (deux traits) à gauche, logo (icône) au centre.
- * Le menu est un modal ; il n'y a plus de panier en V1 (vente fermée, CDC D-03).
+ * En-tête (maquette de référence, 10 déc. 2026) : SANS fond, posé sur le héros, il défile avec la page.
+ * Ordinateur : liens de part et d'autre du logo (À propos, Collection | logo | Photographes, Contact), pas de menu « hamburger ».
+ * Téléphone : menu (deux traits) à gauche, logo au centre ; les liens sont dans le menu plein écran.
+ * Les liens viennent de `buildHeaderLinks` : seules les pages qui existent sont proposées.
  */
-export function Header({ storeName }: { storeName: string }) {
+export function Header({ storeName, links }: { storeName: string; links: MenuItem[] }) {
+  const half = Math.ceil(links.length / 2);
+  const start = links.slice(0, half);
+  const end = links.slice(half);
   return (
     <header className="site-header">
       <div className="header-inner">
         <ModalLink hash={MODAL_HASHES.menu} className="header-icon-btn menu-toggle" aria-label="Ouvrir le menu">
           <MenuIcon />
         </ModalLink>
-        <Link href={PUBLIC_ROUTES.home} className="brand" aria-label={`${storeName} — accueil`}>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/icon-192.png" alt="" className="brand-logo" width={40} height={40} />
-        </Link>
+        <nav className="header-nav" aria-label="Navigation principale">
+          <ul className="header-links header-links--start">
+            {start.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href}>{link.label}</Link>
+              </li>
+            ))}
+          </ul>
+          <Link href={PUBLIC_ROUTES.home} className="brand" aria-label={`${storeName} — accueil`}>
+            {/* Monogramme sans fond (or seul), dérivé de public/brand/icon-512.png. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/brand/logo-mark-transparent.png" alt="" className="brand-logo" width={176} height={176} />
+          </Link>
+          <ul className="header-links header-links--end">
+            {end.map((link) => (
+              <li key={link.href}>
+                <Link href={link.href}>{link.label}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       </div>
     </header>
   );

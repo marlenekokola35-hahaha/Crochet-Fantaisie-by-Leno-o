@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next';
+import { Bodoni_Moda, Pinyon_Script } from 'next/font/google';
 import localFont from 'next/font/local';
 import '@/styles/globals.css';
 import { SEO } from '@/content/seo';
@@ -14,6 +15,10 @@ const cormorant = localFont({
 });
 const cinzel = localFont({ src: './fonts/cinzel-medium-latin.woff2', weight: '500', variable: '--font-cinzel', display: 'swap' });
 const manrope = localFont({ src: './fonts/manrope-latin.woff2', weight: '400 700', variable: '--font-manrope', display: 'swap' });
+// Polices de la maquette de référence (10 déc. 2026) : didone des titres et calligraphie des lettres ornées. Téléchargées par Next au
+// moment du build puis servies par le site lui-même (aucune requête vers Google côté visiteuse).
+const bodoni = Bodoni_Moda({ subsets: ['latin'], style: ['normal', 'italic'], variable: '--font-bodoni', display: 'swap' });
+const pinyon = Pinyon_Script({ subsets: ['latin'], weight: '400', variable: '--font-pinyon', display: 'swap' });
 
 export const metadata: Metadata = {
   title: { default: SEO.home.title, template: '%s – Crochet Fantaisie' },
@@ -30,7 +35,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, them
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${cormorant.variable} ${cinzel.variable} ${manrope.variable}`}>
+    <html lang="fr" className={`${cormorant.variable} ${cinzel.variable} ${manrope.variable} ${bodoni.variable} ${pinyon.variable}`}>
       <body>{children}</body>
     </html>
   );

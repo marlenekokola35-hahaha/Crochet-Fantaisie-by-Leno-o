@@ -5,6 +5,8 @@ export const TEASER = {
   tagline: 'Chaque maille raconte une histoire.',
   mark: 'By Leno’o',
   title: 'Bientôt à Bouaké',
+  /** Titre du héros façon maquette : une lettre entre accolades est rendue en calligraphie (SwashText). */
+  heroTitle: 'Bientôt à Bou{a}ké',
   lead: 'Des robes événementielles confectionnées par Leno’o, à louer pour vos plus beaux moments. La réservation en ligne n’est pas ouverte pour le moment : écrivez-nous sur WhatsApp pour être prévenue de l’ouverture.',
   /** Photo plein écran du héros (chemin dans public/). `null` tant que la vraie photo n'est pas fournie : fond vert du logo. */
   heroImage: null as string | null,
@@ -20,6 +22,8 @@ export const OPEN_HOME = {
   /** Accroche de marque (CDC §17.2, P-14 : à valider avec Leno'o). */
   tagline: 'Chaque maille raconte une histoire.',
   title: 'Robes événementielles à Bouaké',
+  /** Titre du héros façon maquette : une lettre entre accolades est rendue en calligraphie (SwashText). */
+  heroTitle: 'Robes événe{m}entielles à Bou{a}ké',
   lead: 'Des robes confectionnées par Leno’o, à louer pour vos plus beaux moments. Choisissez la vôtre, vérifiez ses dates libres et envoyez votre demande : la robe est livrée chez vous, à Bouaké.',
   collectionLabel: 'Découvrir la collection',
 } as const;

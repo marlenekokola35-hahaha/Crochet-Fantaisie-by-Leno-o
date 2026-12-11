@@ -110,6 +110,11 @@ describe('anonymizeCustomerByPhone — effacement sur demande', () => {
     expect(call.where.orderId).toEqual({ in: ['ord_1', 'ord_2'] });
     expect(call.where.type.in.sort()).toEqual(['ORDER_RECEIVED_CUSTOMER', 'STATUS_CHANGED_CUSTOMER']);
     expect(call.where.type.in).not.toContain('NEW_ORDER_SELLER');
+    // Lot C : les e-mails de location adressés à la cliente partent aussi ; les alertes à Leno'o restent.
+    const rental = m.tx.emailNotification.deleteMany.mock.calls[1]![0] as { where: { reservation: unknown; type: { in: string[] } } };
+    expect(rental.where.reservation).toEqual({ customerId: 'cus_1' });
+    expect(rental.where.type.in).toContain('RESERVATION_CONFIRMED_CUSTOMER');
+    expect(rental.where.type.in.every((type) => type.endsWith('_CUSTOMER'))).toBe(true);
   });
 
   it('ne supprime AUCUNE commande, ligne, paiement ni historique : seules des colonnes de texte sont vidées', async () => {

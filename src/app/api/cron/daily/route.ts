@@ -7,7 +7,7 @@ export const maxDuration = 60;
 
 /**
  * Tâche quotidienne UNIQUE (Vercel Cron, GET, avec le secret) : expiration des demandes de réservation non payées, collecte du
- * monitoring, envoi des e-mails en attente, puis rétention des données. Une étape en échec n'empêche pas les suivantes ; la réponse dit l'état de chacune.
+ * monitoring, rappels de la location mis en file (livraison, retour : lot C), envoi des e-mails en attente, puis rétention des données. Une étape en échec n'empêche pas les suivantes ; la réponse dit l'état de chacune.
  * Lancement à la main : curl -H "Authorization: Bearer $CRON_SECRET" https://<site>/api/cron/daily
  * Les routes /api/cron/reservations, /api/cron/send-emails et /api/cron/retention restent disponibles pour relancer UNE étape à la main.
  */

@@ -95,6 +95,8 @@ export const adminApi = {
   // Location : une seule porte d'écriture par réservation (étape, paiement, annulation, contrôle photo, décompte…), le champ `action` choisit.
   reservations: {
     act: (id: string, action: ReservationActionPayload) => postJson<ReservationActionResult>(`${ADMIN_RESERVATIONS_API_PATH}/${encodeURIComponent(id)}/actions`, action),
+    /** Relance un e-mail abandonné de la réservation (lot C). */
+    resendEmail: (id: string, emailId: string) => postJson<{ queued: true }>(`${ADMIN_RESERVATIONS_API_PATH}/${encodeURIComponent(id)}/emails/${encodeURIComponent(emailId)}/resend`),
   },
   // Blocages manuels d'un exemplaire (écran /admin/calendrier).
   blocks: {

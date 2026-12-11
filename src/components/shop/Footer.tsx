@@ -34,7 +34,7 @@ export function Footer({ settings, reservationEnabled }: { settings: PublicSetti
         <section className="footer-brand" aria-label={storeName}>
           <Link href={PUBLIC_ROUTES.home} className="footer-logo" aria-label={`${storeName} — accueil`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo-crochet-fantaisie-512.jpg" alt={storeName} width={512} height={512} loading="lazy" />
+            <img src="/brand/logo-crochet-fantaisie-transparent.png" alt={storeName} width={640} height={640} loading="lazy" />
           </Link>
           <p className="footer-signature">{SIGNATURE}</p>
           {icons.length > 0 && (

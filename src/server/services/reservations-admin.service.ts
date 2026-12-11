@@ -16,12 +16,14 @@ import type { ReservationDetailView, ReservationRowView } from '@/lib/rental/des
 import { HOUR_MS, DAY_MS, DEFAULT_RENTAL_SETTINGS, type RentalSettings } from '@/lib/rental/rules';
 import { computeAmounts, rentalSlots } from '@/lib/rental/pricing';
 import { parseDay } from '@/lib/rental/request';
+import { customerRecipient, sellerRecipient } from '@/lib/rental/reservation-emails';
 import type { ActionOf, ReservationAction } from '@/lib/validation/reservation-admin.schema';
 import { prisma } from '@/server/db';
 import { HttpError } from '@/server/http';
 import { logInfo } from '@/server/logger';
 import { assertImagesAreOurs } from '@/server/services/products.service';
 import { recordAudit, resolveActor } from '@/server/services/rental-audit';
+import { queueReservationEmails } from '@/server/services/reservation-email-queue';
 import { splitDeliveryAddress } from '@/server/services/reservations.service';
 
 // Back-office des réservations (CDC §7.1, §19.4, étape 6). Une seule porte d'écriture : `applyReservationAction`. Chaque action :
@@ -102,6 +104,7 @@ type Row = Prisma.ReservationGetPayload<{ select: typeof LOAD_SELECT }>;
 const SETTINGS_SELECT = {
   storeName: true,
   sellerWhatsApp: true,
+  notificationEmail: true,
   legalName: true,
   contactPhone: true,
   paymentNumbers: true,
@@ -120,6 +123,8 @@ const SETTINGS_SELECT = {
 interface AdminSettings {
   storeName: string;
   sellerWhatsApp: string;
+  /** Adresse des alertes de Leno'o (lot C) ; null : pas d'alerte. */
+  notificationEmail: string | null;
   legalName: string | null;
   contactPhone: string | null;
   paymentNumbers: unknown;
@@ -130,8 +135,8 @@ interface AdminSettings {
 async function loadSettings(client: Pick<Tx, 'storeSettings'>): Promise<AdminSettings> {
   const row = await client.storeSettings.findUnique({ where: { id: STORE_SETTINGS_ID }, select: SETTINGS_SELECT });
   if (!row) throw new HttpError(503, 'SERVICE_UNAVAILABLE', 'Les réglages de la boutique ne sont pas encore créés (lance `npm run db:seed`).', { retryable: false });
-  const { storeName, sellerWhatsApp, legalName, contactPhone, paymentNumbers, depositRefundHours, ...rental } = row;
-  return { storeName, sellerWhatsApp, legalName, contactPhone, paymentNumbers, depositRefundHours, rental: { ...DEFAULT_RENTAL_SETTINGS, ...rental } };
+  const { storeName, sellerWhatsApp, notificationEmail, legalName, contactPhone, paymentNumbers, depositRefundHours, ...rental } = row;
+  return { storeName, sellerWhatsApp, notificationEmail: notificationEmail ?? null, legalName, contactPhone, paymentNumbers, depositRefundHours, rental: { ...DEFAULT_RENTAL_SETTINGS, ...rental } };
 }
 
 const notFound = (): HttpError => new HttpError(404, 'NOT_FOUND', 'Réservation introuvable.');
@@ -266,6 +271,8 @@ async function syncDerived(tx: Tx, id: string, ctx: Ctx): Promise<Row> {
   if (row.status === 'REQUESTED' && summary.rentalReceived >= row.downPayment) {
     await tx.reservation.update({ where: { id }, data: { status: 'CONFIRMED', holdUntil: null } });
     await pushHistory(tx, id, 'REQUESTED', 'CONFIRMED', ctx, 'Acompte reçu : réservation confirmée, les dates sont acquises.');
+    // Lot C : « réservation confirmée » à la cliente (si sa fiche a une adresse), en file dans la même transaction.
+    await queueReservationEmails(tx, [{ type: 'RESERVATION_CONFIRMED_CUSTOMER', reservationId: id, reference: row.reference, toEmail: customerRecipient(row.customer) }], ctx.now);
     row = await loadRow(tx, id);
     if (row.items.some((item) => item.kind === 'MADE_TO_MEASURE' && item.variantId === null)) {
       await materializeMadeToMeasure(tx, row, ctx);
@@ -316,6 +323,11 @@ async function doTransition(tx: Tx, row: Row, action: ActionOf<'transition'>, ct
         await tx.productVariant.update({ where: { id: item.variantId }, data: { isActive: true, condition: null } });
       }
     }
+  }
+
+  // Lot C : remerciement à la cliente après la clôture (si sa fiche a une adresse).
+  if (action.to === 'CLOSED') {
+    await queueReservationEmails(tx, [{ type: 'RESERVATION_THANKS_CUSTOMER', reservationId: row.id, reference: row.reference, toEmail: customerRecipient(row.customer) }], ctx.now);
   }
 
   const note = action.note ?? `${found.label}.`;
@@ -965,10 +977,17 @@ export async function recordOnlineDownPaymentTx(tx: Tx, input: { reservationId: 
   const check = checkManualPayment(ledgerReservation(row), summarize(row), 'DOWN_PAYMENT', input.amount);
   if (!check.ok) return { ok: false, reason: check.message };
 
-  await tx.reservationPayment.create({
+  const payment = await tx.reservationPayment.create({
     data: { reservationId: row.id, kind: 'DOWN_PAYMENT', method: 'SASPAY', amount: input.amount, receivedAt: input.now, providerRef: input.providerRef, note: input.note, recordedById: null },
+    select: { id: true },
   });
   await recordAudit(tx, 'reservation.online-payment', null, { reference: row.reference, amount: input.amount, providerRef: input.providerRef });
+  // Lot C : alerte « acompte reçu en ligne » à Leno'o (une saisie de sa part ne lui écrit pas). La confirmation à la cliente part de syncDerived.
+  await queueReservationEmails(
+    tx,
+    [{ type: 'RESERVATION_DOWN_PAYMENT_SELLER', reservationId: row.id, reference: row.reference, toEmail: sellerRecipient(ctx.settings.notificationEmail), discriminator: payment.id }],
+    input.now,
+  );
   const after = await syncDerived(tx, row.id, ctx);
   return { ok: true, reference: row.reference, status: after.status };
 }

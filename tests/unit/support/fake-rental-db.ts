@@ -32,6 +32,8 @@ export interface FakeWorld {
   occupations: Json[];
   variants: Json[];
   settings: Json;
+  /** Lignes `EmailNotification` mises en file (lot C). */
+  emails: Json[];
 }
 
 export const SETTINGS = {
@@ -114,6 +116,7 @@ export function makeWorld(overrides: { reservation?: Json; items?: Array<Partial
     occupations: items.filter((item) => item.variantId).map((item) => ({ id: nextId('occ'), variantId: item.variantId, reservationItemId: item.id, releasedAt: null, type: 'RESERVATION' })),
     variants: [],
     settings: { ...SETTINGS },
+    emails: [],
   };
 }
 
@@ -165,6 +168,18 @@ export function makeFakeDb(world: FakeWorld) {
       create: vi.fn(async ({ data }: { data: Json }) => {
         world.history.push({ createdAt: new Date(), ...data });
         return data;
+      }),
+    },
+    emailNotification: {
+      // Comme ON CONFLICT DO NOTHING sur dedupeKey : un doublon est ignoré, jamais une erreur.
+      createMany: vi.fn(async ({ data }: { data: Json[]; skipDuplicates?: boolean }) => {
+        let count = 0;
+        for (const row of data) {
+          if (world.emails.some((email) => email.dedupeKey === row.dedupeKey)) continue;
+          world.emails.push(row);
+          count += 1;
+        }
+        return { count };
       }),
     },
     adminAuditLog: {

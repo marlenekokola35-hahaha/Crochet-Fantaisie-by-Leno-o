@@ -9,13 +9,14 @@ function makeDeps(overrides: Record<string, unknown> = {}) {
   const order: string[] = [];
   const expire = vi.fn(async () => { order.push('reservations'); return { found: 3, remaining: 0, released: 3, ranAt: NOW.toISOString() }; });
   const collect = vi.fn(async () => { order.push('monitoring'); return { collectedAt: NOW, services: [{ service: 'NEON', state: 'ok', message: null }, { service: 'CLOUDINARY', state: 'error', message: 'x' }, { service: 'RESEND', state: 'ok', message: null }], alertsCreated: 1 }; });
+  const reminders = vi.fn(async () => { order.push('reminders'); return { deliveryEve: 2, returnReminder: 1 }; });
   const outbox = vi.fn(async () => { order.push('emails'); return { configured: true, claimed: 3, sent: 2, retrying: 1, failed: 0, skipped: 0 }; });
   const retention = vi.fn(async () => { order.push('retention'); return {}; });
   const purgeMonitoring = vi.fn(async () => ({ snapshots: 4, alerts: 1 }));
   const audit = vi.fn(async () => undefined);
   return {
-    order, expire, collect, outbox, retention, purgeMonitoring, audit,
-    deps: { now: NOW, expire, collect, outbox, retention, purgeMonitoring, audit, purgeCustomers: false, ...overrides } as never,
+    order, expire, collect, reminders, outbox, retention, purgeMonitoring, audit,
+    deps: { now: NOW, expire, collect, reminders, outbox, retention, purgeMonitoring, audit, purgeCustomers: false, ...overrides } as never,
   };
 }
 
@@ -23,7 +24,7 @@ describe('runDailyJob', () => {
   it('enchaîne expiration des demandes, collecte, e-mails puis rétention, et résume chaque étape', async () => {
     const { deps, order } = makeDeps();
     const summary = await runDailyJob(deps);
-    expect(order).toEqual(['reservations', 'monitoring', 'emails', 'retention']);
+    expect(order).toEqual(['reservations', 'monitoring', 'reminders', 'emails', 'retention']);
     expect(summary.ranAt).toBe(NOW.toISOString());
     expect(summary.steps.reservations).toEqual({ status: 'ok', detail: '3 demande(s) expirée(s) sur 3 périmée(s)' });
     expect(summary.steps.monitoring).toEqual({ status: 'ok', detail: '3 services lus, 1 en erreur, 1 alerte(s) créée(s)' });
@@ -40,6 +41,8 @@ describe('runDailyJob', () => {
     const { deps, order } = makeDeps();
     await runDailyJob(deps);
     expect(order.indexOf('monitoring')).toBeLessThan(order.indexOf('emails'));
+    // Lot C : les rappels de la location sont mis en file AVANT l'envoi, pour partir dans le même passage.
+    expect(order.indexOf('reminders')).toBeLessThan(order.indexOf('emails'));
   });
 
   it('les e-mails ont un budget de 20 s (la fonction dure 60 s en tout)', async () => {
@@ -49,15 +52,15 @@ describe('runDailyJob', () => {
   });
 
   it('une panne d’une étape n’empêche jamais les autres et n’expose pas son erreur', async () => {
-    for (const failing of ['expire', 'collect', 'outbox', 'retention'] as const) {
+    for (const failing of ['expire', 'collect', 'reminders', 'outbox', 'retention'] as const) {
       const { deps, order } = makeDeps({ [failing]: vi.fn(async () => { throw new Error('clé-secrète-resend'); }) });
       const summary = await runDailyJob(deps);
-      const names = { expire: 'reservations', collect: 'monitoring', outbox: 'emails', retention: 'retention' } as const;
+      const names = { expire: 'reservations', collect: 'monitoring', reminders: 'reminders', outbox: 'emails', retention: 'retention' } as const;
       expect(summary.steps[names[failing]].status).toBe('error');
       expect(JSON.stringify(summary)).not.toContain('clé-secrète-resend');
       const others = Object.entries(summary.steps).filter(([name]) => name !== names[failing]);
       expect(others.every(([, step]) => step.status === 'ok')).toBe(true);
-      expect(order.length).toBe(3); // les trois autres étapes ont bien tourné
+      expect(order.length).toBe(4); // les quatre autres étapes ont bien tourné
     }
   });
 

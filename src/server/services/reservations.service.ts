@@ -5,6 +5,7 @@ import { checkBooking, earliestPickupDay, occupationFor, type Occupation } from 
 import { formatDay } from '@/lib/rental/format';
 import { rentalSlots } from '@/lib/rental/pricing';
 import { buildQuote, type QuoteProblem } from '@/lib/rental/quote';
+import { customerRecipient, newRequestEmails, sellerRecipient } from '@/lib/rental/reservation-emails';
 import { bookingWindow } from '@/lib/rental/request';
 import { DEFAULT_RENTAL_SETTINGS, type RentalSettings } from '@/lib/rental/rules';
 import { requestLink } from '@/lib/shop/rental-message';
@@ -15,6 +16,7 @@ import { prisma } from '@/server/db';
 import { HttpError } from '@/server/http';
 import { logInfo } from '@/server/logger';
 import { generateReservationReference, randomCode } from '@/server/services/order-reference';
+import { queueReservationEmails } from '@/server/services/reservation-email-queue';
 
 // Demande de réservation (CDC §3.4, §6.2, §8.3). La base est la source de vérité : la demande est enregistrée AVANT l'ouverture de WhatsApp
 // (RM-15) et la robe est bloquée dans la même transaction (RM-10, RM-13, RM-51). Tout ce qui touche à l'argent et aux dates est relu et
@@ -36,6 +38,7 @@ export type ReservationDb = Pick<Prisma.TransactionClient, 'storeSettings' | 'pr
 const SETTINGS_SELECT = {
   storeName: true,
   sellerWhatsApp: true,
+  notificationEmail: true,
   downPaymentPercent: true,
   cancelRefundPercent: true,
   latePenaltyPercent: true,
@@ -50,6 +53,8 @@ const SETTINGS_SELECT = {
 interface ReservationSettings {
   storeName: string;
   sellerWhatsApp: string;
+  /** Adresse des alertes de Leno'o (lot C) ; null : pas d'alerte, rien n'est bloqué. */
+  notificationEmail: string | null;
   rental: RentalSettings;
 }
 
@@ -58,9 +63,9 @@ async function requireSettings(client: Pick<ReservationDb, 'storeSettings'>): Pr
   if (!row) {
     throw new HttpError(503, 'SERVICE_UNAVAILABLE', 'Le site n’est pas encore configuré. Réessayez un peu plus tard.', { retryable: false });
   }
-  const { storeName, sellerWhatsApp, ...rental } = row;
+  const { storeName, sellerWhatsApp, notificationEmail, ...rental } = row;
   // Le battement vient de chaque exemplaire (RM-09) ; la valeur du moteur ne sert que de repli.
-  return { storeName, sellerWhatsApp, rental: { ...DEFAULT_RENTAL_SETTINGS, ...rental } };
+  return { storeName, sellerWhatsApp, notificationEmail: notificationEmail ?? null, rental: { ...DEFAULT_RENTAL_SETTINGS, ...rental } };
 }
 
 // ---------------------------------------------------------------------------
@@ -68,6 +73,7 @@ async function requireSettings(client: Pick<ReservationDb, 'storeSettings'>): Pr
 // ---------------------------------------------------------------------------
 
 const RESERVATION_SELECT = {
+  id: true, // pour rattacher les e-mails (lot C) ; jamais recopié dans la réponse publique (toReservationCreated choisit ses champs)
   reference: true,
   status: true,
   createdAt: true,
@@ -354,7 +360,7 @@ async function insertReservation(tx: Prisma.TransactionClient, input: Reservatio
     where: { phone: input.phoneE164 },
     create: { fullName: input.fullName, phone: input.phoneE164, email: input.email ?? null },
     update: { fullName: input.fullName, ...(input.email ? { email: input.email } : {}) },
-    select: { id: true },
+    select: { id: true, email: true, anonymizedAt: true },
   });
 
   const row = await tx.reservation.create({
@@ -406,6 +412,14 @@ async function insertReservation(tx: Prisma.TransactionClient, input: Reservatio
     },
     select: RESERVATION_SELECT,
   });
+
+  // E-mails (lot C) : alerte à Leno'o et accusé à la cliente (si sa fiche a une adresse), mis en file dans la MÊME transaction. L'envoi
+  // vient après (route de la demande), la tâche quotidienne reprend les échecs : la demande ne dépend jamais d'un e-mail.
+  await queueReservationEmails(
+    tx,
+    newRequestEmails({ reservationId: row.id, reference: row.reference, sellerEmail: sellerRecipient(settings.notificationEmail), customerEmail: customerRecipient(customer) }),
+    now,
+  );
   return toReservationCreated(row, settings);
 }
 

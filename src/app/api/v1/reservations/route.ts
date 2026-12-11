@@ -4,6 +4,7 @@ import { reservationInputSchema } from '@/lib/validation/reservation.schema';
 import { hashIdentifier } from '@/server/auth/tokens';
 import { HttpError, assertSameOrigin, getClientIp, jsonOk, readJson, withApi } from '@/server/http';
 import { logInfo } from '@/server/logger';
+import { sendReservationEmailsNow } from '@/server/services/notifications.service';
 import { consumeRateLimit } from '@/server/services/rate-limit';
 import { createReservation, decoyReservation } from '@/server/services/reservations.service';
 
@@ -30,6 +31,8 @@ function isHoneypotFilled(body: unknown): boolean {
  * Enregistre une demande de réservation et BLOQUE la robe (CDC §3.4, §8.3, RM-13). Garde-fous dans l'ordre : origine, interrupteur, limite par IP
  * (une demande non payée occupe la robe jusqu'à 48 h, RM-51), taille et type du corps, champ piège, validation, limite par téléphone, puis service
  * (idempotence + transaction unique + contrainte d'exclusion). 201 : créée ; 200 : même clé, demande déjà enregistrée ; 409 : dates prises.
+ * E-mails (lot C) : tentative immédiate après l'enregistrement (alerte à Leno'o, accusé à la cliente) ; elle ne lève jamais et ce qui
+ * échoue attend la tâche quotidienne. Une demande rejouée (même clé) n'envoie rien de nouveau.
  */
 export const POST = withApi(async (request) => {
   assertSameOrigin(request);
@@ -47,5 +50,6 @@ export const POST = withApi(async (request) => {
   await enforceRateLimit(`reservation:phone:${hashIdentifier(input.phoneE164)}`, RESERVATION_RATE_LIMITS.perPhone);
 
   const { reservation, created } = await createReservation(input);
+  if (created) await sendReservationEmailsNow(reservation.reference);
   return jsonOk(reservation, created ? 201 : 200);
 });

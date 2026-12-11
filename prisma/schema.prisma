@@ -108,6 +108,15 @@ enum EmailType {
   STATUS_CHANGED_CUSTOMER  // changement de statut (si activé et email fourni)
   NEW_VISITOR              // alerte d’arrivée analytics (consentement requis)
   MONITOR_ALERT            // alerte de seuil de consommation d’un service (Neon, Cloudinary, Resend) — lot H
+  // Location (lot C). Clé : `${référence LOC-}:${type}` (+ `:${id du paiement}` pour les deux alertes de paiement en ligne).
+  RESERVATION_NEW_SELLER               // nouvelle demande de réservation, à Leno'o
+  RESERVATION_DOWN_PAYMENT_SELLER      // acompte payé EN LIGNE, à Leno'o (une saisie manuelle ne lui écrit pas)
+  RESERVATION_PAYMENT_REVIEW_SELLER    // paiement en ligne reçu mais non enregistré (« à vérifier »), à Leno'o
+  RESERVATION_RECEIVED_CUSTOMER        // accusé de réception de la demande (si la cliente a un e-mail)
+  RESERVATION_CONFIRMED_CUSTOMER       // acompte reçu : réservation confirmée
+  RESERVATION_DELIVERY_EVE_CUSTOMER    // rappel de la livraison, avec le solde restant (tâche quotidienne)
+  RESERVATION_RETURN_REMINDER_CUSTOMER // rappel du retour de la robe (tâche quotidienne)
+  RESERVATION_THANKS_CUSTOMER          // remerciement après la clôture
 }
 
 enum EmailStatus {
@@ -604,6 +613,9 @@ model EmailNotification {
   type              EmailType
   orderId           String?
   order             Order?      @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  // E-mails de la location (lot C) : supprimés avec la réservation.
+  reservationId     String?
+  reservation       Reservation? @relation(fields: [reservationId], references: [id], onDelete: Cascade)
   toEmail           String
   status            EmailStatus @default(PENDING)
   attempts          Int         @default(0)
@@ -615,6 +627,7 @@ model EmailNotification {
 
   @@index([status, nextAttemptAt])
   @@index([orderId])
+  @@index([reservationId])
 }
 
 // Compteur à fenêtre fixe, en base : un compteur en mémoire ne marche pas sur Vercel
@@ -816,6 +829,7 @@ model Reservation {
   items    ReservationItem[]
   payments ReservationPayment[]
   paymentAttempts ReservationPaymentAttempt[]
+  emails          EmailNotification[] // e-mails automatiques de la location (lot C)
   history  ReservationStatusHistory[]
 
   @@index([status, pickupAt])

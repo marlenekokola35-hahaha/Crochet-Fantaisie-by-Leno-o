@@ -10,7 +10,7 @@ import { ModalRouteSync } from '@/components/shop/ModalRouteSync';
 import { PageTransition } from '@/components/shop/PageTransition';
 import { HOME_ANALYTICS_ENABLED, RESERVATION_ENABLED } from '@/lib/constants/features';
 import { hasContactChannels } from '@/lib/shop/contact';
-import { buildMenuItems } from '@/lib/shop/menu';
+import { buildHeaderLinks, buildMenuItems } from '@/lib/shop/menu';
 import { siteBaseUrl } from '@/lib/shop/seo';
 import { buildSocialLinks } from '@/lib/shop/socials';
 import { getPublicSettings } from '@/server/services/catalog.queries';
@@ -21,6 +21,8 @@ import '@/styles/titles.css';
 import '@/styles/cf.css';
 import '@/styles/editorial.css';
 import '@/styles/landing.css';
+// En dernier : thème vert du site public (fonds verts, textes blancs, survol or, en-tête sans fond, marges de Meëra).
+import '@/styles/theme-vert.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPublicSettings();
@@ -37,14 +39,16 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
   const settings = await getPublicSettings();
   const socials = buildSocialLinks(settings);
-  const menuItems = buildMenuItems({ reservationEnabled: RESERVATION_ENABLED, showContact: hasContactChannels(settings) });
+  const showContact = hasContactChannels(settings);
+  const menuItems = buildMenuItems({ reservationEnabled: RESERVATION_ENABLED, showContact });
+  const headerLinks = buildHeaderLinks({ reservationEnabled: RESERVATION_ENABLED, showContact });
 
   return (
     <>
       <a className="skip-link" href="#contenu">
         Aller au contenu
       </a>
-      <Header storeName={settings.storeName} />
+      <Header storeName={settings.storeName} links={headerLinks} />
       <main id="contenu" tabIndex={-1}>
         {children}
       </main>

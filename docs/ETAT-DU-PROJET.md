@@ -206,3 +206,15 @@ Accueil en 13 blocs (collection avec curseur 4 s, étapes, moments, shooting, su
 
 ## v0.14 — CGU et CGV (10 déc. 2026)
 CGU (12 articles) et CGV (21 sections, conditions de location reprises mot pour mot) en brouillon, provisoires et non indexées. Matrice de conformité et questions pour le juriste : `docs/CONFORMITE-LEGALE.md` §8. Correction d'un test du lot J (espaces insécables des nombres). `.gitignore` corrigé. À refaire : politique de confidentialité (héritée de la boutique d'origine).
+
+## v0.15 — lot C (e-mails de la location) + thème vert du site public (10 déc. 2026)
+- **Lot C.** Voir docs/EMAILS-LOCATION.md. Migration à appliquer : `20261210170000_reservation_emails` (types d'e-mail + `EmailNotification.reservationId`).
+  Vérifié ici (banc hors ligne) : 18 tests purs (règles et gabarits). Écrits mais NON passés ici (Vitest absent hors ligne) : parcours du
+  back-office sur la base simulée, tâche quotidienne, anonymisation. À lancer : `npm test`.
+- **Thème vert du site public** (demande du 10 déc. 2026, maquette « Aria Verde ») : fonds verts, textes blancs, survol or champagne ;
+  en-tête sans fond (À propos, Collection | logo | Photographes, Contact sur ordinateur, sans menu « hamburger ») ; logos sans fond
+  (public/brand/logo-mark-transparent.png, logo-crochet-fantaisie-transparent.png) ; héros en grandes capitales Bodoni Moda avec lettres
+  calligraphiées Pinyon Script (`{a}` dans le texte, composant SwashText) ; boutons pilule ; marges de Meëra (`--gutter`) partout.
+  Feuille : src/styles/theme-vert.css (partie 1 générée par tools/gen-theme-vert.py). Le back-office n'est pas touché ; les e-mails gardent
+  un fond clair. NON vérifié visuellement ici (pas de rendu possible hors ligne) : à contrôler page par page après déploiement.
+

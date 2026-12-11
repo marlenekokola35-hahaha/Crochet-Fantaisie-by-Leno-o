@@ -20,8 +20,11 @@ export interface OrderEmailView {
 
 const BADGE: Record<EmailStatusValue, string> = { PENDING: 'badge-warn', PROCESSING: 'badge-warn', SENT: 'badge-ok', FAILED: 'badge-solid' };
 
-/** Emails automatiques de la commande. Un email abandonné après six tentatives se relance d'un geste (bouton « Renvoyer »). */
-export function OrderEmails({ orderId, emails }: { orderId: string; emails: OrderEmailView[] }) {
+/**
+ * E-mails automatiques d'une commande, ou d'une réservation (lot C : passer `reservationId` au lieu de `orderId`). Un e-mail abandonné
+ * après six tentatives se relance d'un geste (bouton « Renvoyer »), par la route de la fiche concernée.
+ */
+export function OrderEmails({ orderId, reservationId, emails }: { orderId?: string; reservationId?: string; emails: OrderEmailView[] }) {
   const router = useRouter();
   const [pendingId, setPendingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -29,7 +32,7 @@ export function OrderEmails({ orderId, emails }: { orderId: string; emails: Orde
   async function resend(emailId: string) {
     setPendingId(emailId);
     setError(null);
-    const result = await adminApi.orders.resendEmail(orderId, emailId);
+    const result = reservationId ? await adminApi.reservations.resendEmail(reservationId, emailId) : await adminApi.orders.resendEmail(orderId ?? '', emailId);
     setPendingId(null);
     if (!result.ok) {
       setError(result.error.message);
@@ -38,7 +41,7 @@ export function OrderEmails({ orderId, emails }: { orderId: string; emails: Orde
     router.refresh();
   }
 
-  if (emails.length === 0) return <p className="help-text">Aucun email automatique pour cette commande.</p>;
+  if (emails.length === 0) return <p className="help-text">{reservationId ? 'Aucun e-mail automatique pour cette réservation.' : 'Aucun email automatique pour cette commande.'}</p>;
 
   return (
     <>

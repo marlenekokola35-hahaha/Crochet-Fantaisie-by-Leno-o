@@ -5,6 +5,7 @@ import {
   FINAL_DELIVERY_STATUSES,
   RETENTION_BATCH_SIZE,
 } from '@/lib/constants/retention';
+import { RESERVATION_CUSTOMER_EMAIL_TYPES } from '@/lib/rental/reservation-emails';
 import { anonymizeReceiptData, anonymizedCustomerFields, retentionCutoff } from '@/lib/retention';
 import { DEFAULT_DIAL_CODE, normalizePhone } from '@/lib/shop/phone';
 import { prisma } from '@/server/db';
@@ -71,6 +72,9 @@ async function anonymizeCustomerInTransaction(tx: Prisma.TransactionClient, cust
   }
 
   await tx.emailNotification.deleteMany({ where: { orderId: { in: orderIds }, type: { in: [...CUSTOMER_EMAIL_TYPES] } } });
+  // E-mails de la location adressés à la cliente (lot C) : son adresse s'en va avec eux. Les alertes à Leno'o restent : elles ne stockent
+  // que l'adresse de Leno'o, leur contenu est composé à l'envoi (une fiche anonymisée n'y laisse rien).
+  await tx.emailNotification.deleteMany({ where: { reservation: { customerId }, type: { in: [...RESERVATION_CUSTOMER_EMAIL_TYPES] } } });
   // Notes libres des paiements et des changements de statut. `voidReason` (motif d'annulation) reste : il décrit
   // l'opération, pas la personne.
   await tx.payment.updateMany({ where: { orderId: { in: orderIds } }, data: { note: null } });

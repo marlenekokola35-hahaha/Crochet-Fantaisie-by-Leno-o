@@ -5,6 +5,7 @@ import { STORE_SETTINGS_ID } from '@/lib/constants/store';
 import { formatUsage } from '@/lib/monitoring/format';
 import { displayPercent, parseAlertDedupeKey, usagePercent } from '@/lib/monitoring/levels';
 import { limitFor, metricDefinition, SERVICE_SHORT_LABELS } from '@/lib/monitoring/metrics';
+import { isReservationEmailType } from '@/lib/rental/reservation-emails';
 import { prisma } from '@/server/db';
 import { createResendTransport, getEmailConfig, EmailSendError, scrubError, type EmailConfig, type EmailTransport, type OutgoingEmail } from '@/server/integrations/resend';
 import { renderReceiptPdf } from '@/server/integrations/pdf';
@@ -13,6 +14,7 @@ import { buildCustomerReceivedEmail, buildMonitorAlertEmail, buildNewVisitorEmai
 import { sessionIdFromDedupeKey } from '@/server/services/analytics.service';
 import { loadOrderDocument } from '@/server/services/receipt-pdf.service';
 import { parseReceiptData } from '@/server/services/receipt.service';
+import { composeReservationEmail, ReservationEmailSkipped } from '@/server/services/reservation-emails.service';
 
 // Envoi des emails par « boîte d'envoi » (RM-34, RM-35). Une commande ne dépend JAMAIS d'un email : la ligne
 // `EmailNotification` naît dans la transaction de la commande, l'envoi se fait après (tentative immédiate), et le cron
@@ -48,6 +50,8 @@ export interface OutboxOptions {
   concurrency?: number;
   /** Se limiter aux emails d'une commande (tentative immédiate). */
   orderReference?: string;
+  /** Se limiter aux e-mails d'une réservation `LOC-` (tentative immédiate, lot C). */
+  reservationReference?: string;
   /** Se limiter à une ligne précise (alerte « Nouvelle visite » : tentative immédiate). */
   dedupeKey?: string;
   now?: () => Date;
@@ -66,7 +70,7 @@ export interface OutboxSummary {
 
 const emptySummary = (): OutboxSummary => ({ configured: false, claimed: 0, sent: 0, retrying: 0, failed: 0, skipped: 0 });
 
-const DUE_SELECT = { id: true, type: true, toEmail: true, dedupeKey: true, status: true, attempts: true, nextAttemptAt: true, orderId: true } satisfies Prisma.EmailNotificationSelect;
+const DUE_SELECT = { id: true, type: true, toEmail: true, dedupeKey: true, status: true, attempts: true, nextAttemptAt: true, orderId: true, reservationId: true } satisfies Prisma.EmailNotificationSelect;
 type DueRow = Prisma.EmailNotificationGetPayload<{ select: typeof DUE_SELECT }>;
 
 /** Erreur définitive : réessayer ne servirait à rien. */
@@ -90,7 +94,16 @@ function adminInfrastructureUrl(): string | null {
 }
 
 /** Construit l'email d'une ligne. Le reçu PDF n'est joint qu'à l'alerte de la vendeuse. */
-async function composeEmail(row: DueRow): Promise<ComposedEmail> {
+async function composeEmail(row: DueRow, now: Date): Promise<ComposedEmail> {
+  if (isReservationEmailType(row.type)) {
+    // Location (lot C) : composé à partir de l'état ACTUEL de la réservation. Plus d'actualité ou fiche anonymisée : abandon sans nouvel essai.
+    try {
+      return await composeReservationEmail(row, now);
+    } catch (error) {
+      if (error instanceof ReservationEmailSkipped) throw new PermanentEmailError(error.message);
+      throw error;
+    }
+  }
   if (row.type === 'NEW_VISITOR') {
     // La visite est retrouvée par la clé de déduplication (`NEW_VISITOR:<id de visite>`). Visite déjà purgée ou effacée
     // (refus du visiteur entre-temps) : rien à envoyer, et réessayer ne servirait à rien.
@@ -197,7 +210,7 @@ async function processRow(row: DueRow, context: RowContext): Promise<'sent' | 'r
 
   const attempt = row.attempts + 1;
   try {
-    const email = await composeEmail(row);
+    const email = await composeEmail(row, now);
     // Une clé par tentative : une réponse d'échec mise en cache par le prestataire ne doit pas bloquer la suivante.
     const sent = await context.transport.send(
       { ...email, from: context.config.from, to: row.toEmail, idempotencyKey: `${row.dedupeKey}:a${attempt}` },
@@ -261,6 +274,7 @@ export async function processOutbox(options: OutboxOptions = {}): Promise<Outbox
       status: { in: ['PENDING', 'PROCESSING'] },
       nextAttemptAt: { lte: clock() },
       ...(options.orderReference ? { order: { reference: options.orderReference } } : {}),
+      ...(options.reservationReference ? { reservation: { reference: options.reservationReference } } : {}),
       ...(options.dedupeKey ? { dedupeKey: options.dedupeKey } : {}),
     },
     orderBy: { nextAttemptAt: 'asc' },
@@ -292,6 +306,25 @@ export async function sendOrderEmailsNow(reference: string): Promise<OutboxSumma
   try {
     return await processOutbox({
       orderReference: reference,
+      limit: IMMEDIATE_LIMIT,
+      concurrency: IMMEDIATE_CONCURRENCY,
+      timeoutMs: IMMEDIATE_TIMEOUT_MS,
+      timeBudgetMs: IMMEDIATE_TIME_BUDGET_MS,
+    });
+  } catch (error) {
+    logError('email.immediate_failed', { reference }, error);
+    return null;
+  }
+}
+
+/**
+ * Tentative immédiate des e-mails d'une réservation, juste après l'action qui les a mis en file (demande, paiement, changement d'étape).
+ * Ne lève JAMAIS : la réservation est déjà enregistrée ; un échec laisse les lignes en attente pour la tâche quotidienne (lot C).
+ */
+export async function sendReservationEmailsNow(reference: string): Promise<OutboxSummary | null> {
+  try {
+    return await processOutbox({
+      reservationReference: reference,
       limit: IMMEDIATE_LIMIT,
       concurrency: IMMEDIATE_CONCURRENCY,
       timeoutMs: IMMEDIATE_TIMEOUT_MS,

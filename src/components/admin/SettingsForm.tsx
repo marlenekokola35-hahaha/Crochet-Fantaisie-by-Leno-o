@@ -140,7 +140,7 @@ export function SettingsForm({ initial }: { initial: SettingsValues }) {
         <h2 id={`${id}-orders`}>Commandes et paiement</h2>
         <div className="settings-grid">
           {field('sellerWhatsApp', 'Numéro WhatsApp de la boutique', { type: 'tel', inputMode: 'tel', required: true, maxLength: 30, help: 'Avec l’indicatif du pays, par exemple +225 07 00 00 00 00. Sert aux liens « Écrire sur WhatsApp ».' })}
-          {field('notificationEmail', 'Email qui reçoit les alertes', { type: 'email', inputMode: 'email', required: true, maxLength: 160, help: 'Nouvelles commandes et nouvelles visites.' })}
+          {field('notificationEmail', 'Email qui reçoit les alertes', { type: 'email', inputMode: 'email', required: true, maxLength: 160, help: 'Nouvelles demandes de réservation, acomptes payés en ligne, paiements à vérifier et alertes du site.' })}
           {field('depositAmount', 'Acompte à Abidjan (FCFA)', { inputMode: 'numeric', required: true, maxLength: 9, help: `Entre ${DEPOSIT_MIN} et ${DEPOSIT_MAX.toLocaleString('fr-FR')} FCFA. Il s’applique aux nouvelles commandes ; les commandes déjà passées gardent le leur.` })}
           {field('waveNumber', 'Numéro Wave', { type: 'tel', inputMode: 'tel', maxLength: 30, help: 'Jamais affiché sur le site : vous le communiquez après confirmation.' })}
         </div>

@@ -1,0 +1,336 @@
+/* Thème du site public : fond vert profond, textes blancs, survol or champagne (demande du 10 déc. 2026 ; maquette de référence
+   « Aria Verde » pour le héros, les polices et les boutons pilule).
+   - Portée : `html:has(.site-header)` = toutes les pages publiques (elles ont l'en-tête du site) ; le back-office n'est PAS touché.
+   - Partie 1 (générée par tools/gen_theme.py à partir des autres feuilles) : chaque fond clair devient vert, chaque texte foncé devient
+     blanc ; les états « choisi » qui étaient verts passent en or (sinon invisibles sur le vert). Partie 2 (écrite à la main) : jetons,
+     en-tête, héros, boutons, marges. Chargée EN DERNIER dans app/(boutique)/layout.tsx.
+   - Contrastes : blanc sur #0C2014 = 17:1 ; or #C5A15B sur #0C2014 = 7:1 (survols) ; gris clair #C9D2CC sur #0C2014 = 12:1. */
+
+/* ======================= Partie 1 : surcharges générées ======================= */
+
+/* --- d’après globals.css --- */
+html:has(.site-header) body { background: #143524; color: #FFFFFF; }
+html:has(.site-header) .card { background: #143524; }
+html:has(.site-header) .field input,
+html:has(.site-header) .field select,
+html:has(.site-header) .field textarea { background: #143524; }
+html:has(.site-header) .field [aria-invalid='true'] { border-color: #FFFFFF; }
+html:has(.site-header) .field-error { color: #C9D2CC; }
+html:has(.site-header) .btn { background: #C5A15B; color: #0C2014; }
+html:has(.site-header) .btn-quiet { color: #FFFFFF; }
+html:has(.site-header) .alert-error { color: #C9D2CC; border: 1px solid #FFFFFF; }
+html:has(.site-header) .help-text { color: #C9D2CC; }
+html:has(.site-header) .empty-state { background: #143524; }
+html:has(.site-header) .empty-state p { color: #C9D2CC; }
+html:has(.site-header) .skeleton { background: #143524; }
+
+/* --- d’après shop.css --- */
+html:has(.site-header) .marquee { color: #FFFFFF; }
+html:has(.site-header) .collection-card { background: #143524; }
+html:has(.site-header) .pill { background: #C5A15B; color: #0C2014; }
+html:has(.site-header) .product-card-media { background: #143524; }
+html:has(.site-header) .img-placeholder { background: #143524; }
+html:has(.site-header) .product-card-price s { color: #C9D2CC; }
+html:has(.site-header) .card-stepper { background: #143524; }
+html:has(.site-header) .stepper { background: #143524; color: #FFFFFF; }
+html:has(.site-header) .product-price s { color: #C9D2CC; }
+html:has(.site-header) .gallery-stage { background: #143524; }
+html:has(.site-header) .gallery-arrow { background: #143524; color: #FFFFFF; }
+html:has(.site-header) .purchase-row { background: #143524; border: 1px solid #FFFFFF; }
+html:has(.site-header) .info-card { background: #143524; border: 1px solid #FFFFFF; }
+html:has(.site-header) .product-badges { border: 1px solid #FFFFFF; }
+html:has(.site-header) .badge-icon { border: 1.5px solid #FFFFFF; }
+html:has(.site-header) .sticky-buy-add { background: #143524; color: #FFFFFF; }
+html:has(.site-header) .review-cards li { background: #143524; }
+html:has(.site-header) .faq-list details { background: #143524; }
+html:has(.site-header) .shop-search input { background: #143524; }
+html:has(.site-header) .chip-row a[aria-current='true'] { background: #C5A15B; color: #0C2014; border-color: #FFFFFF; }
+html:has(.site-header) .cart-line { border-bottom: 1px dashed #FFFFFF; }
+html:has(.site-header) .cart-trash { color: #FFFFFF; }
+html:has(.site-header) .cart-trash:hover,
+html:has(.site-header) .cart-trash:focus-visible { color: #C9D2CC; }
+html:has(.site-header) .cart-line-meta { color: #C9D2CC; }
+html:has(.site-header) .cart-line-price s { color: #C9D2CC; }
+html:has(.site-header) .modal-cart .stepper { border: 1.5px solid #FFFFFF; }
+html:has(.site-header) .cart-summary { border-top: 1px dashed #FFFFFF; }
+html:has(.site-header) .cart-checkout { background: #143524; color: #FFFFFF; }
+html:has(.site-header) .checkout-recap { background: #143524; }
+html:has(.site-header) .dial-group { background: #143524; }
+html:has(.site-header) .field-optional { color: #C9D2CC; }
+html:has(.site-header) .order-totals dt { color: #C9D2CC; }
+html:has(.site-header) .order-notice { background: #143524; }
+html:has(.site-header) .checkout-alert { border: 1px solid #FFFFFF; }
+html:has(.site-header) .printer-machine { border: 1px solid #FFFFFF; }
+html:has(.site-header) .printer-slot { border: 1px solid #FFFFFF; }
+html:has(.site-header) .printer-screen { border: 1px solid #FFFFFF; }
+html:has(.site-header) .status-icon.complete { color: #C9D2CC; }
+html:has(.site-header) .section-brand { color: #FFFFFF; }
+html:has(.site-header) .section-brand .lead,
+html:has(.site-header) .section-brand .help-text { color: #FFFFFF; }
+html:has(.site-header) .section-brand .btn:not(.btn-quiet) { background: #C5A15B; color: #0C2014; }
+html:has(.site-header) .section-brand .btn-quiet { color: #0C2014; }
+
+/* --- d’après ui.css --- */
+html:has(.site-header) .header-shop { color: #FFFFFF; }
+html:has(.site-header) .header-icon-btn { color: #0C2014; }
+html:has(.site-header) .header-icon-btn:hover { background: #C5A15B; color: #0C2014; }
+html:has(.site-header) .cart-badge { color: #FFFFFF; }
+html:has(.site-header) .intro-revealer-4 { background: #143524; }
+html:has(.site-header) .intro-disc.is-peach { background: #143524; }
+html:has(.site-header) .curtain-dialog { color: #FFFFFF; }
+html:has(.site-header) .curtain-panel { background: #143524; }
+html:has(.site-header) .curtain-close { color: #FFFFFF; border: 2px solid #FFFFFF; }
+html:has(.site-header) .menu-item { color: #FFFFFF; }
+html:has(.site-header) .menu-item::after { color: #C9D2CC; }
+html:has(.site-header) .menu-item:hover .menu-item-label { color: #C9D2CC; }
+html:has(.site-header) .menu-social { color: #FFFFFF; border: 2px solid #FFFFFF; }
+html:has(.site-header) .hero-title-script { color: #C9D2CC; }
+html:has(.site-header) .marquee-dot { color: #C9D2CC; }
+html:has(.site-header) .hero-badge-bg { stroke: #FFFFFF; }
+html:has(.site-header) .hero-badge-text { fill: #FFFFFF; }
+html:has(.site-header) .why-step-tab { color: #0C2014; }
+html:has(.site-header) .why-step-card { background: #143524; color: #FFFFFF; border: 2px solid #FFFFFF; }
+html:has(.site-header) .why-number { color: #C9D2CC; border: 2px solid #FFFFFF; }
+html:has(.site-header) .pill { background: #C5A15B; color: #0C2014; }
+html:has(.site-header) .pill[aria-pressed='true'] { background: #C5A15B; color: #0C2014; }
+html:has(.site-header) .product-card { color: #FFFFFF; }
+html:has(.site-header) .product-card .card-add.is-bar { background: #143524; color: #FFFFFF; }
+html:has(.site-header) .card-stepper.is-bar { background: #143524; color: #FFFFFF; }
+html:has(.site-header) .footer-icons a:hover { background: #143524; color: #FFFFFF; }
+html:has(.site-header) .credit-reveal__frame { background: #143524; border: 1px solid rgb(255 255 255 / 0.18); }
+html:has(.site-header) .credit-reveal__fallback { color: #FFFFFF; }
+html:has(.site-header) .info-card { background: #143524; border: 2px solid #FFFFFF; }
+html:has(.site-header) .gallery-stage { border: 2px solid #FFFFFF; }
+html:has(.site-header) .gallery-arrow { background: #143524; color: #FFFFFF; border: 2px solid #FFFFFF; }
+html:has(.site-header) .purchase-add { color: #FFFFFF; }
+html:has(.site-header) .cookie-banner { background: #143524; color: #FFFFFF; border: 2px solid #FFFFFF; }
+html:has(.site-header) .sticky-buy-add { color: #FFFFFF; }
+html:has(.site-header) .contact-form :is(input:not([type='radio'],
+html:has(.site-header) [type='checkbox']),
+html:has(.site-header) select,
+html:has(.site-header) textarea) { border: 1px dashed #FFFFFF; }
+html:has(.site-header) .contact-form :is(input,
+html:has(.site-header) select,
+html:has(.site-header) textarea):focus-visible { border-color: #FFFFFF; }
+html:has(.site-header) .contact-form .field [aria-invalid='true'] { border-color: #FFFFFF; }
+html:has(.site-header) .contact-form .btn-block { background: #C5A15B; color: #0C2014; }
+html:has(.site-header) .contact-form .dial-group { border: 1px dashed #FFFFFF; }
+html:has(.site-header) .contact-form .dial-group:focus-within { border-color: #FFFFFF; }
+html:has(.site-header) .contact-done { background: #143524; border: 1px dashed #FFFFFF; }
+html:has(.site-header) .field :is(input:not([type='radio'],
+html:has(.site-header) [type='checkbox'],
+html:has(.site-header) [type='hidden']),
+html:has(.site-header) select,
+html:has(.site-header) textarea),
+html:has(.site-header) .shop-search input,
+html:has(.site-header) .search-form input,
+html:has(.site-header) .inline-fields select { border: 1px dashed #FFFFFF; }
+html:has(.site-header) .field :is(input,
+html:has(.site-header) select,
+html:has(.site-header) textarea):focus-visible,
+html:has(.site-header) .shop-search input:focus-visible,
+html:has(.site-header) .search-form input:focus-visible { border-color: #FFFFFF; }
+html:has(.site-header) .field [aria-invalid='true'] { border-color: #FFFFFF; }
+html:has(.site-header) .field .dial-group,
+html:has(.site-header) .dial-group { border: 1px dashed #FFFFFF; }
+html:has(.site-header) .chip-row button[aria-pressed='true'] { background: #C5A15B; color: #0C2014; border-color: #FFFFFF; }
+
+/* --- d’après fiche.css --- */
+html:has(.site-header) .fiche-tag { background: #143524; color: #FFFFFF; }
+html:has(.site-header) .showcase-product .fiche-title { color: #FFFFFF; }
+html:has(.site-header) .showcase-product .showcase-product-kind { color: #C9D2CC; }
+html:has(.site-header) .fiche-price s { color: #C9D2CC; }
+html:has(.site-header) .fiche-price-now { color: #FFFFFF; }
+html:has(.site-header) .fiche-saving { color: #FFFFFF; }
+html:has(.site-header) .showcase-product .fiche-soon { color: #C9D2CC; }
+html:has(.site-header) .fiche-soon a { color: #FFFFFF; }
+html:has(.site-header) .fiche-facts { background: #143524; border: 2px solid #FFFFFF; }
+html:has(.site-header) .fiche-facts dt { color: #FFFFFF; }
+html:has(.site-header) .fiche-card { background: #143524; border: 2px solid #FFFFFF; }
+html:has(.site-header) .fiche-card h2,
+html:has(.site-header) .fiche-heading { color: #FFFFFF; }
+html:has(.site-header) .fiche-steps li::before { color: #FFFFFF; }
+html:has(.site-header) .fiche-inci { background: #143524; border: 2px solid #FFFFFF; }
+html:has(.site-header) .fiche-inci summary { color: #FFFFFF; }
+html:has(.site-header) .fiche-inci summary::after { border: 2px solid #FFFFFF; }
+html:has(.site-header) .fiche-hint { color: #C9D2CC; }
+html:has(.site-header) .fiche-label dt { color: #FFFFFF; }
+html:has(.site-header) .fiche-label a { color: #FFFFFF; }
+html:has(.site-header) .fiche-content,
+html:has(.site-header) .fiche-offer-card { background: #143524; border: 2px solid #FFFFFF; }
+html:has(.site-header) .fiche-content img,
+html:has(.site-header) .fiche-offer-card img { background: #143524; }
+html:has(.site-header) .fiche-content-name { color: #FFFFFF; }
+html:has(.site-header) .fiche-content-kind { color: #C9D2CC; }
+html:has(.site-header) .fiche-content-meta { color: #FFFFFF; }
+html:has(.site-header) .fiche-cta { color: #FFFFFF; }
+html:has(.site-header) .fiche-table thead th { color: #FFFFFF; }
+html:has(.site-header) .fiche-table tbody th { color: #FFFFFF; }
+html:has(.site-header) .fiche-table td { color: #C9D2CC; }
+html:has(.site-header) .fiche-table td[data-on='true'] { color: #FFFFFF; }
+
+/* --- d’après titles.css --- */
+html:has(.site-header) .section-kicker { color: #C9D2CC; }
+
+/* --- d’après cf.css --- */
+html:has(.site-header) .btn-gold { color: #FFFFFF; }
+html:has(.site-header) .btn-outline { color: #FFFFFF; border: 1px solid #FFFFFF; }
+html:has(.site-header) .site-header { background: #143524; }
+html:has(.site-header) .header-inner .menu-toggle { color: #FFFFFF; }
+html:has(.site-header) .header-inner .menu-toggle:hover { color: #C9D2CC; }
+html:has(.site-header) .footer-icons a:hover { color: #FFFFFF; }
+html:has(.site-header) .cookie-banner { background: #143524; color: #FFFFFF; }
+html:has(.site-header) .cookie-banner a { color: #C9D2CC; }
+html:has(.site-header) .waitlist input[type='text'],
+html:has(.site-header) .waitlist input[type='tel'] { background: #143524; color: #FFFFFF; }
+html:has(.site-header) .teaser-contact { background: #143524; }
+html:has(.site-header) .teaser-contact a { color: #C9D2CC; }
+html:has(.site-header) .dress-card-img { background: #143524; }
+html:has(.site-header) .dress-card-meta { color: #C9D2CC; }
+html:has(.site-header) .dress-price { color: #FFFFFF; }
+html:has(.site-header) .dress-section-title { color: #C9D2CC; }
+html:has(.site-header) .size-btn { color: #FFFFFF; border: 1px solid #FFFFFF; }
+html:has(.site-header) .size-btn.is-on { background: #C5A15B; color: #0C2014; }
+html:has(.site-header) .dress-summary { background: #143524; }
+html:has(.site-header) .cal-nav { background: #143524; color: #FFFFFF; }
+html:has(.site-header) .cal-grid th { color: #C9D2CC; }
+html:has(.site-header) .cal-day { background: #143524; color: #FFFFFF; }
+html:has(.site-header) .cal-day.is-occupied { color: #C9D2CC; }
+html:has(.site-header) .cal-day.is-soon { color: #C9D2CC; }
+html:has(.site-header) .cal-day.is-start { background: #C5A15B; color: #0C2014; border-color: #FFFFFF; }
+html:has(.site-header) .cal-legend { color: #C9D2CC; }
+html:has(.site-header) .cal-key { background: #143524; }
+html:has(.site-header) .cal-key.is-occupied { border-color: #FFFFFF; }
+
+/* --- d’après content-pages.css --- */
+html:has(.site-header) .cf-content { background: #143524; color: #FFFFFF; }
+html:has(.site-header) .cf-content h1,
+html:has(.site-header) .cf-content h2,
+html:has(.site-header) .cf-content h3 { color: #FFFFFF; }
+html:has(.site-header) .cf-content a:not(.cf-btn) { color: #FFFFFF; }
+html:has(.site-header) .cf-content a:not(.cf-btn):hover { text-decoration-color: #FFFFFF; }
+html:has(.site-header) .cf-crumbs ol { color: #C9D2CC; }
+html:has(.site-header) .cf-crumbs li + li::before { color: #C9D2CC; }
+html:has(.site-header) .cf-content__lead { color: #C9D2CC; }
+html:has(.site-header) .cf-steps__n { background: #143524; color: #FFFFFF; }
+html:has(.site-header) .cf-rules article { background: #143524; border: 1px solid rgb(255 255 255 / 0.18); }
+html:has(.site-header) .cf-more { color: #C9D2CC; }
+html:has(.site-header) .cf-list li::marker { color: #C9D2CC; }
+html:has(.site-header) .cf-faq { border-top: 1px solid rgb(255 255 255 / 0.18); }
+html:has(.site-header) .cf-faq__item { border-bottom: 1px solid rgb(255 255 255 / 0.18); }
+html:has(.site-header) .cf-faq__item summary { color: #FFFFFF; }
+html:has(.site-header) .cf-faq__item summary::after { color: #C9D2CC; }
+html:has(.site-header) .cf-notice { color: #FFFFFF; }
+html:has(.site-header) .cf-btn { background: #C5A15B; color: #0C2014; border: 1.5px solid #FFFFFF; }
+html:has(.site-header) .cf-btn:hover { background: #C5A15B; color: #0C2014; }
+html:has(.site-header) .cf-btn--ghost { color: #FFFFFF; }
+
+/* --- d’après gps-button.css --- */
+html:has(.site-header) .cf-gps__button { background: #C5A15B; color: #0C2014; border: 1px solid #FFFFFF; }
+html:has(.site-header) .cf-gps__clear { color: #FFFFFF; border: 1px solid #FFFFFF; }
+html:has(.site-header) .cf-gps[data-status='ok'] .cf-gps__button { color: #FFFFFF; }
+html:has(.site-header) .cf-gps__hint,
+html:has(.site-header) .cf-gps__status { color: #C9D2CC; }
+html:has(.site-header) .cf-gps[data-status='ok'] .cf-gps__status { color: #FFFFFF; }
+html:has(.site-header) .cf-gps[data-status='error'] .cf-gps__status,
+html:has(.site-header) .cf-gps__error { color: #C9D2CC; }
+html:has(.site-header) .cf-gps__map { color: #FFFFFF; }
+
+/* --- d’après pay-online.css --- */
+html:has(.site-header) .pay-online { background: #143524; border: 1px solid #FFFFFF; }
+
+/* ======================= Partie 2 : jetons, typographie, marges ======================= */
+html:has(.site-header) {
+  --color-bg: #0C2014; --color-surface: #143524; --color-text: #FFFFFF; --color-ink: #FFFFFF;
+  --color-muted: #C9D2CC; --color-text-muted: #C9D2CC; --color-border: rgb(197 161 91 / 0.35);
+  --color-gold-text: #C5A15B; --color-focus: #C5A15B; --color-peach: #143524; --color-danger: #FFB4B4;
+  --color-primary-contrast: #0C2014;
+  /* Polices de la maquette : grande didone en capitales, lettres calligraphiées, texte en linéale. */
+  --font-title: var(--font-bodoni), 'Bodoni Moda', Didot, 'Bodoni 72', Georgia, serif;
+  --font-brand: var(--font-bodoni), 'Bodoni Moda', Didot, 'Bodoni 72', Georgia, serif;
+  --font-logo: var(--font-bodoni), 'Bodoni Moda', Didot, 'Bodoni 72', Georgia, serif;
+  --font-script: var(--font-pinyon), 'Pinyon Script', 'Snell Roundhand', cursive;
+  --header-h: 88px;
+  background: #0C2014;
+  color: #FFFFFF;
+  color-scheme: dark;
+}
+@media (min-width: 60rem) { html:has(.site-header) { --header-h: 112px; } }
+html:has(.site-header) body { background: #0C2014; color: #FFFFFF; }
+
+/* Pages de contenu, éditoriales : variables locales passées en vert et blanc. */
+html:has(.site-header) .cf-content { --cf-ivory: #0C2014; --cf-card: #143524; --cf-green: #FFFFFF; --cf-ink: #FFFFFF; --cf-muted: #C9D2CC; --cf-gold-deep: #C5A15B; --cf-line: rgb(255 255 255 / 0.18); background: transparent; color: #FFFFFF; }
+html:has(.site-header) .ed { --ed-fg: #FFFFFF; --ed-muted: rgb(255 255 255 / 0.74); }
+html:has(.site-header) .ed--light { --ed-bg: #0C2014; --ed-fg: #FFFFFF; --ed-line: rgb(197 161 91 / 0.55); --ed-muted: rgb(255 255 255 / 0.74); }
+html:has(.site-header) .cal-day.is-in-range { background: rgb(197 161 91 / 0.32); color: #FFFFFF; }
+html:has(.site-header) .fiche-content:hover, html:has(.site-header) .fiche-offer-card:hover { background: #1A402C; }
+html:has(.site-header) :is(input, select, textarea)::placeholder { color: rgb(255 255 255 / 0.6); }
+html:has(.site-header) :is(input, select, textarea) { color: #FFFFFF; }
+
+/* Marges : la gouttière de Meëra partout (ui.css : --gutter, ≈ 100 px de chaque côté sur 1600 px, 20 px sur téléphone). */
+html:has(.site-header) :is(.ed, .cf-content, .cf-scrollvideo__beats) { padding-inline: var(--gutter); }
+html:has(.site-header) :is(.ed__grid, .ed__wide, .cf-scrollvideo__beat) { max-width: none; }
+html:has(.site-header) .cf-content__inner { max-width: none; margin: 0; }
+
+/* ======================= Liens et boutons : blanc, survol or champagne ======================= */
+html:has(.site-header) a { transition: color 0.2s ease, text-decoration-color 0.2s ease; }
+html:has(.site-header) a:hover { color: #C5A15B; text-decoration-color: #C5A15B; }
+html:has(.site-header) button:not(.btn):hover:not(:disabled) { color: #C5A15B; }
+html:has(.site-header) :focus-visible { outline: 2px solid #C5A15B; outline-offset: 3px; }
+
+/* Boutons pilule de la maquette : pilule ivoire pleine (action principale) ou contour blanc ; au survol, or champagne. */
+html:has(.site-header) .btn {
+  min-height: 3rem; padding: 0 1.75rem; gap: 0.875rem;
+  border: 1px solid #F8F5EF; border-radius: 999px; background: #F8F5EF; color: #0C2014;
+  font-family: var(--font-body); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+html:has(.site-header) .btn:hover:not(:disabled) { background: #C5A15B; border-color: #C5A15B; color: #0C2014; }
+html:has(.site-header) :is(.btn-ghost, .btn-outline, .btn-quiet) { background: transparent; color: #FFFFFF; border-color: rgb(255 255 255 / 0.7); }
+html:has(.site-header) :is(.btn-ghost, .btn-outline, .btn-quiet):hover:not(:disabled) { background: transparent; color: #C5A15B; border-color: #C5A15B; }
+html:has(.site-header) .btn-gold { background: #C5A15B; border-color: #C5A15B; color: #0C2014; }
+html:has(.site-header) .btn-gold:hover:not(:disabled) { background: transparent; color: #C5A15B; }
+html:has(.site-header) .btn-pill { transform: none; border-radius: 999px; }
+html:has(.site-header) .btn-arrow::after { content: '→' / ''; font-size: 1.15em; letter-spacing: 0; line-height: 1; }
+
+/* ======================= En-tête : sans fond, liens de part et d'autre du logo ======================= */
+html:has(.site-header) .site-header { position: absolute; inset: 0 0 auto 0; height: var(--header-h); background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+html:has(.site-header) .header-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; justify-content: stretch; padding-inline: var(--gutter); }
+html:has(.site-header) .header-nav { display: contents; }
+html:has(.site-header) .header-links { display: none; list-style: none; margin: 0; padding: 0; gap: clamp(1.5rem, 3vw, 3.25rem); align-items: center; }
+html:has(.site-header) .header-links--start { grid-column: 1; justify-self: start; }
+html:has(.site-header) .header-links--end { grid-column: 3; justify-self: end; }
+html:has(.site-header) .header-links a { display: inline-flex; align-items: center; min-height: var(--tap-target); color: #FFFFFF; text-decoration: none; font-family: var(--font-body); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; }
+html:has(.site-header) .header-links a:hover { color: #C5A15B; }
+html:has(.site-header) .site-header .brand { grid-column: 2; justify-self: center; display: inline-flex; }
+html:has(.site-header) .brand-logo { width: 4rem; height: 4rem; border: 0; border-radius: 0; background: none; object-fit: contain; }
+html:has(.site-header) .header-inner .menu-toggle { left: var(--gutter); transform: translate(-0.5rem, -50%); border: 0; background: none; color: #FFFFFF; }
+html:has(.site-header) .header-inner .menu-toggle:hover { background: none; color: #C5A15B; }
+@media (min-width: 60rem) {
+  html:has(.site-header) .header-links { display: flex; }
+  html:has(.site-header) .brand-logo { width: 5.5rem; height: 5.5rem; }
+  /* Pas de menu « hamburger » sur ordinateur : les liens sont dans l'en-tête. */
+  html:has(.site-header) .site-header .menu-toggle { display: none !important; }
+}
+
+/* ======================= Pied de page : logo sans fond ======================= */
+html:has(.site-header) .footer-logo img { width: clamp(9rem, 16vw, 12.5rem); height: auto; border: 0; border-radius: 0; background: none; box-shadow: none; object-fit: contain; }
+
+/* ======================= Héros (maquette) : photo plein écran, grand titre en capitales, pilule ======================= */
+html:has(.site-header) .teaser { align-items: center; justify-items: center; text-align: center; min-height: 100svh; background: #0C2014; }
+html:has(.site-header) .teaser::after { background: linear-gradient(to bottom, rgb(12 32 20 / 0.62) 0%, rgb(12 32 20 / 0.28) 45%, rgb(12 32 20 / 0.74) 100%); }
+html:has(.site-header) .teaser-body { justify-items: center; gap: clamp(1.75rem, 4vw, 2.75rem); max-width: none; margin: 0; padding: calc(var(--header-h) + 2rem) var(--gutter) clamp(3rem, 9vw, 6rem); }
+html:has(.site-header) .teaser-title { margin: 0; max-width: 16ch; font-family: var(--font-title); font-weight: 400; font-size: clamp(2.25rem, 8vw, 7.5rem); line-height: 0.98; letter-spacing: 0.01em; text-transform: uppercase; text-wrap: balance; color: #FFFFFF; }
+html:has(.site-header) .swash { font-family: var(--font-script); font-weight: 400; font-style: normal; font-size: 1.14em; line-height: 0; letter-spacing: 0; }
+html:has(.site-header) .teaser-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
+@media (min-width: 900px) { html:has(.site-header) .teaser-body { margin-inline: 0; padding-bottom: clamp(3rem, 9vw, 6rem); } }
+
+/* Bloc sous le héros (maquette) : monogramme, accroche, texte court en capitales, filet vertical, pilule contour. */
+html:has(.site-header) .hero-intro { display: grid; justify-items: center; gap: 1.5rem; padding: clamp(3.5rem, 9vw, 6.5rem) var(--gutter); text-align: center; }
+html:has(.site-header) .hero-intro__mark { width: 4.5rem; height: auto; }
+html:has(.site-header) .hero-intro__tagline { margin: 0; font-family: var(--font-title); font-style: italic; font-weight: 400; font-size: clamp(1.5rem, 3.4vw, 2.25rem); line-height: 1.2; }
+html:has(.site-header) .hero-intro__lead { margin: 0; max-width: 34rem; font-size: 0.8125rem; line-height: 1.75; letter-spacing: 0.08em; text-transform: uppercase; color: #FFFFFF; }
+html:has(.site-header) .hero-intro__line { width: 1px; height: clamp(3rem, 8vw, 5rem); background: rgb(255 255 255 / 0.55); }
+html:has(.site-header) .teaser-contact { background: transparent; }
+
+@media (prefers-reduced-motion: reduce) { html:has(.site-header) :is(a, .btn) { transition: none; } }

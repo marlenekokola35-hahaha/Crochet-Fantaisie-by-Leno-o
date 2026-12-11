@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { mapsUrl } from '@/lib/rental/delivery-position';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { OrderEmails } from '@/components/admin/OrderEmails';
 import { ReservationAdjust } from '@/components/admin/ReservationAdjust';
 import { ReservationCancel } from '@/components/admin/ReservationCancel';
 import { ReservationChecks } from '@/components/admin/ReservationChecks';
@@ -16,6 +17,7 @@ import { formatFcfa } from '@/lib/money';
 import { dateTime, plural, shortDateTime } from '@/lib/rental/desk/display';
 import { DEPOSIT_STATUS_LABELS, PAYMENT_STATUS_LABELS, RESERVATION_STATUS_BADGES, RESERVATION_STATUS_LABELS, type InspectionStageValue } from '@/lib/rental/desk/labels';
 import { requireAdminPage } from '@/server/auth/guards';
+import { listReservationEmails } from '@/server/services/reservation-emails.service';
 import { listOnlinePaymentReviews } from '@/server/services/reservation-online-payments.service';
 import { getAdminReservation } from '@/server/services/reservations-admin.service';
 
@@ -31,7 +33,8 @@ export default async function ReservationPage({ params }: Props) {
   const reservation = await getAdminReservation(params.id);
   if (!reservation) notFound();
   // Argent reçu en ligne mais pas enregistré tout seul (montant, demande expirée, doublon…) : visible ici, jamais perdu.
-  const onlineReviews = await listOnlinePaymentReviews(reservation.id);
+  // E-mails automatiques (lot C) : état de chaque envoi, et « Renvoyer » pour un e-mail abandonné.
+  const [onlineReviews, emails] = await Promise.all([listOnlinePaymentReviews(reservation.id), listReservationEmails(reservation.id)]);
 
   const { status, ledger } = reservation;
   const beforeDelivery = status === 'REQUESTED' || status === 'CONFIRMED' || status === 'IN_PRODUCTION' || status === 'READY';
@@ -198,6 +201,12 @@ export default async function ReservationPage({ params }: Props) {
       {reservation.settlement && <ReservationSettlement key={reservation.settlement.validated ? 'validated' : 'draft'} reservationId={reservation.id} settlement={reservation.settlement} ledger={ledger} />}
 
       {reservation.canCancel && reservation.cancelProposal && <ReservationCancel reservationId={reservation.id} proposal={reservation.cancelProposal} hasMadeToMeasure={hasMadeToMeasure} />}
+
+      <section className="card" aria-labelledby="emails-auto">
+        <h2 id="emails-auto">E-mails automatiques</h2>
+        <p className="help-text">WhatsApp reste le canal principal. Ces e-mails partent en plus : à vous à chaque demande, acompte en ligne ou paiement à vérifier ; à la cliente si elle a donné son adresse.</p>
+        <OrderEmails reservationId={reservation.id} emails={emails} />
+      </section>
 
       <section className="card" aria-labelledby="historique">
         <h2 id="historique">Historique</h2>

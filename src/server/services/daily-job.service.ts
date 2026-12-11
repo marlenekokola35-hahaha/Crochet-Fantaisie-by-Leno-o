@@ -4,19 +4,21 @@ import { runRetentionJob } from '@/server/services/customer-data.service';
 import { expireStaleHolds } from '@/server/services/hold-expiry.service';
 import { collectMonitoring, purgeOldMonitoring } from '@/server/services/monitoring.service';
 import { processOutbox } from '@/server/services/notifications.service';
+import { queueReservationReminders } from '@/server/services/reservation-emails.service';
 
 // Tâche planifiée quotidienne (/api/cron/daily). Vercel Hobby n'autorise qu'un passage par jour : UN seul cron enchaîne toutes les
 // étapes, et une étape qui échoue n'empêche jamais les suivantes (lot H, repris de Meëra et adapté).
 //
 // Ordre : (1) les demandes de réservation non payées dont le blocage est échu passent en « Expirée » (RM-70) ; (2) la collecte de
-// surveillance vient AVANT l'envoi des e-mails, pour qu'une alerte de seuil créée ce matin parte dans le même passage ; (3) les e-mails ;
-// (4) la rétention des données. La newsletter (lot F) s'insérera après les e-mails.
+// surveillance vient AVANT l'envoi des e-mails, pour qu'une alerte de seuil créée ce matin parte dans le même passage ; (3) les rappels de
+// la location (livraison avec le solde, retour : lot C) sont mis en file, eux aussi avant l'envoi ; (4) les e-mails ; (5) la rétention des
+// données. La newsletter (lot F) s'insérera après les e-mails.
 
 /** Temps accordé à l'envoi des e-mails : la collecte (≈ 21 s au pire) et la rétention doivent tenir avec lui dans les 60 s de la fonction. */
 const OUTBOX_TIME_BUDGET_MS = 20_000;
 
 export type StepStatus = 'ok' | 'error';
-export type StepName = 'reservations' | 'monitoring' | 'emails' | 'retention';
+export type StepName = 'reservations' | 'monitoring' | 'reminders' | 'emails' | 'retention';
 
 export interface DailyJobSummary {
   steps: Record<StepName, { status: StepStatus; detail: string }>;
@@ -27,6 +29,7 @@ interface DailyJobDeps {
   now?: Date;
   expire?: typeof expireStaleHolds;
   collect?: typeof collectMonitoring;
+  reminders?: typeof queueReservationReminders;
   outbox?: typeof processOutbox;
   retention?: typeof runRetentionJob;
   purgeMonitoring?: typeof purgeOldMonitoring;
@@ -47,6 +50,7 @@ export async function runDailyJob(deps: DailyJobDeps = {}): Promise<DailyJobSumm
   const now = deps.now ?? new Date();
   const expire = deps.expire ?? expireStaleHolds;
   const collect = deps.collect ?? collectMonitoring;
+  const reminders = deps.reminders ?? queueReservationReminders;
   const outbox = deps.outbox ?? processOutbox;
   const retention = deps.retention ?? runRetentionJob;
   const purgeMonitoring = deps.purgeMonitoring ?? purgeOldMonitoring;
@@ -61,6 +65,10 @@ export async function runDailyJob(deps: DailyJobDeps = {}): Promise<DailyJobSumm
     const failing = summary.services.filter((entry) => entry.state === 'error').length;
     return `${summary.services.length} services lus, ${failing} en erreur, ${summary.alertsCreated} alerte(s) créée(s)`;
   });
+  const reminderStep = await step('reminders', async () => {
+    const queued = await reminders(now);
+    return `${queued.deliveryEve} rappel(s) de livraison et ${queued.returnReminder} rappel(s) de retour mis en file`;
+  });
   const emails = await step('emails', async () => {
     const summary = await outbox({ timeBudgetMs: OUTBOX_TIME_BUDGET_MS });
     return `${summary.sent} envoyé(s), ${summary.retrying} à réessayer, ${summary.failed} abandonné(s)`;
@@ -71,8 +79,8 @@ export async function runDailyJob(deps: DailyJobDeps = {}): Promise<DailyJobSumm
     return `${purged.snapshots} relevé(s) et ${purged.alerts} alerte(s) de surveillance purgé(s)`;
   });
 
-  const steps = { reservations, monitoring, emails, retention: retentionStep };
-  const statuses = { reservations: reservations.status, monitoring: monitoring.status, emails: emails.status, retention: retentionStep.status };
+  const steps = { reservations, monitoring, reminders: reminderStep, emails, retention: retentionStep };
+  const statuses = { reservations: reservations.status, monitoring: monitoring.status, reminders: reminderStep.status, emails: emails.status, retention: retentionStep.status };
   try {
     await audit({ action: 'DAILY_JOB_RUN', adminUserId: null, details: statuses });
   } catch (error) {

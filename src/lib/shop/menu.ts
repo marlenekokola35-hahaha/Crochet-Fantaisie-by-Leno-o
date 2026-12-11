@@ -23,3 +23,20 @@ export function buildMenuItems({ reservationEnabled, showContact }: { reservatio
   else if (showContact) items.push({ label: 'Contact', href: '/#contact' });
   return items;
 }
+
+/**
+ * Liens de l'en-tête sur ordinateur (demande du 10 déc. 2026) : À propos, Collection, Photographes, Contact, dans cet ordre, mêmes
+ * chemins que le menu. Réservation fermée : les pages de la location n'existent pas ; Contact devient l'ancre de l'accueil s'il y a un
+ * moyen de contact confirmé.
+ */
+export function buildHeaderLinks({ reservationEnabled, showContact }: { reservationEnabled: boolean; showContact: boolean }): MenuItem[] {
+  const links: MenuItem[] = [{ label: 'À propos', href: PUBLIC_ROUTES.about }];
+  if (reservationEnabled) {
+    links.push({ label: 'Collection', href: COLLECTION_PATH });
+    links.push({ label: 'Photographes', href: '/photographes' });
+    links.push({ label: 'Contact', href: '/contact' });
+  } else if (showContact) {
+    links.push({ label: 'Contact', href: '/#contact' });
+  }
+  return links;
+}
