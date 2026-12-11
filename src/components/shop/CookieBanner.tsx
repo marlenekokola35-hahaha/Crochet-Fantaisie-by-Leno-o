@@ -34,7 +34,7 @@ export function CookieBanner({ homeAnalytics }: { homeAnalytics: boolean }) {
     <section className="cookie-banner" aria-label={CONSENT_BANNER_LABEL}>
       <div className="cookie-banner-inner">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="cookie-banner-logo" src="/brand/icon-192.png" alt="" width={40} height={40} />
+        <img className="cookie-banner-logo" src="/brand/logo-mark-transparent.png" alt="" width={40} height={40} />
         <p>{bannerText(homeAnalytics)}</p>
         <div className="cookie-banner-actions">
           <button type="button" className="btn" onClick={() => choose('granted')}>

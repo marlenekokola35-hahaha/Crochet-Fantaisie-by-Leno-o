@@ -165,14 +165,24 @@ describe('visite en cours et nouvelle visite', () => {
     expect(events.filter((event) => event.type === 'visit_start').map((event) => event.target)).toEqual(['whatsapp', 'facebook']);
   });
 
-  it('enregistre les boutons de la liste et les étapes du parcours', async () => {
+  it('enregistre les boutons de la liste, la scène vidéo et les étapes du parcours de réservation', async () => {
     const { db, events } = createFakeDb();
-    await recordTrackEvent({ visitorKey: KEY, type: 'page_view', path: '/produit/serum' }, context(T0), db);
-    await recordTrackEvent({ visitorKey: KEY, type: 'click', target: 'product_add', path: '/produit/serum' }, context(seconds(5)), db);
-    await recordTrackEvent({ visitorKey: KEY, type: 'add_to_cart', path: '/produit/serum' }, context(seconds(5)), db);
-    await recordTrackEvent({ visitorKey: KEY, type: 'checkout_started', path: '/' }, context(seconds(9)), db);
-    expect(events.map((event) => event.type)).toEqual(['visit_start', 'page_view', 'click', 'add_to_cart', 'checkout_started']);
-    expect(events[2]).toMatchObject({ target: 'product_add' });
+    await recordTrackEvent({ visitorKey: KEY, type: 'page_view', path: '/robe/emeraude' }, context(T0), db);
+    await recordTrackEvent({ visitorKey: KEY, type: 'click', target: 'dress_card', path: '/' }, context(seconds(5)), db);
+    await recordTrackEvent({ visitorKey: KEY, type: 'scene', target: 'atelier_half', path: '/' }, context(seconds(6)), db);
+    await recordTrackEvent({ visitorKey: KEY, type: 'dress_view', path: '/robe/emeraude' }, context(seconds(7)), db);
+    await recordTrackEvent({ visitorKey: KEY, type: 'dates_selected', path: '/robe/emeraude' }, context(seconds(9)), db);
+    await recordTrackEvent({ visitorKey: KEY, type: 'request_sent', path: '/robe/emeraude' }, context(seconds(30)), db);
+    expect(events.map((event) => event.type)).toEqual(['visit_start', 'page_view', 'click', 'scene', 'dress_view', 'dates_selected', 'request_sent']);
+    expect(events[2]).toMatchObject({ target: 'dress_card' });
+    expect(events[3]).toMatchObject({ target: 'atelier_half' });
+  });
+
+  it('n’enregistre ni une étape de scène inconnue ni une fiche robe sans page', async () => {
+    const { db, events } = createFakeDb();
+    expect(await recordTrackEvent({ visitorKey: KEY, type: 'scene', target: 'autre' } as never, context(T0), db)).toMatchObject({ recorded: false });
+    expect(await recordTrackEvent({ visitorKey: KEY, type: 'dress_view' } as never, context(T0), db)).toMatchObject({ recorded: false });
+    expect(events).toHaveLength(0);
   });
 });
 

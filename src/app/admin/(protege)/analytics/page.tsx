@@ -4,7 +4,7 @@ import { KpiTrends, type KpiItem } from '@/components/admin/charts/KpiTrends';
 import { UtmLinkBuilder } from '@/components/admin/UtmLinkBuilder';
 import { PERIOD_CHOICES, parsePeriod, type Counted } from '@/lib/analytics/aggregate';
 import { formatAbidjanDateTime, formatDuration } from '@/lib/analytics/classify';
-import { EVENT_LABELS, TARGET_LABELS, isTrackTarget, type StoredEventType } from '@/lib/analytics/events';
+import { EVENT_LABELS, SCENE_LABELS, TARGET_LABELS, isSceneTarget, isTrackTarget, type StoredEventType } from '@/lib/analytics/events';
 import { ADMIN_HOME_PATH } from '@/lib/constants/auth';
 import { HOME_ANALYTICS_ENABLED } from '@/lib/constants/features';
 import { ANALYTICS_DETAIL_RETENTION_DAYS } from '@/lib/constants/retention';
@@ -80,7 +80,12 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
             <ol className="card journey">
               {journey.steps.map((step) => {
                 const type = step.type as StoredEventType;
-                const detail = step.type === 'click' ? (isTrackTarget(step.target) ? TARGET_LABELS[step.target] : step.target) : (step.path ?? '');
+                const detail =
+                  step.type === 'click'
+                    ? isTrackTarget(step.target) ? TARGET_LABELS[step.target] : step.target
+                    : step.type === 'scene'
+                      ? isSceneTarget(step.target) ? SCENE_LABELS[step.target] : step.target
+                      : (step.path ?? '');
                 return (
                   <li key={step.id}>
                     <time dateTime={step.occurredAt.toISOString()}>{formatAbidjanDateTime(step.occurredAt)}</time>
@@ -150,10 +155,11 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
         <Ranking title="Navigateurs" rows={overview.browsers} />
         <Ranking title="Pages les plus vues" rows={overview.topPages} />
         <Ranking title="Boutons les plus touchés" rows={overview.topClicks} />
+        <Ranking title="Scène vidéo « atelier » (accueil)" rows={overview.scene} empty="Personne n’a encore fait défiler la scène." />
       </div>
 
-      <section className="card stack" aria-label="Parcours d’achat">
-        <h2>Parcours d’achat</h2>
+      <section className="card stack" aria-label="Parcours de réservation">
+        <h2>Parcours de réservation</h2>
         <ol className="plain-list funnel">
           {overview.funnel.map((step) => (
             <li key={step.key}>
@@ -163,7 +169,13 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
             </li>
           ))}
         </ol>
-        <p className="help-text">Visiteurs distincts par étape. Aucun montant ni lien avec une commande ou un client.</p>
+        <p className="help-text">Visiteurs distincts par étape. Aucun montant ni lien avec une réservation ou une cliente.</p>
+        <p>
+          <strong>Côté boutique :</strong> {overview.shop.requests} demande{overview.shop.requests > 1 ? 's' : ''} enregistrée{overview.shop.requests > 1 ? 's' : ''} sur la période, dont{' '}
+          <strong>{overview.shop.depositReceived}</strong> avec acompte reçu
+          {overview.shop.requests > 0 ? ` (${Math.round((overview.shop.depositReceived / overview.shop.requests) * 100)} %)` : ''}.
+        </p>
+        <p className="help-text">Chiffres lus dans les réservations, pas dans les visites : l’acompte est confirmé par Leno’o, jamais par le navigateur du visiteur.</p>
       </section>
 
       <section className="card stack" aria-label="Derniers visiteurs">

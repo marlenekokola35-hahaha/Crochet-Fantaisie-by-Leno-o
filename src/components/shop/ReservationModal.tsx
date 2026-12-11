@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { trackStep } from '@/lib/analytics/client';
 import { postJson } from '@/lib/api-client';
 import type { ApiError } from '@/lib/api-result';
 import { RESERVATION_API_PATH, RESERVATION_QUOTE_API_PATH } from '@/lib/constants/reservation';
@@ -194,6 +195,7 @@ export function ReservationModal({ dress, variantId, selection, onBooked, onStal
 
     // Demande enregistrée : la robe est bloquée. La confirmation (et le bouton WhatsApp) prend la place du formulaire.
     keyRef.current = null;
+    trackStep('request_sent');
     setStatus('done');
     setCreated(result.data);
     onBooked();

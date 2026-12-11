@@ -5,6 +5,7 @@ import { formatFcfa } from '@/lib/money';
 import { deliveryNoticeLines, type DeliveryNotes } from '@/lib/shop/delivery-delay';
 import type { OrderCreated, OrderRecap } from '@/lib/shop/order-types';
 import { OrderNotice, OrderTotals } from './OrderSummary';
+import { SwashTitle } from '@/components/shop/SwashText';
 
 /**
  * Confirmation d'une commande ENREGISTRÉE (§6.4). Le bouton WhatsApp ouvre le message déjà rédigé à partir de la
@@ -43,7 +44,7 @@ export function OrderConfirmation({
   };
   return (
     <article className={inModal ? 'order-confirmation is-modal' : 'container order-confirmation'}>
-      {inModal ? null : <h1>{ORDER_THANKS}</h1>}
+      {inModal ? null : <h1><SwashTitle text={ORDER_THANKS} /></h1>}
       <p>
         Votre référence : <strong className="order-reference">{order.reference}</strong>. Gardez-la, elle vous sera utile pour toute question.
       </p>

@@ -1,8 +1,12 @@
 import { Fragment } from 'react';
+import { autoSwash } from '@/lib/shop/swash';
+
+export { autoSwash, plainSwash } from '@/lib/shop/swash';
 
 /**
- * Titre de la maquette de référence : capitales en didone, et quelques lettres en calligraphie (police script). Dans le texte, une lettre
- * entre accolades (« Bou{a}ké ») est rendue en lettre calligraphiée ; le mot reste d'un seul tenant pour la lecture et les lecteurs d'écran.
+ * Titres de la maquette de référence : capitales en didone (Bodoni Moda), et une ou deux lettres en calligraphie (Pinyon Script).
+ * Dans le texte, une lettre entre accolades (« Bou{a}ké ») est rendue en lettre calligraphiée ; le mot reste d'un seul tenant pour la
+ * lecture et les lecteurs d'écran. `autoSwash` place ces accolades tout seul sur n'importe quel titre (toujours au même endroit).
  */
 export function SwashText({ text }: { text: string }) {
   return (
@@ -20,5 +24,7 @@ export function SwashText({ text }: { text: string }) {
   );
 }
 
-/** Le même texte sans accolades (titres de page, métadonnées). */
-export const plainSwash = (text: string): string => text.replace(/\{([^{}])\}/g, '$1');
+/** Raccourci : un titre de section orné automatiquement. */
+export function SwashTitle({ text }: { text: string }) {
+  return <SwashText text={autoSwash(text)} />;
+}

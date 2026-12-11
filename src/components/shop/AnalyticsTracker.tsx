@@ -7,6 +7,7 @@ import {
   TRACK_API_PATH,
   TRACK_ARRIVAL_API_PATH,
   TRACK_BROWSER_EVENT,
+  isSceneTarget,
   isTrackTarget,
   type FunnelEvent,
   type TrackEventType,
@@ -72,7 +73,7 @@ export function AnalyticsTracker() {
     void send(key, extra).then(() => {
       if (first) signalArrivalOnce(key);
     });
-    if (pathname.startsWith('/produit/')) void send(key, { type: 'product_view', path: pathname });
+    if (pathname.startsWith('/robe/')) void send(key, { type: 'dress_view', path: pathname });
   }, [consent, pathname]);
 
   // Bouton touché, étapes du parcours, signal d'activité.
@@ -88,9 +89,14 @@ export function AnalyticsTracker() {
     };
 
     const onStep = (event: Event) => {
-      const type = (event as CustomEvent<{ type?: FunnelEvent }>).detail?.type;
+      const detail = (event as CustomEvent<{ type?: FunnelEvent | 'scene'; target?: string }>).detail;
+      const type = detail?.type;
       if (!type) return;
       const { key } = ensureVisitorKey(memory.current);
+      if (type === 'scene') {
+        if (isSceneTarget(detail?.target)) void send(key, { type, target: detail.target, path: window.location.pathname });
+        return;
+      }
       void send(key, { type, path: window.location.pathname });
     };
 

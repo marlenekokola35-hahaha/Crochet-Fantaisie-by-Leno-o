@@ -294,7 +294,9 @@ html:has(.site-header) .btn-pill { transform: none; border-radius: 999px; }
 html:has(.site-header) .btn-arrow::after { content: '→' / ''; font-size: 1.15em; letter-spacing: 0; line-height: 1; }
 
 /* ======================= En-tête : sans fond, liens de part et d'autre du logo ======================= */
-html:has(.site-header) .site-header { position: absolute; inset: 0 0 auto 0; height: var(--header-h); background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* Fixe en haut (10 déc. 2026) : transparent tout en haut de la page, vert du site dès qu'on a défilé (HeaderScrollState). */
+html:has(.site-header) .site-header { position: fixed; inset: 0 0 auto 0; height: var(--header-h); background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; transition: background-color 0.3s ease, box-shadow 0.3s ease; }
+html:has(.site-header) .site-header[data-scrolled='true'] { background: #0C2014; box-shadow: 0 1px 0 rgb(197 161 91 / 0.28); }
 html:has(.site-header) .header-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; justify-content: stretch; padding-inline: var(--gutter); }
 html:has(.site-header) .header-nav { display: contents; }
 html:has(.site-header) .header-links { display: none; list-style: none; margin: 0; padding: 0; gap: clamp(1.5rem, 3vw, 3.25rem); align-items: center; }
@@ -314,7 +316,7 @@ html:has(.site-header) .header-inner .menu-toggle:hover { background: none; colo
 }
 
 /* ======================= Pied de page : logo sans fond ======================= */
-html:has(.site-header) .footer-logo img { width: clamp(9rem, 16vw, 12.5rem); height: auto; border: 0; border-radius: 0; background: none; box-shadow: none; object-fit: contain; }
+html:has(.site-header) .footer-logo img { width: clamp(5.5rem, 9vw, 7.5rem); height: auto; border: 0; border-radius: 0; background: none; box-shadow: none; object-fit: contain; }
 
 /* ======================= Héros (maquette) : photo plein écran, grand titre en capitales, pilule ======================= */
 html:has(.site-header) .teaser { align-items: center; justify-items: center; text-align: center; min-height: 100svh; background: #0C2014; }
@@ -333,4 +335,20 @@ html:has(.site-header) .hero-intro__lead { margin: 0; max-width: 34rem; font-siz
 html:has(.site-header) .hero-intro__line { width: 1px; height: clamp(3rem, 8vw, 5rem); background: rgb(255 255 255 / 0.55); }
 html:has(.site-header) .teaser-contact { background: transparent; }
 
-@media (prefers-reduced-motion: reduce) { html:has(.site-header) :is(a, .btn) { transition: none; } }
+/* ======================= Titres de section : même taille partout que sur la landing ======================= */
+html:has(.site-header) { --section-title: clamp(2.4rem, 11vw, 4rem); }
+@media (min-width: 48rem) { html:has(.site-header) { --section-title: clamp(2.75rem, 5.2vw, 5.5rem); } }
+html:has(.site-header) main#contenu :is(h1:not(.teaser-title):not(.dress-title), .cf-section > h2, .legal-document h2, .page-narrow > h2) {
+  font-family: var(--font-title); font-weight: 400; font-size: var(--section-title); line-height: 1.02;
+  letter-spacing: 0.01em; text-transform: uppercase; text-wrap: balance; overflow-wrap: break-word; hyphens: auto;
+}
+html:has(.site-header) main#contenu .dress-title { font-family: var(--font-title); font-weight: 400; text-transform: uppercase; letter-spacing: 0.01em; line-height: 1.02; }
+
+/* ======================= Pages publiques, légales, d'aide : titres et textes jusqu'à la marge ======================= */
+html:has(.site-header) main#contenu :is(.page-narrow, .cf-content__inner, .cf-content__lead, .cf-content p, .cf-list, .lead, .legal-document, .legal-document p, .legal-document ul, .legal-document ol, .legal-summary, .collection-page .lead) { max-width: none; }
+html:has(.site-header) main#contenu .page-narrow { margin-inline: auto; }
+
+/* Un seul logo (le monogramme) : sans cadre dans le bandeau cookies et le menu. */
+html:has(.site-header) :is(.cookie-banner-logo, .curtain-logo) { border: 0; border-radius: 0; background: none; }
+
+@media (prefers-reduced-motion: reduce) { html:has(.site-header) :is(a, .btn, .site-header) { transition: none; } }

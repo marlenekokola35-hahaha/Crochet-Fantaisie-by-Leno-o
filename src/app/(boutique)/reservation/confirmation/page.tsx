@@ -8,6 +8,7 @@ import { hashIdentifier } from '@/server/auth/tokens';
 import { clientIpFromHeaders } from '@/server/http';
 import { consumeRateLimit } from '@/server/services/rate-limit';
 import { getReservationConfirmation } from '@/server/services/reservations.service';
+import { SwashTitle } from '@/components/shop/SwashText';
 
 // Page propre à une cliente : jamais indexée, jamais mise en cache, et sans « referrer » (la référence est dans l'adresse).
 export const dynamic = 'force-dynamic';
@@ -29,7 +30,7 @@ export default async function ReservationConfirmationPage({ searchParams }: { se
   if (!attempt.allowed) {
     return (
       <div className="container">
-        <h1>Un instant</h1>
+        <h1><SwashTitle text={"Un instant"} /></h1>
         <p>Trop de consultations en peu de temps. Réessayez dans quelques minutes.</p>
       </div>
     );

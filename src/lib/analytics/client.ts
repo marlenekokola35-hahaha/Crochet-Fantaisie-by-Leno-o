@@ -1,13 +1,19 @@
 import { ANALYTICS_HEARTBEAT_SECONDS, ANALYTICS_VISITOR_COOKIE_DAYS } from '@/lib/constants/retention';
-import { TRACK_BROWSER_EVENT, TRACK_LIMITS, VISITOR_COOKIE_NAME, VISITOR_KEY_PATTERN, type FunnelEvent } from '@/lib/analytics/events';
+import { TRACK_BROWSER_EVENT, TRACK_LIMITS, VISITOR_COOKIE_NAME, VISITOR_KEY_PATTERN, type FunnelEvent, type SceneTarget } from '@/lib/analytics/events';
 
 // Outils du navigateur pour l'analytique maison. Rien ici ne s'exécute sans consentement : `AnalyticsTracker` n'est
 // monté en action qu'après « Accepter », et un composant qui appelle `trackStep` sans traqueur actif ne déclenche rien.
 
-/** Signale une étape du parcours (ajout au panier, commande envoyée…). Sans effet si la mesure n'est pas active. */
+/** Signale une étape du parcours de réservation (dates choisies, demande envoyée). Sans effet si la mesure n'est pas active. */
 export function trackStep(type: FunnelEvent): void {
   if (typeof window === 'undefined') return;
   window.dispatchEvent(new CustomEvent(TRACK_BROWSER_EVENT, { detail: { type } }));
+}
+
+/** Signale l'avancement de la scène vidéo « atelier » de l'accueil. Sans effet si la mesure n'est pas active. */
+export function trackScene(target: SceneTarget): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent(TRACK_BROWSER_EVENT, { detail: { type: 'scene', target } }));
 }
 
 /** 128 bits aléatoires en hexadécimal (32 caractères). */

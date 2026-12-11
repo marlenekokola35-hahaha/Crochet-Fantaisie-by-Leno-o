@@ -11,12 +11,12 @@ export function FinalCta({ whatsappHref, reservationOpen }: { whatsappHref: stri
       <p>{CONTACT.intro}</p>
       <div className="ed__links">
         {reservationOpen ? (
-          <Link className="ed__link" href={COLLECTION_PATH}>
+          <Link className="ed__link" href={COLLECTION_PATH} data-track="collection_link">
             {HOME_FINAL.ctaCollection}
           </Link>
         ) : null}
         {whatsappHref ? (
-          <a className="ed__link" href={whatsappHref} target="_blank" rel="noopener noreferrer">
+          <a className="ed__link" href={whatsappHref} target="_blank" rel="noopener noreferrer" data-track="whatsapp_final">
             {HOME_FINAL.ctaWhatsapp}
           </a>
         ) : null}

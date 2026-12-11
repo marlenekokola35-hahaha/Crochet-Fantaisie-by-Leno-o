@@ -8,7 +8,7 @@ import { ProductImage } from './ProductImage';
 export function DressCard({ dress, priority = false }: { dress: DressCardData; priority?: boolean }) {
   return (
     <li className="dress-card">
-      <Link href={dressPath(dress.slug)} className="dress-card-link">
+      <Link href={dressPath(dress.slug)} className="dress-card-link" data-track="dress_card">
         <ProductImage image={dress.image} sizes="(min-width: 900px) 30vw, 46vw" priority={priority} className="dress-card-img" />
         <span className="dress-card-name">{dress.name}</span>
         <span className="dress-card-meta">

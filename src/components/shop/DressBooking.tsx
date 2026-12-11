@@ -1,7 +1,8 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { trackStep } from '@/lib/analytics/client';
 import { MODAL_HASHES } from '@/lib/constants/routes';
 import { liveOccupations, latestPickupInstant } from '@/lib/rental/availability';
 import { clickDay, EMPTY_SELECTION, isSelectionValid, pickupInstant, selectionEndDay, type CalendarContext, type Selection, type ViewedDay } from '@/lib/rental/calendar';
@@ -50,6 +51,7 @@ export function DressBooking(props: DressBookingProps) {
   const [sizeId, setSizeId] = useState(sizes[0]?.id ?? '');
   const [selection, setSelection] = useState<Selection>(EMPTY_SELECTION);
   const [viewed, setViewed] = useState<ViewedDay>(null);
+  const datesTracked = useRef(false);
   const [cursor, setCursor] = useState({ year: earliestDay.getUTCFullYear(), monthIndex: earliestDay.getUTCMonth() });
 
   const size = sizes.find((candidate) => candidate.id === sizeId) ?? sizes[0] ?? null;
@@ -97,6 +99,11 @@ export function DressBooking(props: DressBookingProps) {
     const result = clickDay(selection, day, context);
     setSelection(result.selection);
     setViewed(result.viewed);
+    // Étape du parcours (sans date ni donnée) : la visiteuse a choisi une période complète ; une seule fois par chargement de la fiche.
+    if (!datesTracked.current && result.selection.startDay && selectionEndDay(result.selection)) {
+      datesTracked.current = true;
+      trackStep('dates_selected');
+    }
   }
 
   const endDay = selectionEndDay(selection);

@@ -96,3 +96,17 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
 /* Le titre reste visible pendant que les huit étapes défilent (section haute). */
 #etapes .ed__head { position: sticky; top: calc(var(--header-h, 72px) + 2rem); align-self: start; }
+
+/* v0.16 (10 déc. 2026) — Téléphone : UNE colonne (titre de section en haut, texte dessous). Deux colonnes seulement sur ordinateur.
+   Titres : capitales Bodoni, une ou deux lettres calligraphiées (SwashTitle), même taille que sur toutes les pages (--section-title). */
+.ed__grid { grid-template-columns: minmax(0, 1fr); row-gap: clamp(1.25rem, 4vw, 2rem); }
+.ed__title,
+.ed-page > .ed:first-child .ed__title {
+  font-size: min(var(--section-title, 3rem), 17cqi);
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+@media (max-width: 47.999rem) { #etapes .ed__head { position: static; } }
+@media (min-width: 48rem) { .ed__grid { grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); row-gap: 0; } }
+

@@ -6,6 +6,7 @@ import { formatDay, formatHour } from '@/lib/rental/format';
 import { PayOnline } from './PayOnline';
 import { isDueImmediately } from '@/lib/rental/request';
 import type { ReservationCreated } from '@/lib/shop/reservation-types';
+import { SwashTitle } from '@/components/shop/SwashText';
 
 const moment = (iso: string): string => {
   const date = new Date(iso);
@@ -25,7 +26,7 @@ export function ReservationConfirmation({ reservation, variant = 'page', onConti
 
   return (
     <article className={inModal ? 'order-confirmation is-modal' : 'container order-confirmation'}>
-      {inModal ? null : <h1>Demande enregistrée</h1>}
+      {inModal ? null : <h1><SwashTitle text={"Demande enregistrée"} /></h1>}
       <p>
         Votre référence : <strong className="order-reference">{reservation.reference}</strong>. Gardez-la, elle vous sera utile pour toute question.
       </p>
@@ -87,7 +88,7 @@ export function ReservationConfirmation({ reservation, variant = 'page', onConti
         {!inactive && reservation.whatsappUrl ? (
           <>
             <p>Envoyez votre demande à Leno’o sur WhatsApp : le message est déjà rédigé, il ne reste qu’à l’envoyer. Elle vous donnera les modalités de paiement.</p>
-            <a className="btn btn-block" href={reservation.whatsappUrl} target="_blank" rel="noopener noreferrer">
+            <a className="btn btn-block" href={reservation.whatsappUrl} target="_blank" rel="noopener noreferrer" data-track="whatsapp_reservation">
               Envoyer ma demande sur WhatsApp
             </a>
           </>

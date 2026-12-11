@@ -10,7 +10,7 @@ export function AboutTeaser() {
       {HOME_ABOUT.paragraphs.map((paragraph) => (
         <p key={paragraph}>{paragraph}</p>
       ))}
-      <Link className="ed__link" href={PUBLIC_ROUTES.about}>
+      <Link className="ed__link" href={PUBLIC_ROUTES.about} data-track="about_link">
         {HOME_ABOUT.cta}
       </Link>
     </EditorialSection>

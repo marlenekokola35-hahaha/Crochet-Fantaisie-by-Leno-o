@@ -2,81 +2,89 @@
 // LISTES FERMÉES : le serveur refuse tout type d'événement et tout identifiant de bouton absent d'ici. Rien de libre
 // (pas de texte saisi, pas de montant, pas de donnée client) ne peut donc être enregistré par ce canal.
 
-/** Événements du parcours (sans montant ni donnée client, sans lien avec une commande). */
-export const FUNNEL_EVENTS = ['product_view', 'add_to_cart', 'remove_from_cart', 'checkout_started', 'order_submitted'] as const;
+/** Événements du parcours de réservation (sans montant ni donnée de cliente, sans lien avec une réservation) : robe vue, dates choisies, demande envoyée. */
+export const FUNNEL_EVENTS = ['dress_view', 'dates_selected', 'request_sent'] as const;
 
-export const TRACK_EVENT_TYPES = ['page_view', 'click', 'heartbeat', ...FUNNEL_EVENTS] as const;
+/** `scene` : avancement de la scène vidéo « atelier » de l'accueil (identifiant dans SCENE_TARGETS). */
+export const TRACK_EVENT_TYPES = ['page_view', 'click', 'heartbeat', 'scene', ...FUNNEL_EVENTS] as const;
 export type TrackEventType = (typeof TRACK_EVENT_TYPES)[number];
 export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];
 
 /** Types enregistrés en base (la visite s'ouvre côté serveur ; le signal d'activité ne crée pas de ligne). */
-export const STORED_EVENT_TYPES = ['visit_start', 'page_view', 'click', ...FUNNEL_EVENTS] as const;
+export const STORED_EVENT_TYPES = ['visit_start', 'page_view', 'click', 'scene', ...FUNNEL_EVENTS] as const;
 export type StoredEventType = (typeof STORED_EVENT_TYPES)[number];
 
 /** Boutons et liens du site public suivis : l'attribut `data-track="…"` doit porter l'une de ces valeurs. */
 export const TRACK_TARGETS = [
   'header_logo',
-  'header_cart',
   'header_menu',
   'menu_link',
-  'hero_shop',
-  'hero_focus',
-  'product_card',
-  'product_add',
-  'sticky_add',
-  'cart_checkout',
-  'cart_continue',
-  'checkout_submit',
-  'order_whatsapp',
-  'order_receipt',
-  'footer_whatsapp',
+  'hero_collection',
+  'hero_whatsapp',
+  'collection_link',
+  'dress_card',
+  'slider_prev',
+  'slider_next',
+  'about_link',
+  'steps_link',
+  'whatsapp_page',
+  'whatsapp_final',
+  'whatsapp_footer',
+  'whatsapp_contact',
+  'whatsapp_reservation',
   'footer_link',
-  'contact_whatsapp',
-  'faq_whatsapp',
   'social_link',
-  'game_play',
 ] as const;
 export type TrackTarget = (typeof TRACK_TARGETS)[number];
 
+/** Étapes de la scène vidéo : départ, mi-parcours, fin. */
+export const SCENE_TARGETS = ['atelier_start', 'atelier_half', 'atelier_end'] as const;
+export type SceneTarget = (typeof SCENE_TARGETS)[number];
+
 const TARGET_SET: ReadonlySet<string> = new Set(TRACK_TARGETS);
+const SCENE_SET: ReadonlySet<string> = new Set(SCENE_TARGETS);
 const TYPE_SET: ReadonlySet<string> = new Set(TRACK_EVENT_TYPES);
 
 export const isTrackTarget = (value: unknown): value is TrackTarget => typeof value === 'string' && TARGET_SET.has(value);
+export const isSceneTarget = (value: unknown): value is SceneTarget => typeof value === 'string' && SCENE_SET.has(value);
 export const isTrackEventType = (value: unknown): value is TrackEventType => typeof value === 'string' && TYPE_SET.has(value);
 
 /** Libellés lisibles pour l'onglet Analytics. */
 export const TARGET_LABELS: Record<TrackTarget, string> = {
   header_logo: 'Logo (en-tête)',
-  header_cart: 'Panier (en-tête)',
   header_menu: 'Menu (en-tête)',
   menu_link: 'Lien du menu',
-  hero_shop: 'Bouton « Voir la boutique »',
-  hero_focus: 'Bouton du produit à l’honneur',
-  product_card: 'Carte produit',
-  product_add: 'Ajouter au panier',
-  sticky_add: 'Ajouter (barre collée)',
-  cart_checkout: 'Passer commande (panier)',
-  cart_continue: 'Continuer mes achats',
-  checkout_submit: 'Confirmer la commande',
-  order_whatsapp: 'Envoyer la commande sur WhatsApp',
-  order_receipt: 'Télécharger le reçu',
-  footer_whatsapp: 'WhatsApp (pied de page)',
+  hero_collection: 'Bouton « Découvrir la collection » (accueil)',
+  hero_whatsapp: 'Bouton WhatsApp (accueil)',
+  collection_link: 'Lien « Voir toute la collection »',
+  dress_card: 'Carte d’une robe',
+  slider_prev: 'Curseur des robes : Précédente',
+  slider_next: 'Curseur des robes : Suivante',
+  about_link: 'Lien « Lire son histoire » (À propos)',
+  steps_link: 'Lien « Voir le détail des règles »',
+  whatsapp_page: 'WhatsApp (pages d’information)',
+  whatsapp_final: 'WhatsApp (appel final de l’accueil)',
+  whatsapp_footer: 'WhatsApp (pied de page)',
+  whatsapp_contact: 'WhatsApp (page Contact)',
+  whatsapp_reservation: 'WhatsApp après la demande de réservation',
   footer_link: 'Lien du pied de page',
-  contact_whatsapp: 'WhatsApp (contact)',
-  faq_whatsapp: 'WhatsApp (FAQ)',
   social_link: 'Réseau social',
-  game_play: 'Jouer à Cosmetic Smash',
+};
+
+export const SCENE_LABELS: Record<SceneTarget, string> = {
+  atelier_start: 'Ont commencé la scène « atelier »',
+  atelier_half: 'Sont arrivés à la moitié',
+  atelier_end: 'Sont allés jusqu’à la fin',
 };
 
 export const EVENT_LABELS: Record<StoredEventType, string> = {
   visit_start: 'Arrivée sur le site',
   page_view: 'Page vue',
   click: 'Bouton touché',
-  product_view: 'Fiche produit vue',
-  add_to_cart: 'Ajout au panier',
-  remove_from_cart: 'Retrait du panier',
-  checkout_started: 'Commande démarrée',
-  order_submitted: 'Commande envoyée',
+  scene: 'Scène vidéo « atelier »',
+  dress_view: 'Fiche robe vue',
+  dates_selected: 'Dates choisies',
+  request_sent: 'Demande de réservation envoyée',
 };
 
 export const TRACK_API_PATH = '/api/v1/track';

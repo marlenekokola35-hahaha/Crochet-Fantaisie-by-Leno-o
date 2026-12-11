@@ -1,6 +1,6 @@
 import { averagePerDay, distinctPerDay, countPerDay, type SeriesPoint } from '@/lib/admin-series';
 import { average, buildFunnel, dayKeys, periodStart, tally, type Counted, type FunnelStep } from '@/lib/analytics/aggregate';
-import { TARGET_LABELS, isTrackTarget } from '@/lib/analytics/events';
+import { SCENE_LABELS, SCENE_TARGETS, TARGET_LABELS, isTrackTarget } from '@/lib/analytics/events';
 import { formatGeo, sourceLabel } from '@/lib/analytics/classify';
 import { prisma } from '@/server/db';
 
@@ -43,21 +43,27 @@ export interface AnalyticsOverview {
   topPages: Counted[];
   topClicks: Counted[];
   funnel: FunnelStep[];
+  /** Scène vidéo « atelier » : visiteurs distincts par étape (départ, mi-parcours, fin). */
+  scene: Counted[];
+  /** Côté boutique, sans lien avec un visiteur : demandes enregistrées sur la période et part de celles dont l'acompte est reçu. */
+  shop: { requests: number; depositReceived: number };
   recent: RecentVisitor[];
 }
 
 const FUNNEL_STEPS = [
-  { key: 'product_view', label: 'Ont vu un produit' },
-  { key: 'add_to_cart', label: 'Ont ajouté au panier' },
-  { key: 'checkout_started', label: 'Ont démarré la commande' },
-  { key: 'order_submitted', label: 'Ont envoyé la commande' },
+  { key: 'dress_view', label: 'Ont vu la fiche d’une robe' },
+  { key: 'dates_selected', label: 'Ont choisi des dates' },
+  { key: 'request_sent', label: 'Ont envoyé une demande de réservation' },
 ] as const;
+
+/** Statuts d'une demande dont l'acompte est reçu (la réservation est confirmée ou plus avancée). */
+const DEPOSIT_RECEIVED_STATUSES = ['CONFIRMED', 'IN_PRODUCTION', 'READY', 'PICKED_UP', 'RETURNED', 'CLOSED'] as const;
 
 export async function getAnalyticsOverview(days: number, now: Date = new Date(), db: StatsDb = prisma): Promise<AnalyticsOverview> {
   const since = periodStart(now, days);
   const inPeriod = { gte: since };
 
-  const [visitEvents, sessions, pageViews, pageViewDates, pageGroups, clickGroups, recent, ...funnelRows] = await Promise.all([
+  const [visitEvents, sessions, pageViews, pageViewDates, pageGroups, clickGroups, recent, requests, depositReceived, ...rows] = await Promise.all([
     db.visitorEvent.findMany({ where: { type: 'visit_start', occurredAt: inPeriod }, select: { sessionId: true, occurredAt: true, target: true, durationSeconds: true }, take: ROW_LIMIT }),
     db.visitorSession.findMany({ where: { lastSeenAt: inPeriod }, select: { firstSeenAt: true, country: true, region: true, city: true, device: true, browser: true }, take: ROW_LIMIT }),
     db.visitorEvent.count({ where: { type: 'page_view', occurredAt: inPeriod } }),
@@ -69,8 +75,13 @@ export async function getAnalyticsOverview(days: number, now: Date = new Date(),
       take: 20,
       select: { id: true, country: true, region: true, city: true, source: true, device: true, browser: true, landingPath: true, firstSeenAt: true, lastSeenAt: true, durationSeconds: true, _count: { select: { events: true } } },
     }),
+    db.reservation.count({ where: { createdAt: inPeriod } }),
+    db.reservation.count({ where: { createdAt: inPeriod, status: { in: [...DEPOSIT_RECEIVED_STATUSES] } } }),
     ...FUNNEL_STEPS.map((step) => db.visitorEvent.findMany({ where: { type: step.key, occurredAt: inPeriod }, distinct: ['sessionId'], select: { sessionId: true }, take: ROW_LIMIT })),
+    ...SCENE_TARGETS.map((target) => db.visitorEvent.findMany({ where: { type: 'scene', target, occurredAt: inPeriod }, distinct: ['sessionId'], select: { sessionId: true }, take: ROW_LIMIT })),
   ]);
+  const funnelRows = rows.slice(0, FUNNEL_STEPS.length);
+  const sceneRows = rows.slice(FUNNEL_STEPS.length);
 
   const newVisitors = sessions.filter((session) => session.firstSeenAt >= since).length;
   const durations = visitEvents.map((event) => event.durationSeconds ?? 0);
@@ -99,6 +110,8 @@ export async function getAnalyticsOverview(days: number, now: Date = new Date(),
     topPages: pageGroups.map((group) => ({ label: group.path ?? '/', count: group._count._all })),
     topClicks: clickGroups.map((group) => ({ label: isTrackTarget(group.target) ? TARGET_LABELS[group.target] : (group.target ?? 'Autre'), count: group._count._all })),
     funnel: buildFunnel(FUNNEL_STEPS.map((step, index) => ({ key: step.key, label: step.label, visitors: funnelRows[index]?.length ?? 0 }))),
+    scene: SCENE_TARGETS.map((target, index) => ({ label: SCENE_LABELS[target], count: sceneRows[index]?.length ?? 0 })),
+    shop: { requests, depositReceived },
     recent: recent.map((session) => ({
       id: session.id,
       place: formatGeo({ country: session.country, region: session.region, city: session.city }),

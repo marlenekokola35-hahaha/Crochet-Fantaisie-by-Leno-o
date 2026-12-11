@@ -11,8 +11,8 @@ Légende : ✅ vérifié dans une source lue · ⚠️ source non officielle ou 
 
 | Page | Fichier du texte | Ce qui est dynamique (jamais écrit à la main) |
 |---|---|---|
-| `/cgv` | `src/content/terms-pages.ts` (`termsCgvSections`) *(v1.16 ; l'ancien `cgvSections` de `legal-pages.ts` est celui de la boutique d'origine : conservé pour la V2, non utilisé)* | tous les nombres (acompte, blocage, caution, pénalité, restitution) lus dans les réglages de la location ; les conditions de location sont reprises mot pour mot de `rental-conditions.ts` |
-| `/cgu` | `src/content/terms-pages.ts` (`termsCguSections`) *(v1.16)* | nom de la boutique, délai de blocage |
+| `/cgv` | — *(page non construite : légal mis de côté, §8)* | — |
+| `/cgu` | — *(page non construite : légal mis de côté, §8)* | — |
 | `/mentions-legales` | `src/content/legal-pages.ts` (`legalNoticeSections`) | identité légale et adresse (paramètres), `legal-details.ts` |
 | `/politique-de-confidentialite` | `src/content/privacy.ts` | durées (`retention.ts`), mesure maison selon `NEXT_PUBLIC_HOME_ANALYTICS_ENABLED` (active sauf `=0`) |
 | `/cookies` | `src/content/cookies.ts` | noms et durées des cookies (constantes du code) |
@@ -82,59 +82,12 @@ garantie de délai, retour ou remboursement inventés.
 4. Vérifier le catalogue réel (fourni par la cliente) : les textes n'en dépendent pas, mais les fiches produits oui.
 5. Relancer `npm test` : les tests de contenu protègent contre l'ajout de promesses non tenues.
 
-## 8. CGU et CGV de Crochet Fantaisie — brouillon v1.16 (Module 8 du Juriste AKATech, mode juridique)
+## 8. Légal mis de côté (décision du 10 décembre 2026)
 
-⚠️ **VALIDATION JURIDIQUE RECOMMANDÉE.** Brouillon rédigé à partir de ce que le site fait réellement. Ce n'est pas un avis juridique et il ne vaut pas conformité. Les deux pages affichent « version provisoire » et sont en `noindex` tant que `TERMS_TEXTS_VALIDATED` (`src/content/legal-status.ts`) vaut `false`.
+La fondatrice **n'a pas de régime légal** à ce jour. Le travail juridique est donc **mis en pause** : pas de CGU ni de CGV, pas de lien vers elles dans le pied de page. Mentions légales, politique de confidentialité et cookies restent en **version provisoire, non indexée**.
 
-### 8.1 Confrontation à l'implémentation réelle (LEGAL DATA INPUT)
+À savoir avant de reprendre (Juriste AKATech, JG1) :
+- Sans statut, le skill Juriste recommande de **ne pas encaisser** de client : l'identité du vendeur (nom, adresse, immatriculation) est une mention exigée par la loi ivoirienne sur les transactions électroniques (loi 2013-546, art. 5, texte lu).
+- Les pages provisoires existantes (mentions légales, confidentialité) décrivent en partie **la boutique d'origine** : à refaire quand le statut sera choisi.
+- Reprise : choisir le statut, puis relancer la rédaction (CGU, CGV, confidentialité) avec le skill, puis validation par un juriste.
 
-| Ce que disent les textes | Ce que fait le site | Source dans le code |
-|---|---|---|
-| Aucun compte n'est nécessaire | Les clientes n'ont pas de compte ; `Customer` n'a ni mot de passe ni session | `prisma/schema.prisma` |
-| La demande reçoit une référence `LOC-` | Référence générée et communiquée | `ReservationConfirmation`, `ContactForm` |
-| La case d'acceptation vaut acceptation | Case obligatoire « J'ai lu les règles de location ci-dessus et je les accepte » | `ReservationForm.tsx` |
-| La demande bloque la robe pendant N h, l'acompte confirme | `holdHours` et `downPaymentPercent` des réglages | `site-rules.ts`, `rental-conditions.ts` |
-| Contrat signé à la livraison, pièce d'identité vérifiée sans copie | Gabarit de contrat PDF | `contract-pdf.service.ts`, `rental-terms.ts` |
-| Le site limite les demandes par appareil ou numéro | Limites par IP et par téléphone, champ piège | CDC §14, `docs/CONFORMITE-LEGALE.md` §6 |
-| Location à Bouaké uniquement ; créations remises ou expédiées | RM-37 ; `customParcours` | `studio-pages.ts` |
-
-### 8.2 Compliance Matrix (Module 8, §13)
-
-| Élément | Nécessaire ? | Présent ? | Confronté à l'implémentation ? |
-|---|:---:|:---:|:---:|
-| Mentions légales | ✓ | ✓ provisoire | ✓ |
-| Confidentialité | ✓ | ✓ provisoire | ⚠️ **à refaire** : texte hérité de la boutique d'origine (commandes de produits, Wave, Abidjan) |
-| Cookies | ✓ | ✓ provisoire | ✓ |
-| CGU | ✓ (service numérique avec formulaire) | ✓ provisoire (v1.16) | ✓ |
-| CGV | ✓ (location et vente de créations) | ✓ provisoire (v1.16) | ✓ |
-| Livraison / retours | ✓ | ✓ dans les CGV (4.1, 4.6) ; retour de la robe : Q-23 | ⚠️ expédition des créations : Q-26 |
-| Remboursement | ✓ | ✓ annulation (4.11) et caution (4.10) | ✓ |
-
-### 8.3 Informations à fournir par la cliente (ne sont PAS inventées dans le texte)
-
-| # | Information | Où | Pourquoi |
-|---|---|---|---|
-| 1 | Nom ou raison sociale, adresse | colonnes `legalName` et `address` de `StoreSettings` | loi 2013-546, art. 5 ✅ |
-| 2 | N° d'immatriculation (RCCM), capital éventuel | `src/content/legal-details.ts` | idem ✅ |
-| 3 | Identifiant fiscal si assujettie à la TVA | idem | art. 5 ✅ |
-| 4 | **Régime de TVA** : les prix sont-ils « toutes taxes comprises » ? | à décider, puis une phrase à ajouter à l'article 3 | art. 6 ✅ (préciser les taxes) |
-| 5 | Statut du vendeur (particulier, entreprise individuelle, société) | décide 1 à 4 | JG1 (Juriste) : avant tout client payant |
-
-### 8.4 Questions fermées pour le juriste ivoirien
-
-| # | Question | Statut | Ce que dit le texte en attendant |
-|---|---|:---:|---|
-| 1 | **Droit de rétractation** pour la location à distance d'un bien à date fixe, et pour une création sur mesure : applicable en Côte d'Ivoire ? La loi ivoirienne sur la consommation n'a pas été lue | ❓ | Rien. Aucun délai ni droit n'est promis ni exclu |
-| 2 | **Juridiction compétente** (Bouaké ? Abidjan ?) | ❓ | « les juridictions compétentes de Côte d'Ivoire peuvent être saisies » |
-| 3 | **Plafond de responsabilité** et clauses d'exonération : validité | ❓ | Aucun plafond. Reprise de l'art. 7 (responsabilité de plein droit, sauf faute de la cliente ou force majeure) ✅ |
-| 4 | **Garantie légale** sur une création vendue | ❓ | Rien |
-| 5 | **Pénalité de retard** (10 % de la caution par jour) et **retenues sur caution** : valables comme clause pénale ? | ⚠️ | Texte repris des règles décidées par la cliente |
-| 6 | **Clause « le droit ivoirien s'applique »** : loi 2013-546, art. 3 (actes uniformes OHADA), 8 et 9 | ✅ | Reprise telle quelle |
-| 7 | **Preuve de l'acceptation** : case cochée + contrat signé à la livraison ; conservation des preuves (10 ans, art. 40 ✅) | ⚠️ | Le texte décrit le parcours réel |
-| 8 | **Contrat signé avec pièce d'identité** (type noté, ni copie ni numéro) : formalité ARTCI | ❓ | Voir §4 point 3 |
-
-### 8.5 Ce qui reste avant de passer `TERMS_TEXTS_VALIDATED` à `true`
-1. Renseigner le §8.3 et trancher le §8.4.
-2. Faire relire les CGU, CGV, mentions légales, confidentialité et cookies par un juriste (JG7).
-3. **Refaire la politique de confidentialité** pour Crochet Fantaisie (elle décrit encore des commandes de produits).
-4. Mettre à jour `LEGAL_LAST_UPDATED` à la date réelle de chaque modification de texte (donnée, jamais calculée).

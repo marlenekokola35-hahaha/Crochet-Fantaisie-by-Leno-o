@@ -7,7 +7,7 @@ Les parcours sont dessinés dans `docs/flows/` (SVG ; 01, 03, 06, 07 et 10 mis �
 Page `/admin/infrastructure` réservée à la propriétaire : consommation de **Neon, Cloudinary et Resend** (sans Vercel, sans saisie manuelle), anneaux et historique de 30 jours, alertes par e-mail (une par niveau, par mesure et par mois), bouton « Actualiser ». Repris de Meëra Kinks (lot 4, `boutique-23.zip`) puis adapté ; guide : `docs/MONITORING.md`.
 - **Tâche quotidienne unique** : `/api/cron/daily` (6 h UTC) enchaîne expiration des demandes non payées (RM-70), collecte de surveillance, envoi des e-mails, rétention. `vercel.json` ne planifie plus que celle-là (elle remplace `/api/cron/send-emails` ; les routes `reservations`, `send-emails` et `retention` restent pour relancer une étape à la main). Compatible Vercel Hobby (un passage par jour).
 - **Rappel d'hébergement** : tant que `HOSTING_PLAN` vaut `'hobby'` (`service-limits.ts`), la page rappelle de passer en Pro avant la première vraie réservation ou le premier vrai paiement.
-- **Schéma Prisma** : `enum ServiceName` (NEON, CLOUDINARY, RESEND), `enum UsageSource`, tables `ServiceUsageSnapshot` et `ServiceAlert`, valeur `MONITOR_ALERT` de `EmailType` sont inclus dans la migration initiale générée. Vérifier les migrations sur une branche Neon de test avant production.
+- **Schéma Prisma** : `enum ServiceName` (NEON, CLOUDINARY, RESEND), `enum UsageSource`, tables `ServiceUsageSnapshot` et `ServiceAlert`, valeur `MONITOR_ALERT` de `EmailType`. Comme la migration `init` n'existe pas encore, ces ajouts entreront dedans ; sur une base déjà créée, `npx prisma migrate dev` (ou `db push` en dev) les applique.
 - **Environnement** (facultatif) : `NEON_API_KEY`, `NEON_PROJECT_ID` (ajoutées à `env.ts` et `.env.example`).
 - **Menu** : entrée « Infrastructure » (propriétaire seulement). **Journal** : actions `MONITORING_COLLECTED` et `DAILY_JOB_RUN`.
 - **Tests** : 9 fichiers repris de Meëra et adaptés (anneaux, niveaux, collecteurs, service, routes, alerte par e-mail, tâche quotidienne, affichage) ; tous au vert sur le banc d'essai hors ligne, sauf **un** cas de `monitoring.routes` (la route cron répond 401 au lieu de 503 sans secret) : il dépend d'une réinitialisation des modules que le banc ne sait pas faire, comme le cas équivalent déjà présent dans `cron.route.test`. `cron.route.test` a été mis à jour (la tâche planifiée est maintenant `/api/cron/daily`).
@@ -16,13 +16,13 @@ Page `/admin/infrastructure` réservée à la propriétaire : consommation de **
 - **Pas encore touché** : lot A (formulaire de demande, teaser, branchements, migration `init`), B (SasPay), C (e-mails Resend à la cliente), D (vidéos et liens), E (promotions), F (newsletter), G (analytique du parcours), I (vidéo au scroll), l'accueil complet et la recette.
 
 ## Fusion complète v0.1 → v0.7 (7 déc. 2026)
-Ce projet est l'assemblage, dans l'ordre, de `crochet-fantaisie-v0_2.zip` (qui contient déjà la v0.1), puis des livraisons v0.3, v0.4, v0.5 (étape 7), v0.6 et v0.7. 603 fichiers ; aucun `node_modules`, `.next` ni `.env`. Les anciens documents remplacés (cahiers des charges ≤ 1.10, plans ≤ maj 7, manifestes) ont été retirés : restent `docs/cahier_des_charges_crochet_fantaisie_v1_16.md` et `docs/plan_modification_code_meera_vers_crochet_fantaisie_maj_8.md`.
+Ce projet est l'assemblage, dans l'ordre, de `crochet-fantaisie-v0_2.zip` (qui contient déjà la v0.1), puis des livraisons v0.3, v0.4, v0.5 (étape 7), v0.6 et v0.7. 603 fichiers ; aucun `node_modules`, `.next` ni `.env`. Les anciens documents remplacés (cahiers des charges ≤ 1.10, plans ≤ maj 7, manifestes) ont été retirés : restent `docs/cahier_des_charges_crochet_fantaisie_v1_17.md` et `docs/plan_modification_code_meera_vers_crochet_fantaisie_maj_8.md`.
 - **Un défaut de fusion trouvé et corrigé** : la v0.6 avait remplacé `src/content/faq.ts` (FAQ boutique de Meëra) ; `tests/unit/delivery-delay.test.ts` en dépendait et échouait. `faq.ts` est restauré à l'identique, la FAQ de location devient `src/content/rental-faq.ts`. Les 16 tests de `delivery-delay` repassent.
 - **Un test périmé corrigé** : `contact-email.test.ts` attendait « Ma commande » alors que le libellé du sujet est « Ma réservation » depuis la reprise de Meëra (`src/content/landing.ts`). Le courriel écrit toujours « Commande : » devant la référence : reliquat de Meëra à adapter si on le souhaite.
 - **Service d'expiration aligné sur le vrai code** : `releaseExpiredHolds` renvoie le nombre de demandes libérées et sélectionne `holdUntil <= maintenant` ; `hold-expiry.service.ts` utilise désormais ce nombre et la même condition.
 - **Hypothèses des v0.5 et v0.6 contrôlées sur le vrai code** : `DEFAULT_RENTAL_SETTINGS` porte bien les réglages (plus `bufferHours`) ; les codes d'erreur `FORBIDDEN` et `SERVICE_UNAVAILABLE` existent ; `withApi` accepte une `Response` ; `whatsappLink(numéro, message?)` ; `HttpError` accepte `fields` ; `StoreSettings` porte les champs lus ; le groupe de routes `(boutique)` existe et son `layout.tsx` aussi ; `/admin/parametres` (Meëra) existe bien et reste intact ; `requireOwnerApi` existe (la garde propriétaire des écrans compare `role !== 'OWNER'`).
 - **Tests** : 123 fichiers de test. Sur le banc d'essai hors ligne (mini-Vitest maison, avec quelques remplacements de paquets), **96 passent**. Les 27 autres échouent ou ne démarrent pas à cause des limites de ce banc (réinitialisation des modules d'environnement, simulation partielle de modules, rendu DOM, paquets absents comme `@vercel/analytics`, `write-excel-file`, `fflate`, `pglite`) : **non diagnostiqués comme défauts du projet**, à relancer avec le vrai Vitest. Aucun typecheck ni build n'a pu être exécuté (pas de `node_modules`, pas de réseau).
-- `prisma/migrations` : migration initiale et contrainte d'occupation générées; appliquer et vérifier sur une branche Neon de test avant production.
+- `prisma/migrations` : voir la section « Premières commandes » du README avant le premier déploiement.
 
 ## Fait
 | Étape du plan | Contenu |
@@ -141,7 +141,7 @@ Le plan disait l'écran Paramètres absent de Meëra, mais `admin-api.ts` appell
 - **v0.5 — fichiers existants modifiés** : `src/lib/constants/reservation-admin.ts` (constantes et actions d'audit, ajouts seulement), `src/lib/admin-api.ts` (`adminApi.rentalSettings`), `src/app/admin/(protege)/reservations/page.tsx` (bouton « Exporter » masqué aux employées), `src/styles/admin.css` (bloc ajouté à la fin), `docs/flows/01-plan-du-site.svg`. **Fichier ajouté qui touche des pages existantes** : `src/app/admin/(protege)/parametres/layout.tsx` enveloppe désormais **toutes** les pages `/admin/parametres/**`, y compris celle de Meëra.
 - **`src/app/admin/(protege)/page.tsx` est remplacé** (l'ancien tableau de bord de Meëra n'est plus affiché ; ses composants deviennent orphelins et peuvent être supprimés).
 - **`src/lib/rental/desk/` contient des calculs qui existent peut-être déjà dans votre `src/lib/rental/`** (annulation, retard, statuts de paiement, écrits en v0.2 et absents du zip reçu). À comparer et à fusionner : une seule source (plan §7.3).
-- **Schéma Prisma modifié** : les champs de `Reservation`, `Inspection.cleaningAmount` + unicité par robe et par étape, issue `DIRTY`, type `EXTRA_CHARGE_PAID`, `StoreSettings.depositRefundHours` et les modèles de création sont inclus dans la migration `init` générée.
+- **Schéma Prisma modifié** (la première migration `init` n'existe pas encore : à générer avec ces ajouts) : champs de `Reservation`, `Inspection.cleaningAmount` + unicité par robe et par étape, issue `DIRTY`, type `EXTRA_CHARGE_PAID`, `StoreSettings.depositRefundHours`, trois modèles de création.
 - Message d'erreur de la route `actions` : 409 pour une règle métier (étape impossible, condition manquante), 422 pour une saisie refusée (montant, motif), 404 pour une réservation inconnue.
 - `NEXT_PUBLIC_RESERVATION_ENABLED` reste ouvert par défaut ; **pour le teaser de décembre, poser `NEXT_PUBLIC_RESERVATION_ENABLED=0` sur Vercel.**
 
@@ -169,7 +169,7 @@ Le plan disait l'écran Paramètres absent de Meëra, mais `admin-api.ts` appell
 - **PostgreSQL réel** et surtout la **tâche d'expiration sur Vercel** (planification, en-tête `Authorization`, durée d'exécution) ; le comportement de `releaseExpiredHolds` sans filtre n'a été testé que comme fonction simulée.
 - Le **rendu des écrans** `/admin/parametres/location` et `/admin/exports` sur téléphone (jamais affichés ; classes CSS reprises de l'existant et un bloc ajouté à `admin.css`), le **téléchargement d'un fichier par `fetch` sur iPhone** (Safari), et l'ouverture du classeur dans **Excel** lui-même (relu avec `openpyxl`, pas avec Excel).
 - La sous-navigation au-dessus de l'écran « Boutique » d'origine, que je n'ai pas vu.
-- Premières commandes chez vous : configurer `.env.local` avec les URL d'une branche Neon de test, puis `npm install && npx prisma migrate deploy && npm run db:seed && npm run typecheck && npm test && npm run dev`.
+- Premières commandes chez vous (inchangées) : `npm install && npx prisma migrate dev --name init && psql -f prisma/sql/occupation_no_overlap.sql && SEED_DEMO=1 npm run db:seed && npm run typecheck && npm test && npm run dev`.
 - **Étape 8** : rendu dans le **vrai en-tête et le vrai pied de page** (6 rem de marge en haut est une estimation) ; polices Cormorant Garamond et Manrope (le rendu vérifié utilisait des polices de secours) ; titres avec le vrai modèle de titre du site ; `metadataBase` ; Lighthouse ; résultats enrichis de Google ; indexation réelle. `ContactForm` n'est pas branché.
 
 ## Décisions du 28 nov. (CDC v1.7)
@@ -204,10 +204,10 @@ Bloc « Étapes » sur l'accueil (grille de huit étapes, mise en avant au défi
 ## v0.13 — étape 8 : accueil complet et branchements (10 déc. 2026)
 Accueil en 13 blocs (collection avec curseur 4 s, étapes, moments, shooting, sur mesure, galerie conditionnelle, FAQ, contact), menu et plan du site branchés, pied de page complété, héros avec accroche. Livraison : robes à Bouaké, créations expédiées en Côte d'Ivoire (Q-26 à confirmer). Non exécuté : npm install, typecheck, tests, build ; rendu des blocs vérifié sur aperçu statique (desktop et mobile).
 
-## v0.14 — CGU et CGV (10 déc. 2026)
-CGU (12 articles) et CGV (21 sections, conditions de location reprises mot pour mot) en brouillon, provisoires et non indexées. Matrice de conformité et questions pour le juriste : `docs/CONFORMITE-LEGALE.md` §8. Correction d'un test du lot J (espaces insécables des nombres). `.gitignore` corrigé. À refaire : politique de confidentialité (héritée de la boutique d'origine).
+## v0.15 — légal mis de côté, lot G analytique (10 déc. 2026)
+Légal en pause (la fondatrice n'a pas de régime légal) : CGU et CGV retirées, plus de lien dans le pied de page ; mentions légales, confidentialité, cookies restent en version provisoire non indexée. Lot G : analytique de la location (fiche robe, dates, demande envoyée), 18 boutons suivis, scène vidéo mesurée, onglet Analytics adapté. `.gitignore` corrigé ; test du lot J corrigé. Non exécuté : npm install, typecheck, tests, build.
 
-## v0.15 — lot C (e-mails de la location) + thème vert du site public (10 déc. 2026)
+## v0.16 — lot C (e-mails de la location) + thème vert du site public (10 déc. 2026)
 - **Lot C.** Voir docs/EMAILS-LOCATION.md. Migration à appliquer : `20261210170000_reservation_emails` (types d'e-mail + `EmailNotification.reservationId`).
   Vérifié ici (banc hors ligne) : 18 tests purs (règles et gabarits). Écrits mais NON passés ici (Vitest absent hors ligne) : parcours du
   back-office sur la base simulée, tâche quotidienne, anonymisation. À lancer : `npm test`.
@@ -217,4 +217,11 @@ CGU (12 articles) et CGV (21 sections, conditions de location reprises mot pour 
   calligraphiées Pinyon Script (`{a}` dans le texte, composant SwashText) ; boutons pilule ; marges de Meëra (`--gutter`) partout.
   Feuille : src/styles/theme-vert.css (partie 1 générée par tools/gen-theme-vert.py). Le back-office n'est pas touché ; les e-mails gardent
   un fond clair. NON vérifié visuellement ici (pas de rendu possible hors ligne) : à contrôler page par page après déploiement.
-
+- **Compléments v0.16 (même jour).** Lot G fusionné (trois fichiers en conflit résolus à la main : layout public, en-tête, héros).
+  En-tête FIXE (transparent en haut, vert au défilement : HeaderScrollState). Un seul logo partout (monogramme sans fond).
+  Slogan « Robe événementielle à Bouaké », accroche « Tissées avec passion, portées avec élégance. ». Lettres calligraphiées automatiques
+  sur tous les titres de section (lib/shop/swash.ts, `autoSwash`), titres en capitales à la même taille partout (`--section-title`),
+  textes et titres jusqu'à la marge. Landing : deux colonnes sur ordinateur, une colonne sur téléphone. Scène « atelier » en séquence
+  d'images (docs/VIDEO-SCROLL.md). Vérifié ici : 21 tests purs, syntaxe des 82 fichiers TypeScript modifiés. Pas de rendu possible ici.
+- **Séquence d'images sur Cloudinary.** Les 240 images passent par `cld()` : servies par Cloudinary après `npm run media:sync` et
+  `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` dans Vercel ; repli automatique sur les fichiers du site tant que ce n'est pas fait.

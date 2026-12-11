@@ -17,7 +17,7 @@ export function CollectionBlock({ dresses, featured }: { dresses: readonly Dress
       wide={<FeaturedSlider dresses={dresses} />}
     >
       <p>{HOME_COLLECTION.text}</p>
-      <Link className="ed__link" href={COLLECTION_PATH}>
+      <Link className="ed__link" href={COLLECTION_PATH} data-track="collection_link">
         {HOME_COLLECTION.cta}
       </Link>
     </EditorialSection>

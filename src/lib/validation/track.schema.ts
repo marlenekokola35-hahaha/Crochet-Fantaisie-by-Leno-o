@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { TRACK_EVENT_TYPES, TRACK_LIMITS, VISITOR_KEY_PATTERN, isTrackTarget } from '@/lib/analytics/events';
+import { TRACK_EVENT_TYPES, TRACK_LIMITS, VISITOR_KEY_PATTERN, isSceneTarget, isTrackTarget } from '@/lib/analytics/events';
 
 // Corps de POST /api/v1/track : aucune clé inconnue (`strict`), aucune chaîne libre au-delà des champs bornés ci-dessous,
 // et un bouton doit porter un identifiant de la liste fermée (cahier §7.6 : « le serveur refuse tout identifiant hors liste »).
@@ -20,7 +20,10 @@ export const trackBodySchema = z
     if (body.type === 'click' && !isTrackTarget(body.target)) {
       context.addIssue({ code: 'custom', path: ['target'], message: 'Identifiant de bouton inconnu.' });
     }
-    if ((body.type === 'page_view' || body.type === 'product_view') && !body.path) {
+    if (body.type === 'scene' && !isSceneTarget(body.target)) {
+      context.addIssue({ code: 'custom', path: ['target'], message: 'Étape de la scène inconnue.' });
+    }
+    if ((body.type === 'page_view' || body.type === 'dress_view') && !body.path) {
       context.addIssue({ code: 'custom', path: ['path'], message: 'Page manquante.' });
     }
   });

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { SwashTitle } from '@/components/shop/SwashText';
 
 interface EditorialSectionProps {
   id?: string;
@@ -25,7 +26,7 @@ export function EditorialSection({ id, title, tag, tone = 'dark', as: Heading = 
       <div className="ed__grid">
         <header className="ed__head">
           <Heading id={headingId} className="ed__title">
-            {title}
+            <SwashTitle text={title} />
           </Heading>
           {tag ? <span className="ed__tag">{tag}</span> : null}
         </header>

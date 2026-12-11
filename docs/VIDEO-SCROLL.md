@@ -1,3 +1,31 @@
+# Scène « atelier » pilotée par le défilement — séquence d'images (v0.16)
+
+**Depuis la v0.16, la page ne charge plus la vidéo.** Les deux vidéos (`public/video/robe-9x16.mp4` portrait, `robe-16x9.mp4` paysage)
+sont découpées en images WebP (12 par seconde, 120 par format) par `scripts/extract-scroll-frames.sh`, dans
+`public/scroll/atelier/{portrait,landscape}/` avec un `manifest.json`. `src/components/landing/ScrollVideo.tsx` dessine dans un canvas
+l'image qui correspond à la position du défilement (même technique que Meëra, `ScrollUnboxing`) :
+- la première image, puis les plus proches de la position, sont chargées d'abord (6 à la fois) ; en attendant, l'image chargée la plus
+  proche est affichée : le défilement répond tout de suite, même sur une connexion lente ;
+- portrait sur écran haut, paysage sur écran large (changement d'orientation pris en compte) ;
+- mouvement réduit, ou séquence absente : image fixe et légendes en liste.
+
+**Servies par Cloudinary.** Les images passent par `cld()` (src/lib/cloudinary-static.ts) : dès que `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME`
+est renseignée, elles viennent de `res.cloudinary.com` (dossier `crochet-fantaisie/public/scroll/atelier/…`, `f_auto,q_auto` : AVIF ou WebP
+selon le navigateur). Mise en place, une fois :
+1. `npm run media:sync` (avec CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET dans .env.local) : envoie le dossier
+   public/ chez Cloudinary, séquence comprise (`npm run media:sync:dry` pour simuler) ;
+2. dans Vercel, `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` = le même nom de cloud, puis redéployer (la variable est lue au build).
+Tant que ce n'est pas fait, ou si la première image manque chez Cloudinary, la scène repart toute seule des fichiers du site : rien ne casse.
+Le trafic des images compte dans le quota Cloudinary (onglet Infrastructure du back-office).
+
+Changer de vidéo : remplacer les deux fichiers de `public/video/`, puis `scripts/extract-scroll-frames.sh` (ffmpeg requis), reporter les
+nombres d'images de `manifest.json` dans `HOME_SCROLL.frames.counts` (src/content/home.ts), refaire les images fixes `robe-poster.jpg` /
+`robe-poster-16x9.jpg` (première image de chaque vidéo), puis `npm run media:sync`.
+
+---
+
+Ancienne note (lecture de la vidéo au défilement, avant la v0.16), conservée pour l'historique :
+
 # Vidéo pilotée par le scroll (plan maj 8, lot I)
 
 Une scène de l'accueil où la vidéo **avance quand on défile** : on la fait avancer et reculer avec le doigt. Composant : `src/components/landing/ScrollVideo.tsx`. Aucune dépendance nouvelle (GSAP n'est pas nécessaire).

@@ -2,7 +2,7 @@
 // (décision du 6 déc. 2026). Propositions à valider avec Leno'o (CDC §17.2, P-14 : accroche).
 export const TEASER = {
   kicker: 'Crochet Fantaisie',
-  tagline: 'Chaque maille raconte une histoire.',
+  tagline: 'Tissées avec passion, portées avec élégance.',
   mark: 'By Leno’o',
   title: 'Bientôt à Bouaké',
   /** Titre du héros façon maquette : une lettre entre accolades est rendue en calligraphie (SwashText). */
@@ -20,10 +20,10 @@ export const TEASER = {
  */
 export const OPEN_HOME = {
   /** Accroche de marque (CDC §17.2, P-14 : à valider avec Leno'o). */
-  tagline: 'Chaque maille raconte une histoire.',
-  title: 'Robes événementielles à Bouaké',
+  tagline: 'Tissées avec passion, portées avec élégance.',
+  title: 'Robe événementielle à Bouaké',
   /** Titre du héros façon maquette : une lettre entre accolades est rendue en calligraphie (SwashText). */
-  heroTitle: 'Robes événe{m}entielles à Bou{a}ké',
+  heroTitle: 'Robe événe{m}entielle à Bou{a}ké',
   lead: 'Des robes confectionnées par Leno’o, à louer pour vos plus beaux moments. Choisissez la vôtre, vérifiez ses dates libres et envoyez votre demande : la robe est livrée chez vous, à Bouaké.',
   collectionLabel: 'Découvrir la collection',
 } as const;

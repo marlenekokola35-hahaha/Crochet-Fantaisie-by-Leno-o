@@ -18,7 +18,7 @@ const notice = legalNoticeSections({ storeName: STORE });
 describe('CGV, CGU et mentions légales', () => {
   it('restent provisoires tant qu’un professionnel ne les a pas validées', () => {
     expect(PRIVACY_TEXTS_VALIDATED).toBe(false);
-    expect(LEGAL_LAST_UPDATED).toMatch(/^\d{1,2} \p{L}+ \d{4}$/u);
+    expect(LEGAL_LAST_UPDATED).toMatch(/^\d{1,2} \w+ \d{4}$/);
   });
 
   it('ne contiennent aucun crochet ni marqueur à compléter, et vouvoient', () => {

@@ -20,7 +20,11 @@ export const HOME_STATS = {
 export const HOME_SCROLL = {
   label: 'L’atelier de Leno’o : du croquis à la robe',
   poster: { portrait: '/video/robe-poster.jpg', landscape: '/video/robe-poster-16x9.jpg' },
-  sources: { portrait: '/video/robe-9x16.mp4', landscape: '/video/robe-16x9.mp4' },
+  /**
+   * Séquence d'images découpée dans les vidéos public/video/robe-*.mp4 (scripts/extract-scroll-frames.sh, 12 images/s ; les nombres
+   * viennent de public/scroll/atelier/manifest.json). Servie par Cloudinary après `npm run media:sync` (voir docs/VIDEO-SCROLL.md).
+   */
+  frames: { path: '/scroll/atelier', counts: { portrait: 120, landscape: 120 } },
   lengthVh: 450,
   beats: [
     { at: 0, title: 'Croquis', text: 'Tout commence par un dessin : une idée, des couleurs, une silhouette.' },

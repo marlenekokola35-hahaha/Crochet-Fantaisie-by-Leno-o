@@ -22,6 +22,8 @@ function fakeDb() {
       groupBy: async () => [],
     },
     visitorSession: { findMany: async () => [session('2026-11-24T08:00:00Z'), session('2026-11-25T09:00:00Z')] },
+    // Réservations : 5 demandes sur la période, dont 2 avec acompte reçu (le filtre de statut est celui du service).
+    reservation: { count: async (args: { where: { status?: unknown } }) => (args.where.status ? 2 : 5) },
   };
 }
 
@@ -43,5 +45,15 @@ describe('getAnalyticsOverview : courbes des indicateurs', () => {
     expect(overview.pageViews).toBe(4);
     expect(overview.visitors).toBe(2);
     expect(overview.avgVisitSeconds).toBe(37);
+  });
+});
+
+describe('getAnalyticsOverview : parcours de réservation', () => {
+  it('compte trois étapes de visiteurs, la scène vidéo et les demandes de la boutique', async () => {
+    const overview = await getAnalyticsOverview(2, NOW, fakeDb() as never);
+    expect(overview.funnel.map((step) => step.key)).toEqual(['dress_view', 'dates_selected', 'request_sent']);
+    expect(overview.funnel.map((step) => step.visitors)).toEqual([1, 1, 1]);
+    expect(overview.scene.map((row) => row.count)).toEqual([1, 1, 1]);
+    expect(overview.shop).toEqual({ requests: 5, depositReceived: 2 });
   });
 });

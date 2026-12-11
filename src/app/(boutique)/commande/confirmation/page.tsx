@@ -9,6 +9,7 @@ import { clientIpFromHeaders } from '@/server/http';
 import { getPublicDelivery, getPublicSettings } from '@/server/services/catalog.queries';
 import { getOrderConfirmation } from '@/server/services/orders.service';
 import { consumeRateLimit } from '@/server/services/rate-limit';
+import { SwashTitle } from '@/components/shop/SwashText';
 
 // Page propre à un client : jamais indexée, jamais mise en cache, et sans « referrer » (la référence est dans l'adresse).
 export const dynamic = 'force-dynamic';
@@ -30,7 +31,7 @@ export default async function OrderConfirmationPage({ searchParams }: { searchPa
   if (!attempt.allowed) {
     return (
       <div className="container">
-        <h1>Un instant</h1>
+        <h1><SwashTitle text={"Un instant"} /></h1>
         <p>Trop de consultations en peu de temps. Réessayez dans quelques minutes.</p>
       </div>
     );

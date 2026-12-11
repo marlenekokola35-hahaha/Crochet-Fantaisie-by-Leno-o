@@ -27,4 +27,4 @@ CORRECTIONS APPORTÉES À LA FUSION (par rapport à un simple empilement des zip
   - Tâche planifiée : une seule par jour (Vercel Hobby). L'entrée */15 de l'étape 7 ne doit pas être ajoutée ; la route /api/cron/daily n'existe pas encore.
 
 DOCUMENTS : README.md · docs/ETAT-DU-PROJET.md · docs/BRANCHEMENTS-v0.7.md · docs/DEPLOIEMENT-AUTOMATIQUE.md · docs/RECETTE-ET-LANCEMENT.md · docs/VIDEO-SCROLL.md
-            docs/cahier_des_charges_crochet_fantaisie_v1_16.md · docs/plan_modification_code_meera_vers_crochet_fantaisie_maj_8.md · docs/flows/*.svg
+            docs/cahier_des_charges_crochet_fantaisie_v1_17.md · docs/plan_modification_code_meera_vers_crochet_fantaisie_maj_8.md · docs/flows/*.svg

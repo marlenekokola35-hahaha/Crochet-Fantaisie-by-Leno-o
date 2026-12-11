@@ -274,7 +274,7 @@ export function ContactForm({ whatsappHref }: { whatsappHref: string | null }) {
           <p>{alert}</p>
           {whatsappHref && (
             <p>
-              <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" data-track="whatsapp_contact">
                 {LANDING.contact.cta}
               </a>
             </p>

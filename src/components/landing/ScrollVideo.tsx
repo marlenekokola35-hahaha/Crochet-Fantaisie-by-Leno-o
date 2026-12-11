@@ -1,194 +1,271 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-
-import { activeBeatIndex, pickSource, sectionProgress, smoothTime, timeForProgress } from '@/lib/scroll-video';
-
-// Scène « vidéo pilotée par le scroll » de l'accueil (plan maj 8, lot I). Pas de dépendance : la vidéo avance quand
-// on défile (`currentTime` suit la progression, avec amortissement), les légendes apparaissent une à une.
-//
-// Amélioration progressive :
-// - rendu serveur et sans JavaScript : image de repli + légendes en liste, rien n'est perdu ;
-// - « réduire les animations » demandé, ou vidéo qui ne se charge pas : même rendu statique ;
-// - sinon, après l'hydratation : scène collée en haut de l'écran pendant `lengthVh` hauteurs d'écran.
-// Les légendes restent TOUTES dans le DOM (lecteurs d'écran) : seule l'apparence change.
-//
-// Styles : src/styles/scroll-video.css. Aucun ancêtre de la section ne doit avoir `overflow: hidden|auto`
-// (cela casse `position: sticky`). Définir `beats` en constante hors du composant parent.
+import { trackScene } from '@/lib/analytics/client';
+import { cld } from '@/lib/cloudinary-static';
+import { activeBeatIndex, sectionProgress } from '@/lib/scroll-video';
+import { SwashTitle } from '@/components/shop/SwashText';
 
 export interface ScrollVideoBeat {
-  /** Départ de la légende dans la progression (0 à 1), rangé par ordre croissant. */
+  /** Début de la légende, en fraction du défilement de la section (0 → 1). */
   at: number;
   title: string;
-  text?: string;
+  text: string;
 }
 
 export interface ScrollVideoProps {
-  sources: { portrait?: string; landscape: string };
-  /** Images de repli (obligatoires) : première image de chaque version de la vidéo, légères, au même cadrage. */
+  /**
+   * Séquence d'images (scripts/extract-scroll-frames.sh) : chemin local `{path}/{portrait,landscape}/0001.webp…` et nombre d'images par
+   * format. Servie par Cloudinary (`cld`) dès que NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME est renseignée, après `npm run media:sync`.
+   */
+  frames: { path: string; counts: Record<Kind, number> };
   posters: { portrait: string; landscape: string };
-  /** Nom de la section pour les lecteurs d'écran. */
   label: string;
   beats: readonly ScrollVideoBeat[];
-  /** Hauteur de la section en hauteurs d'écran : plus c'est grand, plus la vidéo avance lentement. */
+  /** Hauteur de la section en mode animé, en hauteurs d'écran. */
   lengthVh?: number;
 }
 
 type Mode = 'static' | 'scrub';
+export type Kind = 'portrait' | 'landscape';
 
-export function ScrollVideo({ sources, posters, label, beats, lengthVh = 400 }: ScrollVideoProps) {
+const DEFAULT_COUNT = 120;
+const MAX_PARALLEL = 6;
+const MAX_CANVAS_SIDE = 1920;
+const SMOOTHING = 0.18;
+const clamp01 = (value: number) => (value < 0 ? 0 : value > 1 ? 1 : value);
+const framePath = (base: string, kind: Kind, index: number) => `${base}/${kind}/${String(index + 1).padStart(4, '0')}.webp`;
+
+/**
+ * Scène « atelier » pilotée par le défilement, en SÉQUENCE D'IMAGES (même technique que Meëra, ScrollUnboxing) : la vidéo a été découpée
+ * image par image (scripts/extract-scroll-frames.sh). Une vidéo qu'on fait avancer au scroll doit être téléchargée en entier et saute
+ * mal d'un instant à l'autre ; ici chaque image s'affiche dès qu'elle arrive, la plus proche de la position d'abord, et l'image chargée
+ * la plus proche sert en attendant. Portrait sur écran haut, paysage sur écran large.
+ * Images servies par Cloudinary quand il est configuré (f_auto, q_auto : AVIF ou WebP selon le navigateur) ; si la première image n'y est
+ * pas (synchro pas encore faite), la séquence repart des fichiers du site.
+ * - Avant le JavaScript, mouvement réduit, ou première image introuvable : image fixe et légendes en liste (`data-mode="static"`).
+ * - Sinon : scène collée (sticky) dessinée dans un canvas, une légende à la fois (`data-mode="scrub"`).
+ */
+export function ScrollVideo({ frames, posters, label, beats, lengthVh = 450 }: ScrollVideoProps) {
+  const basePath = frames.path;
+  const portraitCount = frames.counts.portrait;
+  const landscapeCount = frames.counts.landscape;
   const sectionRef = useRef<HTMLElement | null>(null);
-  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [mode, setMode] = useState<Mode>('static');
-  const [src, setSrc] = useState<string | null>(null);
-  const [posterSrc, setPosterSrc] = useState(posters.landscape);
+  const [ready, setReady] = useState(false);
   const [active, setActive] = useState(-1);
 
-  const { portrait, landscape } = sources;
-
-  // 1. Choix du mode, une fois la page affichée.
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const isPortrait = window.matchMedia('(max-aspect-ratio: 1/1)').matches;
-    setSrc(pickSource(isPortrait, { portrait, landscape }));
-    setPosterSrc(isPortrait ? posters.portrait : posters.landscape);
     setMode('scrub');
-  }, [portrait, landscape, posters.portrait, posters.landscape]);
+  }, []);
 
-  // 2. Défilement → temps de la vidéo.
   useEffect(() => {
     if (mode !== 'scrub') return;
     const section = sectionRef.current;
-    const video = videoRef.current;
-    if (!section || !video) return;
+    const canvas = canvasRef.current;
+    const context = canvas?.getContext('2d');
+    if (!section || !canvas || !context) return;
 
+    const portraitQuery = window.matchMedia('(max-aspect-ratio: 1/1)');
     const starts = beats.map((beat) => beat.at);
-    let duration = 0;
+    const reached = { start: false, half: false, end: false };
+    let kind: Kind = portraitQuery.matches ? 'portrait' : 'landscape';
+    let count = DEFAULT_COUNT;
+    let remote = true; // Cloudinary d'abord (si configuré), puis les fichiers du site
+    let images: Array<HTMLImageElement | undefined> = [];
+    let requested = new Set<number>();
+    let inflight = 0;
+    let generation = 0;
+    let alive = true;
+    let visible = true;
     let target = 0;
     let current = 0;
-    let frame = 0;
-    let visible = false;
+    let shown = -1;
+    let raf = 0;
     let lastActive = -1;
-    let primed = false;
+
+    const indexAt = (progress: number) => Math.round(clamp01(progress) * (count - 1));
+
+    const nearestLoaded = (index: number): number => {
+      for (let distance = 0; distance < count; distance += 1) {
+        if (images[index - distance]) return index - distance;
+        if (images[index + distance]) return index + distance;
+      }
+      return -1;
+    };
+
+    const draw = (index: number) => {
+      const found = nearestLoaded(index);
+      const image = found >= 0 ? images[found] : undefined;
+      if (!image || canvas.width === 0 || canvas.height === 0) return;
+      // « cover » : l'image remplit le canvas, rognée au centre (un peu plus haut que le centre, comme l'image fixe).
+      const scale = Math.max(canvas.width / image.naturalWidth, canvas.height / image.naturalHeight);
+      const width = image.naturalWidth * scale;
+      const height = image.naturalHeight * scale;
+      context.drawImage(image, (canvas.width - width) / 2, (canvas.height - height) * 0.4, width, height);
+      shown = found === index ? index : -1;
+    };
+
+    const pump = (token: number) => {
+      while (alive && token === generation && inflight < MAX_PARALLEL) {
+        const wanted = indexAt(target);
+        let next = requested.has(0) ? -1 : 0;
+        for (let distance = 0; next < 0 && distance < count; distance += 1) {
+          if (wanted + distance < count && !requested.has(wanted + distance)) next = wanted + distance;
+          else if (wanted - distance >= 0 && !requested.has(wanted - distance)) next = wanted - distance;
+        }
+        if (next < 0) return;
+        load(next, token);
+      }
+    };
+
+    const load = (index: number, token: number) => {
+      requested.add(index);
+      inflight += 1;
+      const image = new Image();
+      image.decoding = 'async';
+      image.onload = () => {
+        inflight -= 1;
+        if (!alive || token !== generation) return;
+        images[index] = image;
+        if (index === 0) setReady(true);
+        draw(indexAt(current));
+        pump(token);
+      };
+      image.onerror = () => {
+        inflight -= 1;
+        if (!alive || token !== generation) return;
+        if (index === 0) {
+          const local = framePath(basePath, kind, 0);
+          if (remote && cld(local) !== local) {
+            remote = false; // pas (encore) chez Cloudinary : on repart des fichiers du site
+            restart();
+          } else setMode('static'); // séquence absente : on garde l'image fixe et les légendes en liste
+        } else pump(token);
+      };
+      const local = framePath(basePath, kind, index);
+      image.src = remote ? cld(local) : local;
+    };
+
+    const restart = () => {
+      generation += 1;
+      images = [];
+      requested = new Set();
+      inflight = 0;
+      shown = -1;
+      const declared = kind === 'portrait' ? portraitCount : landscapeCount;
+      count = declared > 1 ? declared : DEFAULT_COUNT;
+      pump(generation);
+    };
+
+    const resize = () => {
+      const box = canvas.getBoundingClientRect();
+      const ratio = Math.min(window.devicePixelRatio || 1, 2, MAX_CANVAS_SIDE / Math.max(1, box.width, box.height));
+      canvas.width = Math.max(1, Math.round(box.width * ratio));
+      canvas.height = Math.max(1, Math.round(box.height * ratio));
+      shown = -1;
+      draw(indexAt(current));
+    };
 
     const update = () => {
       const rect = section.getBoundingClientRect();
-      const progress = sectionProgress(rect.top, rect.height, window.innerHeight);
-      target = timeForProgress(progress, duration);
-      const index = activeBeatIndex(progress, starts);
+      target = sectionProgress(rect.top, rect.height, window.innerHeight);
+      const index = activeBeatIndex(target, starts);
       if (index !== lastActive) {
         lastActive = index;
         setActive(index);
       }
-    };
-
-    const readDuration = () => {
-      duration = Number.isFinite(video.duration) ? video.duration : 0;
-      update();
+      // Avancement mesuré (anonyme, avec consentement) : départ, mi-parcours, fin ; une seule fois par chargement de page (lot G).
+      if (!reached.start && target > 0.05) {
+        reached.start = true;
+        trackScene('atelier_start');
+      }
+      if (!reached.half && target >= 0.5) {
+        reached.half = true;
+        trackScene('atelier_half');
+      }
+      if (!reached.end && target >= 0.95) {
+        reached.end = true;
+        trackScene('atelier_end');
+      }
     };
 
     const tick = () => {
-      frame = 0;
-      current = smoothTime(current, target, duration);
-      if (Math.abs(video.currentTime - current) > 0.001) video.currentTime = current;
-      if (visible) frame = window.requestAnimationFrame(tick);
+      raf = 0;
+      current += (target - current) * SMOOTHING;
+      if (Math.abs(target - current) < 0.0005) current = target;
+      const index = indexAt(current);
+      if (index !== shown) draw(index);
+      if (visible && current !== target) raf = requestAnimationFrame(tick);
     };
-
-    const start = () => {
-      if (frame === 0) frame = window.requestAnimationFrame(tick);
-    };
-
-    // iOS n'affiche pas toujours une image tant que la vidéo n'a pas été lue une fois (muette, donc autorisée).
-    const prime = () => {
-      if (primed) return;
-      primed = true;
-      void video
-        .play()
-        .then(() => video.pause())
-        .catch(() => {
-          /* lecture refusée : le défilement seul fait avancer l'image */
-        });
+    const kick = () => {
+      if (raf === 0) raf = requestAnimationFrame(tick);
     };
 
     const onScroll = () => {
       update();
-      prime();
-      if (visible) start();
+      pump(generation);
+      if (visible) kick();
+    };
+    const onResize = () => {
+      resize();
+      onScroll();
+    };
+    const onOrientation = () => {
+      const next: Kind = portraitQuery.matches ? 'portrait' : 'landscape';
+      if (next === kind) return;
+      kind = next;
+      setReady(false);
+      restart();
     };
 
-    const onError = () => setMode('static');
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        visible = Boolean(entry?.isIntersecting);
-        if (visible) {
-          update();
-          start();
-        }
-      },
-      { rootMargin: '10% 0px' },
-    );
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = Boolean(entry?.isIntersecting);
+      if (visible) onScroll();
+    });
     observer.observe(section);
-
-    video.addEventListener('loadedmetadata', readDuration);
-    video.addEventListener('error', onError);
     window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', update);
-    if (video.readyState >= 1) readDuration();
-    else update();
+    window.addEventListener('resize', onResize);
+    portraitQuery.addEventListener('change', onOrientation);
+
+    resize();
+    update();
+    current = target;
+    restart();
+    kick();
 
     return () => {
+      alive = false;
+      generation += 1;
       observer.disconnect();
-      video.removeEventListener('loadedmetadata', readDuration);
-      video.removeEventListener('error', onError);
       window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('resize', update);
-      if (frame !== 0) window.cancelAnimationFrame(frame);
+      window.removeEventListener('resize', onResize);
+      portraitQuery.removeEventListener('change', onOrientation);
+      if (raf) cancelAnimationFrame(raf);
     };
-  }, [mode, beats]);
+  }, [mode, beats, basePath, portraitCount, landscapeCount]);
 
   return (
-    <section
-      ref={sectionRef}
-      className="cf-scrollvideo"
-      data-mode={mode}
-      aria-label={label}
-      style={mode === 'scrub' ? { height: `${lengthVh}vh` } : undefined}
-    >
+    <section ref={sectionRef} className="cf-scrollvideo" data-mode={mode} aria-label={label} style={mode === 'scrub' ? { height: `${lengthVh}vh` } : undefined}>
       <div className="cf-scrollvideo__stage">
         <div className="cf-scrollvideo__media" aria-hidden="true">
-          {mode === 'scrub' && src ? (
-            <video
-              ref={videoRef}
-              className="cf-scrollvideo__video"
-              src={src}
-              poster={posterSrc}
-              muted
-              playsInline
-              preload="auto"
-              tabIndex={-1}
-            />
-          ) : (
-            // Rendu serveur / sans JavaScript : image plein écran, au bon cadrage (portrait sur un écran plus haut que large).
-            <picture>
-              <source media="(max-aspect-ratio: 1/1)" srcSet={posters.portrait} />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="cf-scrollvideo__poster" src={posters.landscape} alt="" decoding="async" fetchPriority="low" />
-            </picture>
-          )}
+          <picture>
+            <source media="(max-aspect-ratio: 1/1)" srcSet={posters.portrait} />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img className="cf-scrollvideo__poster" src={posters.landscape} alt="" />
+          </picture>
+          {mode === 'scrub' && <canvas ref={canvasRef} className="cf-scrollvideo__canvas" data-ready={ready ? 'true' : 'false'} />}
         </div>
         <div className="cf-scrollvideo__veil" aria-hidden="true" />
         <ol className="cf-scrollvideo__beats">
           {beats.map((beat, index) => (
-            <li
-              key={beat.title}
-              className="cf-scrollvideo__beat"
-              data-active={mode === 'scrub' ? String(index === active) : undefined}
-            >
-              <div className="cf-scrollvideo__head">
-                <h3 className="cf-scrollvideo__title">{beat.title}</h3>
-              </div>
-              {beat.text ? <p className="cf-scrollvideo__text">{beat.text}</p> : null}
+            <li key={beat.title} className="cf-scrollvideo__beat" data-active={index === active ? 'true' : 'false'}>
+              <h3 className="cf-scrollvideo__title">
+                <SwashTitle text={beat.title} />
+              </h3>
+              <p className="cf-scrollvideo__text">{beat.text}</p>
             </li>
           ))}
         </ol>

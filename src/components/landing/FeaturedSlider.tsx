@@ -85,10 +85,10 @@ export function FeaturedSlider({ dresses }: { dresses: readonly DressCardData[] 
       </ul>
       {canScroll ? (
         <div className="slider__controls">
-          <button type="button" className="slider__btn" onClick={() => step(-1)}>
+          <button type="button" className="slider__btn" onClick={() => step(-1)} data-track="slider_prev">
             Précédente
           </button>
-          <button type="button" className="slider__btn" onClick={() => step(1)}>
+          <button type="button" className="slider__btn" onClick={() => step(1)} data-track="slider_next">
             Suivante
           </button>
         </div>

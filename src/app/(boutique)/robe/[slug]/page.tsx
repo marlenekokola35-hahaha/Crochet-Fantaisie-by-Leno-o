@@ -10,6 +10,7 @@ import { absoluteUrl } from '@/lib/shop/seo';
 import { getPublicSettings } from '@/server/services/catalog.queries';
 import { getPublicDress, getRentalSettings } from '@/server/services/rental-catalog.queries';
 import { resolveProductSlug } from '@/server/services/slug-redirects.service';
+import { SwashTitle } from '@/components/shop/SwashText';
 
 // Les disponibilités changent à chaque demande : la fiche est calculée à la demande, jamais figée.
 export const dynamic = 'force-dynamic';
@@ -70,7 +71,7 @@ export default async function DressPage({ params }: PageProps) {
       <div className="dress-info">
         <p className="section-kicker">{dress.reference ?? 'Robe événementielle'}</p>
         <h1 id="dress-title" className="dress-title">
-          {dress.name}
+          <SwashTitle text={dress.name} />
         </h1>
         <p className="dress-price">{dress.price24h !== null ? `${formatFcfa(dress.price24h)} / 24 h` : 'Tarif à confirmer'}</p>
         <p>{dress.description}</p>

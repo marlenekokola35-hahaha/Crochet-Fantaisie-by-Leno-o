@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { SEO } from '@/content/seo';
 import { AKATECH_NAME, AKATECH_URL } from '@/lib/constants/credits';
 import { PUBLIC_ROUTES } from '@/lib/constants/routes';
+import { SwashTitle } from '@/components/shop/SwashText';
 
 // Page mince : pas dans le sitemap, pas indexée. Ne nomme que ce qui est confirmé (textes v1.0 : « Site réalisé par AKATech Studio »).
 export const metadata: Metadata = { title: { absolute: SEO.credits.title }, description: SEO.credits.description, robots: { index: false, follow: true } };
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: { absolute: SEO.credits.title }, desc
 export default function CreditsPage() {
   return (
     <div className="container section page-narrow">
-      <h1>Crédits</h1>
+      <h1><SwashTitle text={"Crédits"} /></h1>
       <p className="lead">
         Site créé par{' '}
         <a href={AKATECH_URL} target="_blank" rel="noopener noreferrer">

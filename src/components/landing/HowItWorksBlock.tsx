@@ -9,7 +9,7 @@ export function HowItWorksBlock({ rules }: { rules: SiteRules }) {
   return (
     <EditorialSection id="etapes" title="Étapes" tag="(La location)" tone="light">
       <StepGrid steps={howItWorksGlance(rules)} />
-      <Link className="ed__link" href="/comment-ca-marche">
+      <Link className="ed__link" href="/comment-ca-marche" data-track="steps_link">
         Voir le détail des règles
       </Link>
     </EditorialSection>

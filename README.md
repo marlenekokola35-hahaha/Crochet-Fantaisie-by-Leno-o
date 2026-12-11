@@ -2,7 +2,7 @@
 
 Site de **location de robes événementielles à Bouaké** (réservation confirmée via WhatsApp). Projet repris de la boutique Meëra Kinks : le socle
 technique est conservé (Next.js 14, Prisma, Neon, Resend, Cloudinary, back-office, analytique avec consentement) ; le cœur métier et le design sont
-refaits d'après le cahier des charges v1.11 (`docs/cahier_des_charges_crochet_fantaisie_v1_16.md`) et le plan de modification du code
+refaits d'après le cahier des charges v1.11 (`docs/cahier_des_charges_crochet_fantaisie_v1_17.md`) et le plan de modification du code
 (`docs/plan_modification_code_meera_vers_crochet_fantaisie_maj_8.md`). Les parcours du site sont dessinés dans `docs/flows/` (SVG, voir `docs/flows/README.md`).
 
 ## État (voir `docs/ETAT-DU-PROJET.md`)
@@ -24,7 +24,7 @@ refaits d'après le cahier des charges v1.11 (`docs/cahier_des_charges_crochet_f
 - **Mise à jour du 6 déc. 2026** (v0.7) : teaser désactivé, nom et prénom complets, position GPS de livraison, caution en main propre, scène vidéo au scroll, migrations automatiques ; modules livrés, branchements dans `docs/BRANCHEMENTS-v0.7.md`.
 - **Pages de contenu** (v0.6, étape 8) : `/comment-ca-marche`, `/faq`, `/conditions-de-location` (texte provisoire), `/photographes`, `/sur-mesure`, `/contact`, avec référencement local (titres, descriptions, fil d'Ariane, FAQPage, activité en zone desservie à Bouaké). Les pourcentages et délais qu'elles citent **sont lus dans les réglages de la location** : changer un réglage change les pages. Contenus : `src/content/` ; liste des pages : `src/lib/seo/content-pages.ts`.
 - **Infrastructure** (v0.8, lot H) : `/admin/infrastructure` (propriétaire) montre la consommation de Neon, Cloudinary et Resend, avec alertes par e-mail ; une seule tâche quotidienne `/api/cron/daily` (expiration des demandes, collecte, e-mails, rétention). Guide : `docs/MONITORING.md`.
-- **v0.14** : CGU et CGV (brouillon juridique), `.gitignore` corrigé.
+- **v0.15** : légal mis de côté (CGU et CGV retirées), lot G (analytique de la location), `.gitignore` corrigé.
 - **v0.13** : étape 8, accueil complet en 13 blocs, menu et plan du site branchés.
 - **v0.12** : lot J, bloc « Étapes » de l'accueil et défilement fluide Lenis (nouvelle dépendance `lenis` : lancer `npm install`).
 - **v0.11** : structure d'accueil validée (chiffres, scène vidéo plein écran, aperçu À propos), mise en page éditoriale en deux colonnes, seed du catalogue réel sans démonstration.
@@ -39,9 +39,8 @@ refaits d'après le cahier des charges v1.11 (`docs/cahier_des_charges_crochet_f
 ## Démarrer
 ```bash
 cp .env.example .env.local        # remplir DATABASE_URL, DIRECT_URL, ADMIN_EMAIL, ADMIN_PASSWORD…
-# Pour le premier essai, utiliser une branche Neon de test (pas la base de production).
 npm install
-npx prisma migrate deploy            # Applique les migrations versionnées dans prisma/migrations
+npx prisma migrate dev --name init   # PREMIÈRE migration : le dossier prisma/migrations a été volontairement retiré (nouvelle base Neon)
 npm run db:seed
 npm run dev
 ```
@@ -55,7 +54,8 @@ Contrôles : `npm run typecheck`, `npm run lint`, `npm test`.
 | `NEXT_PUBLIC_CONTACT_FORM_ENABLED`, `NEXT_PUBLIC_HOME_ANALYTICS_ENABLED` | inchangés (formulaire de contact Resend, mesure d'audience avec consentement) |
 
 ## Vérifier à la main : demande de réservation et robes
-À faire sur une branche Neon de test, après `npx prisma migrate deploy` (applique le schéma initial et la contrainte d'exclusion) :
+À faire sur une branche Neon de test, après `npx prisma migrate dev --name init` **et** l'application de `prisma/sql/occupation_no_overlap.sql`
+(la contrainte d'exclusion n'est pas générée par Prisma) :
 1. `npm run db:seed` (crée les robes de `prisma/seed-data/dresses.ts`, aucune démonstration), puis `/collection`nstration ; la troisième affiche « Tarif à confirmer » et un simple lien WhatsApp.
 2. Fiche d'une robe : choisir des dates libres → « Demander cette réservation » → le récapitulatif s'affiche (calculé par le serveur) → envoyer → référence `LOC-…`,
    bouton WhatsApp, dates en rouge et bandeau « Réservé » sur la fiche. La ligne `Reservation` (statut Demandée), ses lignes et ses `Occupation` existent en base.

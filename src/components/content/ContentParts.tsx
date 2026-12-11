@@ -4,6 +4,7 @@ import type { RentalFaqItem } from '@/content/rental-faq';
 import type { HowStep, RuleItem } from '@/content/how-it-works';
 import { jsonLdScript } from '@/lib/seo/content-json-ld';
 import '@/styles/content-pages.css';
+import { SwashTitle } from '@/components/shop/SwashText';
 
 // Briques des pages de contenu (étape 8). Du HTML simple, sans JavaScript côté navigateur : les réponses de la FAQ sont des <details> natifs,
 // donc lisibles et accessibles même quand le script ne charge pas (réseau mobile instable). Styles : `src/styles/content-pages.css`.
@@ -26,7 +27,7 @@ export function ContentPage({ title, lead, crumb, children }: { title: string; l
           </ol>
         </nav>
         <header className="cf-content__head">
-          <h1>{title}</h1>
+          <h1><SwashTitle text={title} /></h1>
           {lead && <p className="cf-content__lead">{lead}</p>}
         </header>
         {children}
@@ -38,7 +39,7 @@ export function ContentPage({ title, lead, crumb, children }: { title: string; l
 export function ContentSection({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section className="cf-section">
-      <h2>{title}</h2>
+      <h2><SwashTitle text={title} /></h2>
       {children}
     </section>
   );
@@ -92,7 +93,7 @@ export function FaqList({ items }: { items: readonly RentalFaqItem[] }) {
 export function WhatsAppButton({ href, children }: { href: string | null; children: ReactNode }) {
   if (!href) return null;
   return (
-    <a className="cf-btn" href={href} target="_blank" rel="noopener noreferrer">
+    <a className="cf-btn" href={href} target="_blank" rel="noopener noreferrer" data-track="whatsapp_page">
       {children}
     </a>
   );

@@ -15,7 +15,8 @@ describe('liste fermée des événements', () => {
   });
 
   it('reconnaît uniquement les identifiants de bouton listés', () => {
-    expect(isTrackTarget('product_add')).toBe(true);
+    expect(isTrackTarget('dress_card')).toBe(true);
+    expect(isTrackTarget('product_add')).toBe(false);
     expect(isTrackTarget('mot-de-passe')).toBe(false);
     expect(isTrackTarget(undefined)).toBe(false);
     expect(new Set(TRACK_TARGETS).size).toBe(TRACK_TARGETS.length);
@@ -23,7 +24,16 @@ describe('liste fermée des événements', () => {
 
   it('refuse un clic sans identifiant listé, une clé inconnue et un identifiant de visiteur invalide', () => {
     expect(trackBodySchema.safeParse({ visitorKey: KEY, type: 'click', target: 'inconnu' }).success).toBe(false);
-    expect(trackBodySchema.safeParse({ visitorKey: KEY, type: 'click', target: 'product_add' }).success).toBe(true);
+    expect(trackBodySchema.safeParse({ visitorKey: KEY, type: 'click', target: 'dress_card' }).success).toBe(true);
+    // Scène vidéo : seule une étape listée est acceptée.
+    expect(trackBodySchema.safeParse({ visitorKey: KEY, type: 'scene', target: 'atelier_half' }).success).toBe(true);
+    expect(trackBodySchema.safeParse({ visitorKey: KEY, type: 'scene', target: 'autre' }).success).toBe(false);
+    expect(trackBodySchema.safeParse({ visitorKey: KEY, type: 'scene' }).success).toBe(false);
+    // Parcours de réservation : la fiche robe porte sa page ; les anciens événements de panier sont refusés.
+    expect(trackBodySchema.safeParse({ visitorKey: KEY, type: 'dress_view', path: '/robe/emeraude' }).success).toBe(true);
+    expect(trackBodySchema.safeParse({ visitorKey: KEY, type: 'dress_view' }).success).toBe(false);
+    for (const type of ['dates_selected', 'request_sent']) expect(trackBodySchema.safeParse({ visitorKey: KEY, type }).success).toBe(true);
+    for (const type of ['add_to_cart', 'checkout_started', 'order_submitted', 'product_view']) expect(trackBodySchema.safeParse({ visitorKey: KEY, type }).success).toBe(false);
     expect(trackBodySchema.safeParse({ visitorKey: KEY, type: 'page_view', path: '/', email: 'a@b.c' }).success).toBe(false);
     expect(trackBodySchema.safeParse({ visitorKey: 'court', type: 'heartbeat' }).success).toBe(false);
     expect(trackBodySchema.safeParse({ visitorKey: KEY, type: 'page_view' }).success).toBe(false);

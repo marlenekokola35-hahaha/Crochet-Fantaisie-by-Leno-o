@@ -6,7 +6,7 @@ import type { PublicSettings } from '@/server/services/catalog.queries';
 import { FooterCredit } from './FooterCredit';
 import { SocialIcon, type SocialIconName } from './SocialIcons';
 
-const SIGNATURE = 'Robes événementielles à Bouaké';
+const SIGNATURE = 'Robe événementielle à Bouaké';
 
 interface FooterIcon {
   name: SocialIconName;
@@ -34,13 +34,13 @@ export function Footer({ settings, reservationEnabled }: { settings: PublicSetti
         <section className="footer-brand" aria-label={storeName}>
           <Link href={PUBLIC_ROUTES.home} className="footer-logo" aria-label={`${storeName} — accueil`}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo-crochet-fantaisie-transparent.png" alt={storeName} width={640} height={640} loading="lazy" />
+            <img src="/brand/logo-mark-transparent.png" alt={storeName} width={176} height={176} loading="lazy" />
           </Link>
           <p className="footer-signature">{SIGNATURE}</p>
           {icons.length > 0 && (
             <nav className="footer-icons" aria-label="Nous joindre">
               {icons.map((icon) => (
-                <a key={icon.name} href={icon.href} aria-label={icon.label} {...(icon.name === 'mail' ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
+                <a key={icon.name} href={icon.href} aria-label={icon.label} data-track={icon.name === 'whatsapp' ? 'whatsapp_footer' : 'social_link'} {...(icon.name === 'mail' ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
                   <SocialIcon name={icon.name} size={22} />
                 </a>
               ))}
@@ -53,17 +53,15 @@ export function Footer({ settings, reservationEnabled }: { settings: PublicSetti
             Informations
           </h2>
           <ul>
-            <li><Link href={PUBLIC_ROUTES.about}>À propos</Link></li>
-            <li><Link href="/aide">Aide</Link></li>
-            <li><Link href="/livraison">Livraison</Link></li>
-            <li><Link href="/faq">Questions fréquentes</Link></li>
-            <li><Link href="/conditions-de-location">Conditions de location</Link></li>
-            <li><Link href={PUBLIC_ROUTES.credits}>Crédits</Link></li>
-            <li><Link href={PUBLIC_ROUTES.cgu}>Conditions d’utilisation</Link></li>
-            <li><Link href={PUBLIC_ROUTES.cgv}>Conditions de vente</Link></li>
-            <li><Link href={PUBLIC_ROUTES.legalNotice}>Mentions légales</Link></li>
-            <li><Link href={PUBLIC_ROUTES.privacy}>Politique de confidentialité</Link></li>
-            <li><Link href={PUBLIC_ROUTES.cookies}>Gérer mes cookies</Link></li>
+            <li><Link href={PUBLIC_ROUTES.about} data-track="footer_link">À propos</Link></li>
+            <li><Link href="/aide" data-track="footer_link">Aide</Link></li>
+            <li><Link href="/livraison" data-track="footer_link">Livraison</Link></li>
+            <li><Link href="/faq" data-track="footer_link">Questions fréquentes</Link></li>
+            <li><Link href="/conditions-de-location" data-track="footer_link">Conditions de location</Link></li>
+            <li><Link href={PUBLIC_ROUTES.credits} data-track="footer_link">Crédits</Link></li>
+            <li><Link href={PUBLIC_ROUTES.legalNotice} data-track="footer_link">Mentions légales</Link></li>
+            <li><Link href={PUBLIC_ROUTES.privacy} data-track="footer_link">Politique de confidentialité</Link></li>
+            <li><Link href={PUBLIC_ROUTES.cookies} data-track="footer_link">Gérer mes cookies</Link></li>
           </ul>
         </nav>
 
@@ -72,9 +70,9 @@ export function Footer({ settings, reservationEnabled }: { settings: PublicSetti
             Navigation
           </h2>
           <ul>
-            <li><Link href={PUBLIC_ROUTES.home}>Accueil</Link></li>
-            {reservationEnabled && <li><Link href={COLLECTION_PATH}>La collection</Link></li>}
-            {showContact && <li><Link href="/#contact">Contact</Link></li>}
+            <li><Link href={PUBLIC_ROUTES.home} data-track="footer_link">Accueil</Link></li>
+            {reservationEnabled && <li><Link href={COLLECTION_PATH} data-track="footer_link">La collection</Link></li>}
+            {showContact && <li><Link href="/#contact" data-track="footer_link">Contact</Link></li>}
           </ul>
         </nav>
       </div>

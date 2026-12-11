@@ -29,14 +29,14 @@ export function Teaser({ whatsappHref, contactEmail, reservationOpen = false }: 
           </h1>
           {reservationOpen ? (
             <div className="teaser-actions">
-              <Link className="btn btn-arrow" href={COLLECTION_PATH}>
+              <Link className="btn btn-arrow" href={COLLECTION_PATH} data-track="hero_collection">
                 {OPEN_HOME.collectionLabel}
               </Link>
             </div>
           ) : (
             whatsappHref && (
               <div className="teaser-actions">
-                <a className="btn btn-arrow" href={whatsappHref} target="_blank" rel="noopener noreferrer">
+                <a className="btn btn-arrow" href={whatsappHref} target="_blank" rel="noopener noreferrer" data-track="hero_whatsapp">
                   {TEASER.whatsappLabel}
                 </a>
               </div>
@@ -53,7 +53,7 @@ export function Teaser({ whatsappHref, contactEmail, reservationOpen = false }: 
         {reservationOpen && whatsappHref && (
           <>
             <span className="hero-intro__line" aria-hidden="true" />
-            <a className="btn btn-ghost btn-arrow" href={whatsappHref} target="_blank" rel="noopener noreferrer">
+            <a className="btn btn-ghost btn-arrow" href={whatsappHref} target="_blank" rel="noopener noreferrer" data-track="hero_whatsapp">
               {TEASER.whatsappLabel}
             </a>
           </>
@@ -64,7 +64,7 @@ export function Teaser({ whatsappHref, contactEmail, reservationOpen = false }: 
         <section id={TEASER.contactId} className="teaser-contact" aria-label="Contact">
           <p>
             {whatsappHref && (
-              <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" data-track="hero_whatsapp">
                 WhatsApp
               </a>
             )}

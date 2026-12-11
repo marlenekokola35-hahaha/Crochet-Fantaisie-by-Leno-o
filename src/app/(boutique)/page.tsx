@@ -42,7 +42,7 @@ export default async function HomePage() {
     <>
       <Teaser whatsappHref={settings.whatsappLink} contactEmail={settings.contactEmail} reservationOpen={RESERVATION_ENABLED} />
       <StatsBand stats={visibleStats(counts, STATS_CONFIG)} />
-      <ScrollVideo label={HOME_SCROLL.label} posters={HOME_SCROLL.poster} sources={HOME_SCROLL.sources} beats={HOME_SCROLL.beats} lengthVh={HOME_SCROLL.lengthVh} />
+      <ScrollVideo label={HOME_SCROLL.label} posters={HOME_SCROLL.poster} frames={HOME_SCROLL.frames} beats={HOME_SCROLL.beats} lengthVh={HOME_SCROLL.lengthVh} />
       <AboutTeaser />
       {RESERVATION_ENABLED ? (
         <>

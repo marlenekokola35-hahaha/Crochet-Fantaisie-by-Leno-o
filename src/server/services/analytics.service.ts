@@ -1,6 +1,6 @@
 import { ANALYTICS_ALERT_DAILY_CAP, ANALYTICS_DETAIL_RETENTION_DAYS, ANALYTICS_SESSION_GAP_MINUTES } from '@/lib/constants/retention';
 import { STORE_SETTINGS_ID } from '@/lib/constants/store';
-import { TRACK_LIMITS, isTrackTarget, type StoredEventType } from '@/lib/analytics/events';
+import { TRACK_LIMITS, isSceneTarget, isTrackTarget, type StoredEventType } from '@/lib/analytics/events';
 import { classifySource, referrerHost, sanitizeTrackPath, type DeviceInfo, type GeoInfo } from '@/lib/analytics/classify';
 import type { TrackBody } from '@/lib/validation/track.schema';
 import { prisma } from '@/server/db';
@@ -42,8 +42,9 @@ export async function recordTrackEvent(input: TrackBody, context: TrackContext, 
   const now = context.now ?? new Date();
   const path = input.path ? sanitizeTrackPath(input.path) : null;
   // Une page jamais mesurée (back-office, API, commande) ne crée rien, pas même une visite.
-  if ((input.type === 'page_view' || input.type === 'product_view') && !path) return NOT_RECORDED;
+  if ((input.type === 'page_view' || input.type === 'dress_view') && !path) return NOT_RECORDED;
   if (input.type === 'click' && !isTrackTarget(input.target)) return NOT_RECORDED;
+  if (input.type === 'scene' && !isSceneTarget(input.target)) return NOT_RECORDED;
 
   const source = classifySource({ utmSource: input.utmSource ?? null, referrerHost: referrerHost(input.referrer, context.selfHost), inApp: context.device.inAppSource });
 
@@ -101,6 +102,9 @@ export async function recordTrackEvent(input: TrackBody, context: TrackContext, 
     case 'click':
       await event('click', { path, target: input.target ?? null });
       break;
+    case 'scene':
+      await event('scene', { path, target: input.target ?? null });
+      break;
     case 'heartbeat': {
       const seconds = isNewVisit ? 0 : Math.min(input.seconds ?? 0, TRACK_LIMITS.heartbeatMaxSeconds);
       if (seconds > 0) {
@@ -111,7 +115,7 @@ export async function recordTrackEvent(input: TrackBody, context: TrackContext, 
       break;
     }
     default:
-      // Parcours : product_view, add_to_cart, remove_from_cart, checkout_started, order_submitted.
+      // Parcours de réservation : dress_view, dates_selected, request_sent.
       await event(input.type, { path });
   }
 

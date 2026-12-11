@@ -5,6 +5,7 @@ import { LEGAL_DETAILS } from '@/content/legal-details';
 import { LEGAL_LAST_UPDATED, PRIVACY_TEXTS_VALIDATED, PROVISIONAL_NOTICE } from '@/content/legal-status';
 import { PUBLIC_ROUTES } from '@/lib/constants/routes';
 import type { ContactSettings } from '@/lib/shop/contact';
+import { SwashTitle } from '@/components/shop/SwashText';
 
 /** Moyens de contact CONFIRMÉS dans les paramètres : jamais inventés (cahier RM-42). */
 function ContactLines({ settings }: { settings: Pick<ContactSettings, 'whatsappLink' | 'contactEmail'> }) {
@@ -68,7 +69,6 @@ export function LegalDocument({
   sections,
   settings,
   identity,
-  validated = PRIVACY_TEXTS_VALIDATED,
   children,
 }: {
   title: string;
@@ -77,21 +77,19 @@ export function LegalDocument({
   settings: Pick<ContactSettings, 'whatsappLink' | 'contactEmail'>;
   /** Nécessaire pour les sections qui affichent l'identité du vendeur (`showIdentity`). */
   identity?: LegalIdentityProps;
-  /** Le texte est-il validé ? Par défaut : le drapeau de la confidentialité ; les CGU et CGV passent `TERMS_TEXTS_VALIDATED`. */
-  validated?: boolean;
   /** Affiché entre l'introduction et les sections (ex. le choix de consentement). */
   children?: ReactNode;
 }) {
   return (
     <div className="container page-narrow legal-document">
-      <h1>{title}</h1>
-      {!validated && <p className="legal-notice" role="note">{PROVISIONAL_NOTICE}</p>}
+      <h1><SwashTitle text={title} /></h1>
+      {!PRIVACY_TEXTS_VALIDATED && <p className="legal-notice" role="note">{PROVISIONAL_NOTICE}</p>}
       <p>{intro}</p>
       <p className="help-text">Dernière mise à jour : {LEGAL_LAST_UPDATED}.</p>
       {children}
       {sections.map((section) => (
         <section key={section.id} aria-labelledby={`section-${section.id}`}>
-          <h2 id={`section-${section.id}`}>{section.title}</h2>
+          <h2 id={`section-${section.id}`}><SwashTitle text={section.title} /></h2>
           {section.paragraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}

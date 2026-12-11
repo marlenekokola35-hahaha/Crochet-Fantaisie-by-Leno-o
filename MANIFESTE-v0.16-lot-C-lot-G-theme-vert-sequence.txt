@@ -1,0 +1,28 @@
+CROCHET FANTAISIE — v0.16 (10 décembre 2026) : lot C + lot G + thème vert + scène « atelier » en séquence d'images
+Base : crochet-fantaisie_1.zip (v0.14). Ce zip contient TOUS les fichiers qui diffèrent de la v0.14, lot G compris : il se copie à la
+racine du projet, en écrasant, que le lot G ait déjà été posé ou non.
+
+APRÈS LA COPIE
+1. Supprimer (lot G + plan) :
+   src/content/terms-pages.ts, tests/unit/terms-pages.test.ts, src/app/(boutique)/cgu/, src/app/(boutique)/cgv/,
+   docs/cahier_des_charges_crochet_fantaisie_v1_11/13/14/15/16.md, docs/plan_…_maj_10/13/14/15/16/17.md,
+   MANIFESTE-v0.13-lot-J-et-etape-8.txt, MANIFESTE-v0.14.txt, MANIFESTE-v0.15*.txt (remplacés par celui-ci),
+   public/brand/logo-crochet-fantaisie-transparent.png (s'il avait été posé : un seul logo désormais)
+2. npm install (le lot G ajoute lenis), puis npx prisma migrate deploy (migration du lot C : 20261210170000_reservation_emails)
+3. npm test
+4. Images de la scène sur Cloudinary : npm run media:sync (identifiants Cloudinary dans .env.local), puis dans Vercel
+   NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME = le nom du cloud, et redéployer. Sans cela, le site sert les images lui-même (aucune panne).
+5. Le build télécharge deux polices Google (Bodoni Moda, Pinyon Script) : réseau requis au build (Vercel l'a).
+
+CONTENU
+- Lot C (e-mails de la location) : voir docs/EMAILS-LOCATION.md.
+- Lot G (légal de côté) : fichiers du lot tels que fournis ; conflits résolus avec la v0.16 dans src/app/(boutique)/layout.tsx,
+  src/components/shop/Header.tsx, src/components/shop/Teaser.tsx, docs/ETAT-DU-PROJET.md.
+- Thème vert, en-tête fixe, logo unique, titres (capitales + lettres calligraphiées, même taille partout), pleine largeur, landing en une
+  colonne sur téléphone : src/styles/theme-vert.css, editorial.css, scroll-video.css, src/lib/shop/swash.ts, components/shop/SwashText.tsx,
+  HeaderScrollState.tsx, Header.tsx, Footer.tsx, Teaser.tsx, MenuModal.tsx, CookieBanner.tsx, EditorialSection.tsx, ContentParts.tsx,
+  LegalDocument.tsx et les pages publiques (titres), src/content/teaser.ts, src/app/layout.tsx (polices).
+- Scène « atelier » : nouvelles vidéos (public/video/robe-16x9.mp4, robe-9x16.mp4 et leurs images fixes), séquence d'images
+  public/scroll/atelier/ (240 images, 3,4 Mo), scripts/extract-scroll-frames.sh, src/components/landing/ScrollVideo.tsx,
+  src/content/home.ts, docs/VIDEO-SCROLL.md. Images servies par Cloudinary via cld() (repli sur les fichiers du site).
+- Docs : docs/plan_…_maj_18.md, docs/ETAT-DU-PROJET.md, docs/EMAILS-LOCATION.md.
