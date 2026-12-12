@@ -5,6 +5,7 @@ import { LEGAL_DETAILS } from '@/content/legal-details';
 import { LEGAL_LAST_UPDATED, PRIVACY_TEXTS_VALIDATED, PROVISIONAL_NOTICE } from '@/content/legal-status';
 import { PUBLIC_ROUTES } from '@/lib/constants/routes';
 import type { ContactSettings } from '@/lib/shop/contact';
+import { SwashTitle } from '@/components/shop/SwashText';
 import { LegalHeader } from '@/components/shop/LegalHeader';
 
 /** Moyens de contact CONFIRMÉS dans les paramètres : jamais inventés (cahier RM-42). */
@@ -92,7 +93,7 @@ export function LegalDocument({
         {children}
         {sections.map((section) => (
           <section key={section.id} aria-labelledby={`section-${section.id}`}>
-            <h2 id={`section-${section.id}`}>{section.title}</h2>
+            <h2 id={`section-${section.id}`} aria-label={section.title}><SwashTitle text={section.title} /></h2>
             {section.paragraphs.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}

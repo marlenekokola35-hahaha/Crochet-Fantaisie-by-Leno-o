@@ -3,14 +3,17 @@ import { SEO } from '@/content/seo';
 import { AnalyticsTracker } from '@/components/shop/AnalyticsTracker';
 import { ConsentGatedAnalytics } from '@/components/shop/ConsentGatedAnalytics';
 import { CookieBanner } from '@/components/shop/CookieBanner';
+import { FirstLoadLoader } from '@/components/shop/FirstLoadLoader';
 import { Footer } from '@/components/shop/Footer';
+import { FooterLogoDock } from '@/components/shop/FooterLogoDock';
 import { Header } from '@/components/shop/Header';
 import { MenuModal } from '@/components/shop/MenuModal';
+import { MobileMenu } from '@/components/shop/MobileMenu';
 import { ModalRouteSync } from '@/components/shop/ModalRouteSync';
 import { PageTransition } from '@/components/shop/PageTransition';
 import { HOME_ANALYTICS_ENABLED, RESERVATION_ENABLED } from '@/lib/constants/features';
 import { COLLECTION_PATH } from '@/lib/constants/routes';
-import { hasContactChannels } from '@/lib/shop/contact';
+import { hasContactSection } from '@/lib/shop/contact';
 import { buildHeaderLinks, buildMenuItems } from '@/lib/shop/menu';
 import { tryNormalizeSiteUrl } from '@/lib/shop/seo';
 import { buildSocialLinks } from '@/lib/shop/socials';
@@ -22,12 +25,16 @@ import '@/styles/titles.css';
 import '@/styles/cf.css';
 import '@/styles/editorial.css';
 import '@/styles/landing.css';
+import '@/styles/loader.css';
+import '@/styles/mobile-menu.css';
 // En dernier : thème vert du site public (fonds verts, textes blancs, survol or, en-tête sans fond, marges de Meëra).
 import '@/styles/theme-vert.css';
 // Après le thème : bannière cookies en carte flottante, entête et sections des pages légales / Crédits.
 import '@/styles/legal-consent.css';
 // Héros de l'accueil : logo au centre qui monte et se fixe dans l'en-tête au défilement (sans effet hors de l'accueil).
 import '@/styles/hero-logo.css';
+// Logo de l'en-tête qui rejoint le logo du pied de page (v0.18, 12 déc. 2026) : chargé en dernier, après le thème et le héros.
+import '@/styles/footer-dock.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPublicSettings();
@@ -44,12 +51,13 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
   const settings = await getPublicSettings();
   const socials = buildSocialLinks(settings);
-  const showContact = hasContactChannels(settings);
+  const showContact = hasContactSection(settings);
   const menuItems = buildMenuItems({ reservationEnabled: RESERVATION_ENABLED, showContact });
   const headerLinks = buildHeaderLinks({ reservationEnabled: RESERVATION_ENABLED, showContact });
 
   return (
     <>
+      <FirstLoadLoader storeName={settings.storeName} kicker="Robes événementielles à Bouaké" logoSrc="/brand/logo-crochet-640.webp" />
       <a className="skip-link" href="#contenu">
         Aller au contenu
       </a>
@@ -60,7 +68,10 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <Footer settings={settings} reservationEnabled={RESERVATION_ENABLED} />
       {/* Le menu est un modal qui entre par la droite (CurtainModal) et occupe tout l'écran sur téléphone. */}
       <MenuModal storeName={settings.storeName} items={menuItems} socials={socials} />
+      {/* Téléphone (< 700 px) : panneau plein écran (MobileMenu) ; de 700 px à 960 px, le menu à rideaux ci-dessus ; au-delà, les liens sont dans l'en-tête. */}
+      <MobileMenu storeName={settings.storeName} items={menuItems} socials={socials} />
       <ModalRouteSync />
+      <FooterLogoDock />
       <PageTransition />
       <CookieBanner homeAnalytics={HOME_ANALYTICS_ENABLED} />
       <ConsentGatedAnalytics />

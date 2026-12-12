@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { KpiTrends, type KpiItem } from '@/components/admin/charts/KpiTrends';
+import { Pagination } from '@/components/admin/Pagination';
 import { UtmLinkBuilder } from '@/components/admin/UtmLinkBuilder';
 import { PERIOD_CHOICES, parsePeriod, type Counted } from '@/lib/analytics/aggregate';
 import { formatAbidjanDateTime, formatDuration } from '@/lib/analytics/classify';
@@ -10,12 +11,12 @@ import { HOME_ANALYTICS_ENABLED } from '@/lib/constants/features';
 import { ANALYTICS_DETAIL_RETENTION_DAYS } from '@/lib/constants/retention';
 import { absoluteUrl } from '@/lib/shop/seo';
 import { requireAdminPage } from '@/server/auth/guards';
-import { getAnalyticsOverview, getVisitorJourney } from '@/server/services/analytics-stats.service';
+import { getAnalyticsOverview, getVisitorJourney, listVisitors } from '@/server/services/analytics-stats.service';
 
 export const metadata: Metadata = { title: 'Analytics' };
 export const dynamic = 'force-dynamic';
 
-type SearchParams = { jours?: string | string[]; visiteur?: string | string[] };
+type SearchParams = { jours?: string | string[]; visiteur?: string | string[]; page?: string | string[] };
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
 
@@ -105,7 +106,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
   }
 
   const days = parsePeriod(searchParams.jours);
-  const overview = await getAnalyticsOverview(days);
+  const rawPage = Number(first(searchParams.page));
+  const [overview, visitors] = await Promise.all([getAnalyticsOverview(days), listVisitors(days, Number.isInteger(rawPage) && rawPage >= 1 && rawPage <= 10_000 ? rawPage : 1)]);
   const kpis: KpiItem[] = [
     { key: 'visitors', label: 'Visiteurs', value: String(overview.visitors), hint: `${overview.newVisitors} nouveaux · ${overview.returningVisitors} de retour`, series: overview.series.visitors, unit: 'count', chartTitle: 'Visiteurs par jour', valueName: 'Visiteurs', summary: 'none' },
     { key: 'visits', label: 'Visites', value: String(overview.visits), series: overview.series.visits, unit: 'count', chartTitle: 'Visites par jour', valueName: 'Visites', summary: 'sum' },
@@ -147,7 +149,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
 
       <KpiTrends ariaLabel="Indicateurs de la période" items={kpis} labelFirst />
 
-      <div className="stat-grid">
+      <div className="rank-grid">
         <Ranking title="Provenance" rows={overview.sources} />
         <Ranking title="Pays" rows={overview.countries} />
         <Ranking title="Villes" rows={overview.cities} />
@@ -158,7 +160,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
         <Ranking title="Scène vidéo « atelier » (accueil)" rows={overview.scene} empty="Personne n’a encore fait défiler la scène." />
       </div>
 
-      <section className="card stack" aria-label="Parcours de réservation">
+      <section className="card card-wide stack" aria-label="Parcours de réservation">
         <h2>Parcours de réservation</h2>
         <ol className="plain-list funnel">
           {overview.funnel.map((step) => (
@@ -169,19 +171,21 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
             </li>
           ))}
         </ol>
-        <p className="help-text">Visiteurs distincts par étape. Aucun montant ni lien avec une réservation ou une cliente.</p>
+        <p className="help-text">Visiteurs distincts par étape. Aucun montant ni lien avec une réservation ou une cliente. « Acompte payé en ligne » ne compte pas l’acompte remis en main propre.</p>
         <p>
           <strong>Côté boutique :</strong> {overview.shop.requests} demande{overview.shop.requests > 1 ? 's' : ''} enregistrée{overview.shop.requests > 1 ? 's' : ''} sur la période, dont{' '}
           <strong>{overview.shop.depositReceived}</strong> avec acompte reçu
           {overview.shop.requests > 0 ? ` (${Math.round((overview.shop.depositReceived / overview.shop.requests) * 100)} %)` : ''}.
         </p>
-        <p className="help-text">Chiffres lus dans les réservations, pas dans les visites : l’acompte est confirmé par Leno’o, jamais par le navigateur du visiteur.</p>
+        <p className="help-text">Chiffres lus dans les réservations, pas dans les visites : ils comptent aussi l’acompte remis en main propre, que le navigateur ne voit pas.</p>
       </section>
 
-      <section className="card stack" aria-label="Derniers visiteurs">
-        <h2>Derniers visiteurs</h2>
-        {overview.recent.length === 0 ? (
-          <p className="help-text">Aucun visiteur pour l’instant.</p>
+      <section className="card card-wide stack" aria-label="Derniers visiteurs">
+        <h2>
+          Derniers visiteurs <span className="help-text">({visitors.total} sur la période)</span>
+        </h2>
+        {visitors.rows.length === 0 ? (
+          <p className="help-text">Aucun visiteur sur la période.</p>
         ) : (
           <div className="table-scroll">
             <table>
@@ -199,16 +203,16 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
                 </tr>
               </thead>
               <tbody>
-                {overview.recent.map((visitor) => (
+                {visitors.rows.map((visitor) => (
                   <tr key={visitor.id}>
-                    <td>{formatAbidjanDateTime(visitor.lastSeenAt)}</td>
-                    <td>{visitor.place}</td>
-                    <td>{visitor.source}</td>
-                    <td>
+                    <td data-label="Dernière activité">{formatAbidjanDateTime(visitor.lastSeenAt)}</td>
+                    <td data-label="Zone">{visitor.place}</td>
+                    <td data-label="Provenance">{visitor.source}</td>
+                    <td data-label="Appareil">
                       {visitor.device} · {visitor.browser}
                     </td>
-                    <td>{formatDuration(visitor.durationSeconds)}</td>
-                    <td>{visitor.eventCount}</td>
+                    <td data-label="Durée">{formatDuration(visitor.durationSeconds)}</td>
+                    <td data-label="Actions">{visitor.eventCount}</td>
                     <td>
                       <Link href={`/admin/analytics?visiteur=${encodeURIComponent(visitor.id)}`}>Voir le parcours</Link>
                     </td>
@@ -218,6 +222,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Se
             </table>
           </div>
         )}
+        <Pagination basePath="/admin/analytics" params={{ jours: first(searchParams.jours) }} page={visitors.page} pageCount={visitors.pageCount} />
       </section>
 
       <UtmLinkBuilder siteUrl={absoluteUrl('/')?.replace(/\/$/, '') ?? ''} />

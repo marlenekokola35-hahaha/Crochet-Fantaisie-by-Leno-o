@@ -1,4 +1,4 @@
-import { CONTACT_RATE_LIMITED_MESSAGE, CONTACT_FORM_UNAVAILABLE_MESSAGE } from '@/content/contact-messages';
+import { CONTACT_DAILY_LIMIT_MESSAGE, CONTACT_RATE_LIMITED_MESSAGE, CONTACT_FORM_UNAVAILABLE_MESSAGE } from '@/content/contact-messages';
 import { CONTACT_RATE_LIMITS } from '@/lib/constants/contact';
 import { CONTACT_FORM_ENABLED } from '@/lib/constants/features';
 import { contactInputSchema } from '@/lib/validation/contact.schema';
@@ -10,10 +10,10 @@ import { consumeRateLimit } from '@/server/services/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
-async function enforceRateLimit(key: string, rule: { limit: number; windowSeconds: number }): Promise<void> {
+async function enforceRateLimit(key: string, rule: { limit: number; windowSeconds: number }, message: string = CONTACT_RATE_LIMITED_MESSAGE): Promise<void> {
   const result = await consumeRateLimit(key, rule.limit, rule.windowSeconds);
   if (!result.allowed) {
-    throw new HttpError(429, 'RATE_LIMITED', CONTACT_RATE_LIMITED_MESSAGE, { retryable: true, retryAfterSeconds: result.retryAfterSeconds });
+    throw new HttpError(429, 'RATE_LIMITED', message, { retryable: true, retryAfterSeconds: result.retryAfterSeconds });
   }
 }
 
@@ -26,7 +26,8 @@ function isHoneypotFilled(body: unknown): boolean {
 
 /**
  * Message d'un client à la vendeuse. Garde-fous dans l'ordre : interrupteur, origine, limite par IP, taille et type du
- * corps, champ piège (faux succès, rien d'envoyé), validation, limite par contact, puis envoi par Resend.
+ * corps, champ piège (faux succès, rien d'envoyé), validation, limite par contact, plafond journalier tous visiteurs (protège le quota
+ * Resend partagé avec les e-mails de réservation), puis envoi par Resend.
  */
 export const POST = withApi(async (request) => {
   if (!CONTACT_FORM_ENABLED) throw new HttpError(503, 'SERVICE_UNAVAILABLE', CONTACT_FORM_UNAVAILABLE_MESSAGE);
@@ -41,6 +42,7 @@ export const POST = withApi(async (request) => {
 
   const input = contactInputSchema.parse(body);
   await enforceRateLimit(`contact:who:${hashIdentifier(input.phoneE164 ?? input.email ?? input.name)}`, CONTACT_RATE_LIMITS.perContact);
+  await enforceRateLimit('contact:global', CONTACT_RATE_LIMITS.global, CONTACT_DAILY_LIMIT_MESSAGE);
   await sendContactMessage(input);
   return jsonOk({ sent: true }, 201);
 });

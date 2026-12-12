@@ -1,0 +1,27 @@
+/* Loader de la première visite (loadoor.html), aux couleurs de la charte (tokens.css).
+   Par défaut le calque est VISIBLE dans le HTML du serveur : c'est ce qui évite de voir la page clignoter avant lui.
+   Il est retiré par : le script en ligne (visite déjà vue), « réduire les animations », le JavaScript une fois l'animation finie,
+   ou, en dernier recours, l'animation de secours ci-dessous (6 s) si rien de tout cela n'a eu lieu. */
+.cf-loader { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; overflow: hidden; background: var(--color-green); color: var(--color-ivory); touch-action: none; overscroll-behavior: contain; animation: cf-loader-failsafe 0s linear 8s forwards; }
+html.cf-loader-skip .cf-loader { display: none; }
+@media (prefers-reduced-motion: reduce) { .cf-loader { display: none; } }
+@keyframes cf-loader-failsafe { to { visibility: hidden; pointer-events: none; } }
+
+.cf-loader__cards { position: absolute; inset: 0; pointer-events: none; }
+.cf-loader__card { position: absolute; top: 42%; left: 50%; width: min(62vw, 19rem, 39svh); aspect-ratio: 3 / 4; margin: 0; transform: translate(-50%, -50%); display: grid; place-items: center; padding: 0.9rem; border: 1px solid color-mix(in srgb, var(--color-gold) 40%, transparent); border-radius: 2px; will-change: transform, clip-path; }
+.cf-loader__card img { display: block; width: 100%; height: auto; }
+.cf-loader__card--photo { padding: 0; overflow: hidden; background: var(--color-ivory); }
+.cf-loader__card--photo img { height: 100%; object-fit: cover; }
+.cf-loader__card--green-soft { background: var(--color-green-soft); }
+.cf-loader__card--gold { background: var(--color-gold); }
+.cf-loader__card--peach { background: var(--color-peach); }
+.cf-loader__card--green-mid { background: #1F5238; }
+.cf-loader__card--gold-deep { background: var(--color-gold-text); }
+.cf-loader__card--green-deep { background: #0F2C1B; border-color: var(--color-gold); }
+
+.cf-loader__header { position: relative; z-index: 1; align-self: end; padding-bottom: max(6svh, env(safe-area-inset-bottom)); display: grid; justify-items: center; gap: 0.9rem; padding-inline: 1rem; text-align: center; text-shadow: 0 2px 22px rgb(12 32 20 / 0.7); }
+.cf-loader__kicker { margin: 0; font-family: var(--font-logo); font-size: clamp(0.7rem, 2.6vw, 1rem); letter-spacing: 0.32em; text-transform: uppercase; color: var(--color-ivory); opacity: 0.85; }
+.cf-loader__title { margin: 0; display: flex; flex-wrap: wrap; justify-content: center; column-gap: 0.28em; max-width: 92vw; font-family: var(--font-title); font-weight: 500; font-size: clamp(2.2rem, min(13vw, 11svh), 7.5rem); line-height: 0.92; letter-spacing: -0.01em; text-transform: uppercase; color: var(--color-ivory); }
+.cf-loader__word { display: inline-flex; white-space: nowrap; }
+.cf-loader__mask { display: inline-block; overflow: hidden; vertical-align: bottom; padding-bottom: 0.06em; }
+.cf-loader__char { display: inline-block; will-change: transform; }

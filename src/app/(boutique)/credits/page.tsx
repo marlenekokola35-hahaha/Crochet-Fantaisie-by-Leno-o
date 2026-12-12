@@ -1,3 +1,4 @@
+import { SwashTitle } from '@/components/shop/SwashText';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { SEO } from '@/content/seo';
@@ -14,7 +15,7 @@ export default function CreditsPage() {
       <LegalHeader kicker="Réalisation du site" title="Crédits" />
       <div className="legal-body">
         <section aria-labelledby="section-conception">
-          <h2 id="section-conception">Conception du site</h2>
+          <h2 id="section-conception"><SwashTitle text="Conception du site" /></h2>
           <p>
             Site créé par{' '}
             <a href={AKATECH_URL} target="_blank" rel="noopener noreferrer">

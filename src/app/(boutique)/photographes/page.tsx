@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { ContentJsonLd } from '@/components/content/ContentParts';
+import { DressShowcase } from '@/components/shop/DressShowcase';
 import { PhotographersView } from '@/components/content/ContentViews';
 import { whatsappHref } from '@/components/content/whatsapp';
 import { PHOTOGRAPHERS } from '@/content/studio-pages';
@@ -19,7 +20,10 @@ export default async function PhotographersPage() {
   return (
     <>
       <ContentJsonLd data={breadcrumbJsonLd(contentSiteUrl(), [{ name: 'Accueil', path: '/' }, { name: PAGE.label, path: PAGE.path }])} />
-      <PhotographersView whatsappHref={whatsappHref(info.whatsapp, PHOTOGRAPHERS.whatsappMessage)} />
+      <PhotographersView
+        whatsappHref={whatsappHref(info.whatsapp, PHOTOGRAPHERS.whatsappMessage)}
+        showcase={<DressShowcase title="Les robes pour vos séances" lead="Touchez une robe pour ouvrir sa fiche et voir ses disponibilités." />}
+      />
     </>
   );
 }

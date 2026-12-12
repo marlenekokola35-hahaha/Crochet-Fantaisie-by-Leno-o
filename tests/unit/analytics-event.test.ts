@@ -3,7 +3,7 @@ import { beforeSendWithConsent, sanitizeAnalyticsUrl } from '@/lib/shop/analytic
 
 describe('sanitizeAnalyticsUrl', () => {
   it('garde le chemin et retire les paramètres et le fragment', () => {
-    expect(sanitizeAnalyticsUrl('https://boutique.example/produit/gel?ref=ABC&q=dupont#avis')).toBe('https://boutique.example/produit/gel');
+    expect(sanitizeAnalyticsUrl('https://boutique.example/robe/robe-demo?ref=ABC&q=dupont#avis')).toBe('https://boutique.example/robe/robe-demo');
     expect(sanitizeAnalyticsUrl('/boutique?q=nom+prenom&page=2')).toBe('/boutique');
   });
 
@@ -39,7 +39,7 @@ describe('sanitizeAnalyticsUrl', () => {
 describe('beforeSendWithConsent', () => {
   afterEach(() => vi.unstubAllGlobals());
   const withCookie = (cookie: string | undefined) => vi.stubGlobal('document', cookie === undefined ? undefined : { cookie });
-  const event = { type: 'pageview', url: 'https://boutique.example/produit/gel?ref=1' };
+  const event = { type: 'pageview', url: 'https://boutique.example/robe/robe-demo?ref=1' };
 
   it('abandonne tout envoi sans choix, ou après un refus', () => {
     withCookie('');
@@ -52,7 +52,7 @@ describe('beforeSendWithConsent', () => {
 
   it('après « Accepter », envoie l’événement avec une adresse nettoyée', () => {
     withCookie('boutique_consent=granted');
-    expect(beforeSendWithConsent(event)).toEqual({ type: 'pageview', url: 'https://boutique.example/produit/gel' });
+    expect(beforeSendWithConsent(event)).toEqual({ type: 'pageview', url: 'https://boutique.example/robe/robe-demo' });
   });
 
   it('relit le choix à chaque envoi : un refus coupe la mesure sans rechargement', () => {

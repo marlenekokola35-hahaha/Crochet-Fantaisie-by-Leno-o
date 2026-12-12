@@ -86,3 +86,28 @@ export const HOME_FINAL = {
   ctaCollection: 'Découvrir la collection',
   ctaWhatsapp: 'Écrire à Leno’o sur WhatsApp',
 } as const;
+
+/**
+ * Formulaire de contact de l'accueil (bloc « Contact »), version minimale : trois champs, une case, un bouton. Vouvoiement.
+ * Les messages d'erreur des champs viennent du schéma partagé (`contact.schema.ts`) ; ceux-ci ne couvrent que ce qui est propre à
+ * ce formulaire (un seul champ pour WhatsApp OU e-mail).
+ */
+export const HOME_CONTACT = {
+  nameLabel: 'Votre nom',
+  namePlaceholder: 'Nom et prénom',
+  contactLabel: 'WhatsApp ou e-mail',
+  contactPlaceholder: '07 00 00 00 00',
+  contactHelp: 'Leno’o vous répond par ce moyen.',
+  contactEmpty: 'Indiquez votre numéro WhatsApp ou votre adresse e-mail.',
+  contactInvalid: 'Indiquez un numéro WhatsApp ou une adresse e-mail valide.',
+  messageLabel: 'Votre message',
+  messagePlaceholder: 'La robe, la date, la taille…',
+  consent: 'J’accepte que mes informations servent à répondre à ma demande.',
+  submit: 'Envoyer',
+  sending: 'Envoi…',
+  success: 'Merci, votre message est bien envoyé. Leno’o vous répond bientôt.',
+  again: 'Envoyer un autre message',
+  error: 'Votre message n’a pas pu être envoyé. Vérifiez votre connexion et réessayez, ou écrivez-nous sur WhatsApp.',
+  noScript: 'L’envoi du message demande JavaScript. Vous pouvez aussi écrire à Leno’o sur WhatsApp.',
+  whatsappFallback: 'Écrire sur WhatsApp',
+} as const;

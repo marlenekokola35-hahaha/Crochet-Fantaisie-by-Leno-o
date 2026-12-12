@@ -22,12 +22,13 @@ describe('réseaux de la marque', () => {
     expect(buildSocialLinks(base)).toEqual([]);
   });
 
-  it('pied de page : les quatre icônes sont sous le logo, dans la zone de marque', () => {
-    const html = renderToStaticMarkup(<Footer settings={all} showCollections={false} />);
+  it('pied de page : les quatre réseaux sont écrits en lettres sous le logo, dans la zone de marque (plus d’icônes)', () => {
+    const html = renderToStaticMarkup(<Footer settings={all} reservationEnabled />);
     const brand = html.slice(html.indexOf('class="footer-brand"'), html.indexOf('footer-col-info'));
-    expect(brand).toContain('class="footer-icons"');
-    for (const label of ['WhatsApp', 'Instagram', 'TikTok', 'Facebook']) expect(brand).toContain(`aria-label="${label}"`);
-    expect(brand.indexOf('<img')).toBeLessThan(brand.indexOf('footer-icons'));
+    expect(brand).toContain('class="footer-socials"');
+    for (const label of ['WhatsApp', 'Instagram', 'TikTok', 'Facebook']) expect(brand).toContain(`>${label}</a>`);
+    expect(brand).not.toContain('<svg');
+    expect(brand.indexOf('<img')).toBeLessThan(brand.indexOf('footer-socials'));
   });
 
   it('filigrane du pied de page : écrit dans la police du logo (variable --font-logo)', async () => {

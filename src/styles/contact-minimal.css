@@ -1,0 +1,80 @@
+/* Formulaire de contact de l'accueil (11 déc. 2026) : minimal, dans la grande marge de la section « Contact ».
+   Même langage que les blocs éditoriaux : champs SOULIGNÉS (filet or comme les liens `.ed__link`), petites étiquettes en capitales espacées,
+   texte courant de la section, bouton pilule du site (`.btn`, ivoire, or au survol). Aucune boîte, aucune ombre, aucun effet d'entrée.
+   Tout est préfixé `.cx` : rien d'autre sur le site n'est touché. Couleurs lues dans les variables de la section (`--ed-*`).
+   Contrastes sur le vert du logo : texte blanc 17:1, étiquettes 74 % de blanc ≈ 9:1, filet or à 75 % ≈ 4:1 (seuil de 3:1 pour une commande),
+   erreur #FFD9D9 ≈ 14:1 (même rose que le formulaire de la liste d'attente). Saisie en 16 px : iPhone ne zoome pas au toucher. */
+
+.cx {
+  --cx-line: rgb(197 161 91 / 0.75);
+  --cx-gold: var(--color-gold, #c5a15b);
+  --cx-error: #ffd9d9;
+  display: grid;
+  gap: clamp(1.25rem, 3vw, 1.75rem);
+  width: 100%;
+  max-width: 38rem; /* même mesure que les paragraphes de la grande marge */
+  margin: 0.5rem 0 0;
+}
+.cx__row { display: grid; gap: clamp(1.25rem, 3vw, 1.75rem) 2rem; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 40rem) { .cx__row { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.cx__field { display: grid; gap: 0.25rem; min-width: 0; align-content: start; }
+
+/* Étiquettes : même écriture que les liens de l'en-tête (petites capitales espacées). */
+.cx .cx__field > label:not(.cx__check) { font-family: var(--font-body); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; line-height: 1.4; color: var(--ed-muted); }
+
+/* Champs : un simple filet dessous. */
+.cx .cx__input {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 100%;
+  min-height: 2.75rem;
+  margin: 0;
+  padding: 0.5rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--cx-line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ed-fg);
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.5;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.cx .cx__textarea { min-height: 6.5rem; resize: vertical; line-height: 1.6; }
+.cx .cx__input:hover { border-bottom-color: var(--cx-gold); }
+/* Focus : le filet passe à l'or et s'épaissit (2 px) ; le contour du navigateur est remplacé, pas supprimé. */
+.cx .cx__input:focus-visible { outline: none; border-bottom-color: var(--cx-gold); box-shadow: 0 1px 0 0 var(--cx-gold); }
+.cx .cx__input[aria-invalid='true'] { border-bottom-color: var(--cx-error); box-shadow: 0 1px 0 0 var(--cx-error); }
+/* Saisie automatique du navigateur : sans cela, fond clair et texte blanc illisibles sur le vert. */
+.cx .cx__input:-webkit-autofill,
+.cx .cx__input:-webkit-autofill:focus { -webkit-text-fill-color: var(--ed-fg); caret-color: var(--ed-fg); -webkit-box-shadow: 0 0 0 100rem var(--ed-bg) inset; transition: background-color 9999s ease-out; }
+
+/* Aides et erreurs : `.cx` double la spécificité pour passer devant `.ed__body p` (couleur, justification, mesure). */
+.cx .cx__help, .cx .cx__error { margin: 0.25rem 0 0; max-width: none; font-size: 0.8125rem; line-height: 1.5; text-align: left; hyphens: manual; }
+.cx .cx__help { color: var(--ed-muted); }
+.cx .cx__error { color: var(--cx-error); }
+.cx .cx__count { text-align: right; }
+
+/* Case de consentement : une ligne, zone tactile de 44 px. */
+.cx .cx__check { display: flex; align-items: flex-start; gap: 0.75rem; min-height: 2.75rem; padding: 0.35rem 0; font-size: 0.8125rem; line-height: 1.55; color: var(--ed-muted); cursor: pointer; }
+.cx .cx__check input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0.1rem 0 0; accent-color: var(--cx-gold); cursor: pointer; }
+.cx .cx__check input:focus-visible { outline: 2px solid var(--cx-gold); outline-offset: 3px; }
+
+/* Champ piège : hors de l'écran (jamais `display: none`, que certains robots reconnaissent). */
+.cx .cx__trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+/* Message d'échec : filet fin, lien souligné vers WhatsApp. */
+.cx .cx__alert { display: grid; gap: 0.35rem; padding: 0.85rem 1rem; border: 1px solid rgb(255 217 217 / 0.6); font-size: 0.875rem; line-height: 1.55; }
+.cx .cx__alert p { margin: 0; max-width: none; text-align: left; hyphens: manual; color: var(--cx-error); }
+.cx .cx__alert a { color: var(--ed-fg); text-underline-offset: 0.2em; }
+
+.cx__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 0.25rem; }
+
+/* Message de réussite : même voix que la signature des pages (Cormorant léger). */
+.cx--done { gap: 1.25rem; outline: none; }
+.cx .cx__done-text { margin: 0; max-width: 30rem; text-align: left; hyphens: manual; font-family: var(--font-title, 'Cormorant Garamond', Georgia, serif); font-weight: 300; font-size: clamp(1.35rem, 2.6vw, 1.9rem); line-height: 1.25; color: var(--ed-fg); }
+.cx .cx__again { justify-self: start; min-height: 44px; display: inline-flex; align-items: flex-end; padding: 0 0 0.2rem; background: none; border: 0; border-bottom: 1px solid var(--ed-line); color: inherit; font: inherit; font-size: 0.8125rem; letter-spacing: 0.06em; cursor: pointer; }
+.cx .cx__again:hover, .cx .cx__again:focus-visible { border-bottom-color: var(--cx-gold); }
+.cx .cx__again:focus-visible { outline: 2px solid var(--cx-gold); outline-offset: 4px; }
+
+@media (prefers-reduced-motion: reduce) { .cx .cx__input { transition: none; } }

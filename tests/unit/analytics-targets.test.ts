@@ -35,8 +35,8 @@ describe('analytique du parcours de location (lot G)', () => {
     for (const type of STORED_EVENT_TYPES) expect(EVENT_LABELS[type].length).toBeGreaterThan(3);
   });
 
-  it('le parcours de réservation compte trois étapes, sans montant ni donnée de cliente, et plus aucune étape de panier', () => {
-    expect([...FUNNEL_EVENTS]).toEqual(['dress_view', 'dates_selected', 'request_sent']);
+  it('le parcours de réservation compte cinq étapes, sans montant ni donnée de cliente, et plus aucune étape de panier', () => {
+    expect([...FUNNEL_EVENTS]).toEqual(['dress_view', 'dates_selected', 'request_started', 'request_submitted', 'deposit_paid']);
     expect(ALL).not.toMatch(/add_to_cart|checkout_started|order_submitted|product_view/);
   });
 

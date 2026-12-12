@@ -6,181 +6,194 @@ import { useEffect, useRef } from 'react';
 import { prefersReducedMotion } from '@/lib/shop/motion';
 
 /**
- * Transition entre les pages : « 05 · WebGL Tunnel Vortex » du laboratoire de transitions.
- * Un tourbillon orange part du centre, recouvre l'écran, la page change derrière, puis le tourbillon se referme.
- * Le shader est celui du labo, écrit en WebGL natif (pas de three.js : 600 Ko de moins), avec trois corrections :
- * l'ondulation s'éteint aux extrémités (plus de tache au repos), le cercle couvre les coins, et le bord est lissé.
+ * Transition entre les pages : « Transition de page SVG stroke (ralentie) » (transition_deux.html).
+ * Deux grands traits (or, puis vert) se dessinent par-dessus la page, la page change derrière, puis les traits se retirent.
+ *
+ * Réglages du fichier d'origine, repris tels quels : 1,65 s par mouvement, décalage de 0,14 s entre les deux traits,
+ * épaisseur 850 quand le trait recouvre l'écran, 200 quand il est retiré. Tout est dans `TIMING` ci-dessous.
+ *
+ * Différence avec le fichier HTML (qui recharge la page) : ici la navigation est celle de Next. Elle démarre en même temps que
+ * le dessin des traits ; les traits ne se retirent que lorsque ET leur dessin est fini ET la nouvelle page est affichée.
+ * Il n'y a donc pas de temps mort en plus des 1,65 s, et l'écran n'est jamais bloqué : filet de sécurité si la page n'arrive pas.
  *
  * Sont laissés au navigateur, sans animation : ctrl/cmd/maj + clic, nouvel onglet, téléchargement, lien externe,
  * simple ancre ou changement de modal sur la même page, `data-no-transition`, et « réduire les animations ».
+ * Première visite : c'est le loader (FirstLoadLoader) qui ouvre le site, pas cette transition.
  */
-const VERTEX = `attribute vec2 aPosition; varying vec2 vUv; void main(){ vUv = aPosition * 0.5 + 0.5; gl_Position = vec4(aPosition, 0.0, 1.0); }`;
-const FRAGMENT = `
-precision mediump float;
-uniform float uProgress;
-uniform vec2 uRes;
-varying vec2 vUv;
-void main() {
-  vec2 c = vUv - 0.5;
-  c.x *= uRes.x / uRes.y;
-  float angle = atan(c.y, c.x);
-  float maxR = length(vec2(0.5 * uRes.x / uRes.y, 0.5));
-  float d = length(c) / maxR;
-  float wobble = sin(angle * 5.0 + uProgress * 5.0) * 0.1 * sin(uProgress * 3.14159);
-  float edge = uProgress * 1.1 + wobble;
-  float inside = 1.0 - smoothstep(edge - 0.004, edge + 0.004, d);
-  float rim = smoothstep(edge - 0.05, edge - 0.04, d);
-  vec3 orange = vec3(0.957, 0.486, 0.149);
-  vec3 brown = vec3(0.498, 0.247, 0.125);
-  gl_FragColor = vec4(mix(orange, brown, rim), inside);
-  gl_FragColor.rgb *= gl_FragColor.a;
-}`;
+export const TIMING = {
+  /** Durée du dessin (couvrir) et du retrait (découvrir), pour chaque trait. */
+  duration: 1.65,
+  /** Décalage entre le premier et le second trait. */
+  stagger: 0.14,
+  ease: 'power2.inOut',
+  /** Épaisseur du trait quand il couvre l'écran / quand il est retiré (unités du viewBox). */
+  strokeCovered: 850,
+  strokeRevealed: 200,
+  /** Si la nouvelle page n'est pas arrivée ce nombre de millisecondes après la fin du dessin, on découvre quand même. */
+  arrivalTimeoutMs: 4000,
+  /** Laisse à la nouvelle page le temps de peindre son premier écran avant de retirer les traits. */
+  paintDelayMs: 80,
+} as const;
 
-interface Renderer {
-  render: (progress: number) => void;
-  resize: () => void;
-}
+/** Événement navigateur qui demande la fermeture du menu mobile (la transition le déclenche avant de recouvrir l'écran). */
+export const CLOSE_MENU_EVENT = 'cf:close-menu';
 
-function createRenderer(canvas: HTMLCanvasElement): Renderer | null {
-  const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false });
-  if (!gl) return null;
-  const compile = (type: number, source: string) => {
-    const shader = gl.createShader(type);
-    if (!shader) return null;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null;
-  };
-  const vertex = compile(gl.VERTEX_SHADER, VERTEX);
-  const fragment = compile(gl.FRAGMENT_SHADER, FRAGMENT);
-  const program = gl.createProgram();
-  if (!vertex || !fragment || !program) return null;
-  gl.attachShader(program, vertex);
-  gl.attachShader(program, fragment);
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-  gl.useProgram(program);
+const PATH_ONE =
+  'M227.549 1818.76C227.549 1818.76 406.016 2207.75 569.049 2130.26C843.431 1999.85 -264.104 1002.3 227.549 876.262C552.918 792.849 773.647 2456.11 1342.05 2130.26C1885.43 1818.76 14.9644 455.772 760.548 137.262C1342.05 -111.152 1663.5 2266.35 2209.55 1972.76C2755.6 1679.18 1536.63 384.467 1826.55 137.262C2013.5 -22.1463 2209.55 381.262 2209.55 381.262';
+const PATH_TWO =
+  'M1661.28 2255.51C1661.28 2255.51 2311.09 1960.37 2111.78 1817.01C1944.47 1696.67 718.456 2870.17 499.781 2255.51C308.969 1719.17 2457.51 1613.83 2111.78 963.512C1766.05 313.198 427.949 2195.17 132.281 1455.51C-155.219 736.292 2014.78 891.514 1708.78 252.012C1437.81 -314.29 369.471 909.169 132.281 566.512C18.1772 401.672 244.781 193.012 244.781 193.012';
 
-  const buffer = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-  const position = gl.getAttribLocation(program, 'aPosition');
-  gl.enableVertexAttribArray(position);
-  gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0);
-  const uProgress = gl.getUniformLocation(program, 'uProgress');
-  const uRes = gl.getUniformLocation(program, 'uRes');
-  gl.enable(gl.BLEND);
-  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-
-  const resize = () => {
-    const ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-    canvas.width = Math.round(window.innerWidth * ratio);
-    canvas.height = Math.round(window.innerHeight * ratio);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-  };
-  const render = (progress: number) => {
-    gl.clearColor(0, 0, 0, 0);
-    gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniform1f(uProgress, progress);
-    gl.uniform2f(uRes, canvas.width, canvas.height);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-  };
-  resize();
-  return { render, resize };
-}
-
-function shouldIntercept(event: MouseEvent): HTMLAnchorElement | null {
+/** Lien à intercepter : clic simple, même site, autre page. Renvoie null pour tout ce qui doit rester à la charge du navigateur. */
+export function shouldIntercept(event: MouseEvent, currentHref: string): HTMLAnchorElement | null {
   if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return null;
   const anchor = (event.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
   if (!anchor || anchor.hasAttribute('download') || anchor.hasAttribute('data-no-transition')) return null;
   if (anchor.target && anchor.target !== '_self') return null;
-  const url = new URL(anchor.href, window.location.href);
-  if (url.origin !== window.location.origin) return null;
-  if (url.pathname === window.location.pathname) return null; // ancre, modal ou paramètres : même page
+  const here = new URL(currentHref);
+  const url = new URL(anchor.href, here);
+  if (url.origin !== here.origin) return null;
+  if (url.pathname === here.pathname) return null; // ancre, modal ou paramètres : même page
   return anchor;
 }
 
 export function PageTransition() {
   const router = useRouter();
   const pathname = usePathname();
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const renderer = useRef<Renderer | null>(null);
-  const progress = useRef({ value: 0 });
+  const overlayRef = useRef<HTMLDivElement>(null);
+  const pathsRef = useRef<SVGPathElement[]>([]);
+  const lengths = useRef<number[]>([]);
   const busy = useRef(false);
-  const waitingFor = useRef<string | null>(null);
-  const fallbackTimer = useRef<number | undefined>(undefined);
+  const startedFrom = useRef<string | null>(null);
+  const coverDone = useRef(false);
+  const arrived = useRef(false);
+  const timers = useRef<number[]>([]);
+  const timeline = useRef<gsap.core.Timeline | null>(null);
 
-  const uncover = () => {
-    window.clearTimeout(fallbackTimer.current);
-    waitingFor.current = null;
-    const canvas = canvasRef.current;
-    gsap.to(progress.current, {
-      value: 0,
-      duration: 0.7,
-      ease: 'power2.inOut',
-      onUpdate: () => renderer.current?.render(progress.current.value),
-      onComplete: () => {
-        if (canvas) canvas.style.visibility = 'hidden';
-        busy.current = false;
-      },
-    });
+  const clearTimers = () => {
+    timers.current.forEach((id) => window.clearTimeout(id));
+    timers.current = [];
   };
 
-  // La nouvelle page est affichée : le tourbillon se referme.
+  const reveal = () => {
+    const overlay = overlayRef.current;
+    if (!overlay) return;
+    clearTimers();
+    overlay.classList.remove('is-covering');
+    timeline.current?.kill();
+    const tl = gsap.timeline({
+      onComplete: () => {
+        overlay.style.visibility = 'hidden';
+        busy.current = false;
+        coverDone.current = false;
+        arrived.current = false;
+        startedFrom.current = null;
+      },
+    });
+    pathsRef.current.forEach((path, index) => {
+      tl.to(path, { strokeDashoffset: lengths.current[index] ?? 0, attr: { 'stroke-width': TIMING.strokeRevealed }, duration: TIMING.duration, ease: TIMING.ease }, index * TIMING.stagger);
+    });
+    timeline.current = tl;
+  };
+
+  const maybeReveal = () => {
+    if (!busy.current || !coverDone.current || !arrived.current) return;
+    timers.current.push(window.setTimeout(reveal, TIMING.paintDelayMs));
+  };
+
+  // La nouvelle page est affichée (l'adresse a changé depuis le clic).
   useEffect(() => {
-    if (waitingFor.current !== null && pathname === waitingFor.current) {
-      window.setTimeout(uncover, 80); // laisse la page peindre son premier écran
+    if (busy.current && startedFrom.current !== null && pathname !== startedFrom.current) {
+      arrived.current = true;
+      maybeReveal();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pathname]);
 
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    let unsupported = false;
-    const onResize = () => renderer.current?.resize();
-    window.addEventListener('resize', onResize);
+    const overlay = overlayRef.current;
+    if (!overlay) return undefined;
+    pathsRef.current = Array.from(overlay.querySelectorAll('path'));
+    // Longueurs mesurées une fois : le trait est « retiré » quand le décalage vaut sa longueur.
+    lengths.current = pathsRef.current.map((path) => path.getTotalLength());
+    pathsRef.current.forEach((path, index) => {
+      const length = lengths.current[index] ?? 0;
+      path.style.strokeDasharray = `${length}`;
+      path.style.strokeDashoffset = `${length}`;
+      path.setAttribute('stroke-width', `${TIMING.strokeRevealed}`);
+    });
 
     const onClick = (event: MouseEvent) => {
-      if (unsupported || busy.current || prefersReducedMotion()) return;
-      const anchor = shouldIntercept(event);
+      if (busy.current || prefersReducedMotion()) return;
+      const anchor = shouldIntercept(event, window.location.href);
       if (!anchor) return;
-      renderer.current ??= createRenderer(canvas);
-      if (!renderer.current) {
-        unsupported = true; // pas de WebGL : navigation normale, sans transition
-        return;
-      }
       event.preventDefault();
       event.stopImmediatePropagation();
       busy.current = true;
+      coverDone.current = false;
+      arrived.current = false;
+      startedFrom.current = window.location.pathname;
       const url = new URL(anchor.href, window.location.href);
-      canvas.style.visibility = 'visible';
+
       // Un menu ou un panier ouvert passerait au-dessus du calque (couche supérieure du navigateur) : on le referme.
       document.querySelectorAll('dialog[open]').forEach((dialog) => (dialog as HTMLDialogElement).close());
-      progress.current.value = 0;
-      gsap.to(progress.current, {
-        value: 1,
-        duration: 0.65,
-        ease: 'power2.inOut',
-        onUpdate: () => renderer.current?.render(progress.current.value),
+      window.dispatchEvent(new CustomEvent(CLOSE_MENU_EVENT));
+
+      overlay.style.visibility = 'visible';
+      overlay.classList.add('is-covering');
+      timeline.current?.kill();
+      const tl = gsap.timeline({
         onComplete: () => {
-          waitingFor.current = url.pathname;
-          router.push(`${url.pathname}${url.search}${url.hash}`);
-          // Filet de sécurité : si la page ne change pas (erreur réseau), on ne laisse jamais l'écran bloqué.
-          fallbackTimer.current = window.setTimeout(uncover, 5000);
+          coverDone.current = true;
+          // Filet de sécurité : si la page ne change pas (erreur réseau, redirection vers la même adresse), on ne laisse jamais l'écran bloqué.
+          timers.current.push(
+            window.setTimeout(() => {
+              arrived.current = true;
+              maybeReveal();
+            }, TIMING.arrivalTimeoutMs),
+          );
+          maybeReveal();
         },
       });
+      pathsRef.current.forEach((path, index) => {
+        tl.to(path, { strokeDashoffset: 0, attr: { 'stroke-width': TIMING.strokeCovered }, duration: TIMING.duration, ease: TIMING.ease }, index * TIMING.stagger);
+      });
+      timeline.current = tl;
+
+      // La navigation démarre tout de suite : la page se prépare pendant que les traits se dessinent.
+      router.push(`${url.pathname}${url.search}${url.hash}`);
+    };
+
+    // Retour arrière depuis le cache du navigateur : jamais d'écran recouvert.
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        overlay.style.visibility = 'hidden';
+        busy.current = false;
+      }
     };
 
     document.addEventListener('click', onClick, true);
+    window.addEventListener('pageshow', onPageShow);
     return () => {
       document.removeEventListener('click', onClick, true);
-      window.removeEventListener('resize', onResize);
-      window.clearTimeout(fallbackTimer.current);
-      gsap.killTweensOf(progress.current);
+      window.removeEventListener('pageshow', onPageShow);
+      clearTimers();
+      timeline.current?.kill();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [router]);
 
-  return <canvas ref={canvasRef} className="page-transition" aria-hidden="true" />;
+  return (
+    <div ref={overlayRef} className="page-transition" aria-hidden="true">
+      <div className="page-transition__stroke page-transition__stroke--gold">
+        <svg viewBox="0 0 2453 2273" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+          <path d={PATH_ONE} strokeLinecap="round" />
+        </svg>
+      </div>
+      <div className="page-transition__stroke page-transition__stroke--green">
+        <svg viewBox="0 0 2250 2535" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+          <path d={PATH_TWO} strokeLinecap="round" />
+        </svg>
+      </div>
+    </div>
+  );
 }

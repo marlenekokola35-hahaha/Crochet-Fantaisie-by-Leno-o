@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { ANALYTICS_ALERT_DAILY_CAP, ANALYTICS_SESSION_GAP_MINUTES } from '@/lib/constants/retention';
 import { parseUserAgent } from '@/lib/analytics/classify';
 import {
@@ -38,6 +38,19 @@ function createFakeDb(options: { notificationEmail?: string | null; alertsToday?
         const row = { id: nextId('s'), durationSeconds: 0, arrivalAlertSentAt: null, ...data };
         sessions.push(row);
         return row;
+      },
+      // Équivalent de INSERT … ON CONFLICT DO NOTHING : ne lève rien, `count` dit combien de lignes ont été créées.
+      createMany: async ({ data, skipDuplicates }: Row) => {
+        let count = 0;
+        for (const item of data as Row[]) {
+          if (sessions.some((row) => row.visitorKey === item.visitorKey)) {
+            if (!skipDuplicates) throw Object.assign(new Error('unique'), { code: 'P2002' });
+            continue;
+          }
+          sessions.push({ id: nextId('s'), durationSeconds: 0, arrivalAlertSentAt: null, ...item });
+          count += 1;
+        }
+        return { count };
       },
       update: async ({ where, data }: Row) => {
         const row = sessions.find((item) => item.id === where.id) as Row;
@@ -107,14 +120,14 @@ const context = (now: Date, extra: Partial<TrackContext> = {}): TrackContext => 
 describe('première visite', () => {
   it('crée le visiteur, ouvre la visite avec sa provenance et enregistre la page', async () => {
     const { db, sessions, events } = createFakeDb();
-    const result = await recordTrackEvent({ visitorKey: KEY, type: 'page_view', path: '/produit/serum?x=1', utmSource: 'instagram' }, context(T0), db);
+    const result = await recordTrackEvent({ visitorKey: KEY, type: 'page_view', path: '/robe/robe-demo?x=1', utmSource: 'instagram' }, context(T0), db);
 
     expect(result).toEqual({ recorded: true, isNewVisitor: true, isNewVisit: true });
     expect(sessions).toHaveLength(1);
-    expect(sessions[0]).toMatchObject({ visitorKey: KEY, country: 'Côte d’Ivoire', region: 'Abidjan', city: 'Abidjan', source: 'instagram', landingPath: '/produit/serum', device: 'mobile', browser: 'Chrome (Android)' });
+    expect(sessions[0]).toMatchObject({ visitorKey: KEY, country: 'Côte d’Ivoire', region: 'Abidjan', city: 'Abidjan', source: 'instagram', landingPath: '/robe/robe-demo', device: 'mobile', browser: 'Chrome (Android)' });
     expect(events.map((event) => [event.type, event.path, event.target])).toEqual([
-      ['visit_start', '/produit/serum', 'instagram'],
-      ['page_view', '/produit/serum', null],
+      ['visit_start', '/robe/robe-demo', 'instagram'],
+      ['page_view', '/robe/robe-demo', null],
     ]);
   });
 
@@ -123,6 +136,22 @@ describe('première visite', () => {
     await recordTrackEvent({ visitorKey: KEY, type: 'page_view', path: '/' }, context(T0), db);
     const columns = Object.keys(sessions[0] as Row);
     expect(columns.some((name) => /ip|agent|ua$/i.test(name))).toBe(false);
+  });
+
+  it('deux premières requêtes simultanées du même navigateur : une seule visite créée, aucune erreur d’unicité', async () => {
+    const { db, sessions, events } = createFakeDb();
+    const create = vi.spyOn(db.visitorSession, 'create');
+    const [first, second] = await Promise.all([
+      recordTrackEvent({ visitorKey: KEY, type: 'page_view', path: '/' }, context(T0), db),
+      recordTrackEvent({ visitorKey: KEY, type: 'heartbeat', seconds: 15 }, context(T0), db),
+    ]);
+
+    // `create` + `catch P2002` faisait écrire « prisma:error … Unique constraint failed » dans les logs, même gérée.
+    expect(create).not.toHaveBeenCalled();
+    expect(sessions).toHaveLength(1);
+    expect(events.filter((event) => event.type === 'visit_start')).toHaveLength(1);
+    expect([first, second].filter((result) => result.isNewVisitor)).toHaveLength(1);
+    expect([first, second].every((result) => result.recorded)).toBe(true);
   });
 
   it('une page jamais mesurée ne crée rien, pas même une visite', async () => {
@@ -165,16 +194,16 @@ describe('visite en cours et nouvelle visite', () => {
     expect(events.filter((event) => event.type === 'visit_start').map((event) => event.target)).toEqual(['whatsapp', 'facebook']);
   });
 
-  it('enregistre les boutons de la liste, la scène vidéo et les étapes du parcours de réservation', async () => {
+  it('enregistre les boutons de la liste, la scène vidéo et les étapes du parcours de location', async () => {
     const { db, events } = createFakeDb();
-    await recordTrackEvent({ visitorKey: KEY, type: 'page_view', path: '/robe/emeraude' }, context(T0), db);
-    await recordTrackEvent({ visitorKey: KEY, type: 'click', target: 'dress_card', path: '/' }, context(seconds(5)), db);
+    await recordTrackEvent({ visitorKey: KEY, type: 'page_view', path: '/robe/robe-demo' }, context(T0), db);
+    await recordTrackEvent({ visitorKey: KEY, type: 'click', target: 'reserve_request', path: '/robe/robe-demo' }, context(seconds(5)), db);
     await recordTrackEvent({ visitorKey: KEY, type: 'scene', target: 'atelier_half', path: '/' }, context(seconds(6)), db);
-    await recordTrackEvent({ visitorKey: KEY, type: 'dress_view', path: '/robe/emeraude' }, context(seconds(7)), db);
-    await recordTrackEvent({ visitorKey: KEY, type: 'dates_selected', path: '/robe/emeraude' }, context(seconds(9)), db);
-    await recordTrackEvent({ visitorKey: KEY, type: 'request_sent', path: '/robe/emeraude' }, context(seconds(30)), db);
-    expect(events.map((event) => event.type)).toEqual(['visit_start', 'page_view', 'click', 'scene', 'dress_view', 'dates_selected', 'request_sent']);
-    expect(events[2]).toMatchObject({ target: 'dress_card' });
+    await recordTrackEvent({ visitorKey: KEY, type: 'dates_selected', path: '/robe/robe-demo' }, context(seconds(7)), db);
+    await recordTrackEvent({ visitorKey: KEY, type: 'request_started', path: '/' }, context(seconds(9)), db);
+    await recordTrackEvent({ visitorKey: KEY, type: 'request_submitted', path: '/' }, context(seconds(30)), db);
+    expect(events.map((event) => event.type)).toEqual(['visit_start', 'page_view', 'click', 'scene', 'dates_selected', 'request_started', 'request_submitted']);
+    expect(events[2]).toMatchObject({ target: 'reserve_request' });
     expect(events[3]).toMatchObject({ target: 'atelier_half' });
   });
 

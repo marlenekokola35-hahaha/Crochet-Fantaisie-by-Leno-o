@@ -12,6 +12,7 @@ import {
   onlinePayIntro,
   onlinePayReceived,
 } from '@/content/paiement-en-ligne';
+import { trackStep } from '@/lib/analytics/client';
 import { getJson, postJson } from '@/lib/api-client';
 import type { OnlinePaymentState } from '@/lib/rental/online-payment';
 import '@/styles/pay-online.css';
@@ -48,6 +49,15 @@ export function PayOnline({ reference, returnedFromPayment = false }: { referenc
       mounted.current = false;
     };
   }, [load]);
+
+  // Analytique (lot G) : l'acompte n'est annoncé « payé en ligne » qu'une fois vérifié par le serveur, au retour du prestataire.
+  const paidTracked = useRef(false);
+  useEffect(() => {
+    if (returnedFromPayment && state?.received && !paidTracked.current) {
+      paidTracked.current = true;
+      trackStep('deposit_paid');
+    }
+  }, [returnedFromPayment, state]);
 
   const waiting = returnedFromPayment && state !== null && state.received === null && tries < POLL_MAX_TRIES;
   useEffect(() => {

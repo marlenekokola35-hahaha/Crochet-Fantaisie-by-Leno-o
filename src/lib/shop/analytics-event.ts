@@ -4,8 +4,8 @@ import { readConsent } from '@/lib/consent';
 // renvoyer `null` abandonne l'envoi). Vercel recommande cette méthode pour ne pas transmettre
 // d'identifiant de commande ou de recherche libre dans une adresse.
 
-/** Parties du site jamais mesurées : back-office, API, commande et confirmation (cahier §7.6). */
-const NEVER_MEASURED_PREFIXES = ['/admin', '/api', '/commande'] as const;
+/** Parties du site jamais mesurées : back-office, API, commande, réservation et confirmation (cahier §7.6). */
+const NEVER_MEASURED_PREFIXES = ['/admin', '/api', '/commande', '/reservation'] as const;
 
 /** Seuls paramètres d'adresse conservés : ceux d'un lien balisé de campagne (cahier §7.6, « lien balisé »). */
 const KEPT_QUERY_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign'] as const;

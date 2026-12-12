@@ -1,0 +1,170 @@
+/* Carrousel WebGL (webgl_pproooo-1.html) : règles du moteur reprises telles quelles, puis habillage aux couleurs de la charte en bas de fichier. */
+.flex-carousel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: contain;
+  outline: none;
+}
+
+.flex-carousel[data-hover='open'] {
+  cursor: zoom-in;
+}
+
+.flex-carousel[data-hover='close'] {
+  cursor: zoom-out;
+}
+
+.flex-carousel[data-dragging] {
+  cursor: grabbing;
+}
+
+.flex-carousel:focus-visible {
+  box-shadow: inset 0 0 0 2px rgba(128, 128, 140, 0.55);
+}
+
+.flex-carousel__caption {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + var(--flex-carousel-half, 25%) * var(--flex-carousel-lift, 1) + 22px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0 16px;
+  pointer-events: none;
+  text-align: center;
+  animation: flex-carousel-reveal 900ms ease both;
+}
+
+.flex-carousel__title {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  max-width: 100%;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  animation: flex-carousel-title 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flex-carousel__subtitle {
+  font-weight: 400;
+  opacity: 0.6;
+}
+
+.flex-carousel__count {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 12px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.5;
+  transition: opacity 400ms ease;
+}
+
+.flex-carousel__count[data-hidden] {
+  opacity: 0;
+}
+
+.flex-carousel__digits {
+  display: inline-flex;
+}
+
+.flex-carousel__digit {
+  display: inline-block;
+  height: 1em;
+  overflow: hidden;
+}
+
+.flex-carousel__reel {
+  display: flex;
+  flex-direction: column;
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flex-carousel__reel span {
+  height: 1em;
+}
+
+.flex-carousel__slash {
+  opacity: 0.6;
+}
+
+.flex-carousel__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes flex-carousel-title {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes flex-carousel-reveal {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flex-carousel__caption,
+  .flex-carousel__title {
+    animation: none;
+  }
+
+  .flex-carousel__reel {
+    transition: none;
+  }
+}
+
+/* ============================ Habillage Crochet Fantaisie ============================ */
+
+/* Le moteur dessine dans un cadre à hauteur fixe ; la liste de liens (même contenu) reste dans la page pour le référencement et le clavier. */
+.cf-showcase { position: relative; width: 100%; color: var(--color-ink); }
+.cf-showcase__stage { position: relative; width: 100%; height: clamp(26rem, 74svh, 42rem); }
+.cf-showcase .flex-carousel__caption { color: var(--color-ink); font-family: var(--font-body); }
+.cf-showcase .flex-carousel__title { font-family: var(--font-title); font-size: 1.1875rem; font-weight: 600; }
+.cf-showcase .flex-carousel__subtitle { font-family: var(--font-body); font-size: 0.875rem; opacity: 0.75; }
+.cf-showcase .flex-carousel:focus-visible { box-shadow: inset 0 0 0 2px var(--color-focus); }
+.cf-showcase[data-mode='dark'] { color: var(--color-ivory); }
+
+/* Liste de liens : cachée à l'œil quand le carrousel est là, visible (grille) sinon. */
+.cf-showcase__list { list-style: none; margin: 0; padding: 0; }
+.cf-showcase[data-mode='webgl'] .cf-showcase__list { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.cf-showcase[data-mode='fallback'] .cf-showcase__stage { display: none; }
+.cf-showcase[data-mode='fallback'] .cf-showcase__list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+@media (min-width: 700px) { .cf-showcase[data-mode='fallback'] .cf-showcase__list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; } }
+.cf-showcase__list a { display: grid; gap: 0.35rem; color: inherit; text-decoration: none; }
+.cf-showcase__list img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; background: var(--color-peach); }
+.cf-showcase__name { font-family: var(--font-title); font-size: 1.25rem; font-weight: 600; line-height: 1.1; }
+.cf-showcase__meta { font-size: 0.875rem; color: var(--color-text-muted); }
+
+/* Bloc « carrousel » d'une page d'information (Photographes) */
+.cf-showcase-block { display: grid; gap: 0.75rem; margin-block: 2.5rem; }
+.cf-showcase-block h3 { margin: 0; font-family: var(--font-title); font-size: var(--text-content); font-weight: 600; line-height: 1.05; }
+.cf-showcase-block p { margin: 0; max-width: 40rem; color: var(--color-text-muted); }

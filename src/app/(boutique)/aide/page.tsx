@@ -1,8 +1,8 @@
+import { PageShell } from '@/components/shop/PageShell';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AIDE } from '@/content/help-delivery';
 import { contentPage } from '@/lib/seo/content-pages';
-import { SwashTitle } from '@/components/shop/SwashText';
 
 export const revalidate = 3600;
 const page = contentPage('/aide');
@@ -10,9 +10,7 @@ export const metadata: Metadata = { title: { absolute: page.title }, description
 
 export default function AidePage() {
   return (
-    <article className="container section page-narrow" aria-labelledby="aide-title">
-      <h1 id="aide-title"><SwashTitle text={AIDE.title} /></h1>
-      <p className="lead">{AIDE.lead}</p>
+    <PageShell title={AIDE.title} intro={AIDE.lead}>
       <ul className="help-links">
         {AIDE.links.map((link) => (
           <li key={link.href}>
@@ -21,6 +19,6 @@ export default function AidePage() {
           </li>
         ))}
       </ul>
-    </article>
+    </PageShell>
   );
 }

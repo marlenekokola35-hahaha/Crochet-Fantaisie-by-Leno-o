@@ -4,6 +4,7 @@ import type { RentalFaqItem } from '@/content/rental-faq';
 import type { HowStep, RuleItem } from '@/content/how-it-works';
 import { jsonLdScript } from '@/lib/seo/content-json-ld';
 import '@/styles/content-pages.css';
+import { LegalHeader } from '@/components/shop/LegalHeader';
 import { SwashTitle } from '@/components/shop/SwashText';
 
 // Briques des pages de contenu (étape 8). Du HTML simple, sans JavaScript côté navigateur : les réponses de la FAQ sont des <details> natifs,
@@ -16,8 +17,7 @@ export interface Crumb {
 
 export function ContentPage({ title, lead, crumb, children }: { title: string; lead?: string; crumb: Crumb; children: ReactNode }) {
   return (
-    <main className="cf-content" id="contenu">
-      <div className="cf-content__inner">
+    <main className="cf-content legal-page" id="contenu">
         <nav className="cf-crumbs" aria-label="Fil d’Ariane">
           <ol>
             <li>
@@ -26,12 +26,8 @@ export function ContentPage({ title, lead, crumb, children }: { title: string; l
             <li aria-current="page">{crumb.name}</li>
           </ol>
         </nav>
-        <header className="cf-content__head">
-          <h1><SwashTitle text={title} /></h1>
-          {lead && <p className="cf-content__lead">{lead}</p>}
-        </header>
-        {children}
-      </div>
+        <LegalHeader title={title} intro={lead} />
+        <div className="cf-content__inner legal-body">{children}</div>
     </main>
   );
 }

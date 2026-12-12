@@ -9,7 +9,7 @@ import {
   TRACK_BROWSER_EVENT,
   isSceneTarget,
   isTrackTarget,
-  type FunnelEvent,
+  type StepEvent,
   type TrackEventType,
 } from '@/lib/analytics/events';
 import { useConsent } from './useConsent';
@@ -89,7 +89,7 @@ export function AnalyticsTracker() {
     };
 
     const onStep = (event: Event) => {
-      const detail = (event as CustomEvent<{ type?: FunnelEvent | 'scene'; target?: string }>).detail;
+      const detail = (event as CustomEvent<{ type?: StepEvent | 'scene'; target?: string }>).detail;
       const type = detail?.type;
       if (!type) return;
       const { key } = ensureVisitorKey(memory.current);

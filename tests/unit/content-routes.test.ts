@@ -5,6 +5,8 @@ import { RENTAL_SETTINGS_DEFAULTS } from '@/lib/rental/desk/settings';
 import { CONTENT_PAGES } from '@/lib/seo/content-pages';
 
 const holder = vi.hoisted(() => ({ prisma: null as unknown }));
+// Le carrousel WebGL de la page Photographes est un composant serveur asynchrone (il lit le catalogue) : le rendu simple de ce test ne sait pas l'attendre.
+vi.mock('@/components/shop/DressShowcase', () => ({ DressShowcase: () => null }));
 vi.mock('@/server/db', () => ({
   get prisma() {
     return holder.prisma;

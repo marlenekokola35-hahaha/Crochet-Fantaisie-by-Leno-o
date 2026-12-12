@@ -1,4 +1,4 @@
-/* Refonte de l'interface : en-tête, loader, transition de page, menu, héros, cartes sticky, pied de page, fiche produit.
+/* Refonte de l'interface : en-tête, transition de page, menu, héros, cartes sticky, pied de page, fiche produit (le loader est dans loader.css).
    Chargée APRÈS shop.css : à spécificité égale, ces règles remplacent les anciennes.
    Palette : 40 % orange · 50 % beige · 10 % marron (voir tokens.css). Polices : Poppins, Great Vibes (charte). */
 
@@ -41,30 +41,13 @@
 @media (max-width: 21rem) { .header-shop { display: none; } }
 @media (min-width: 900px) { .header-inner { min-height: 5rem; } .header-shop { min-height: 3.25rem; padding-inline: 1.5rem; } .header-icon-btn { width: 3.25rem; height: 3.25rem; } }
 
-/* ---------- Loader d'entrée ---------- */
-html.is-intro { overflow: hidden; }
-.intro-loader { position: fixed; inset: 0; z-index: 9999; overflow: hidden; background: var(--color-brown); }
-.intro-bg, .intro-revealer { position: absolute; inset: 0; }
-.intro-bg { background: var(--color-brown); }
-.intro-revealer { clip-path: circle(0% at 50% 50%); will-change: clip-path; }
-.intro-revealer-1 { background: var(--color-gold-orange); }
-.intro-revealer-2 { background: var(--color-orange); }
-.intro-revealer-3 { background: var(--color-terracotta); }
-.intro-revealer-4 { background: var(--color-beige); }
-.intro-items { position: absolute; inset: 0; pointer-events: none; }
-.intro-item { position: absolute; top: 50%; left: 50%; aspect-ratio: 1; will-change: transform; }
-.intro-item.item-lg { width: clamp(6.5rem, 24vw, 11rem); }
-.intro-item.item-md { width: clamp(3.5rem, 13vw, 6rem); }
-.intro-item > * { display: block; width: 100%; height: 100%; object-fit: contain; }
-.intro-disc { border-radius: 50%; }
-.intro-disc.is-orange { background: var(--color-orange); }
-.intro-disc.is-gold { background: var(--color-gold-orange); }
-.intro-disc.is-peach { background: var(--color-peach); }
-.intro-logo { position: absolute; top: 50%; left: 50%; width: clamp(9.5rem, 40vw, 16rem); will-change: transform, opacity; }
-.intro-logo img { display: block; width: 100%; height: auto; }
-
-/* ---------- Transition de page (vortex WebGL, variante 05) ---------- */
-.page-transition { position: fixed; inset: 0; z-index: 9998; width: 100%; height: 100%; pointer-events: none; visibility: hidden; }
+/* Transition de page : deux traits SVG (transition_deux.html). Cachée au repos ; elle ne bloque les clics que pendant qu'elle recouvre l'écran. */
+.page-transition { position: fixed; inset: 0; z-index: 9998; width: 100%; height: 100%; height: 100dvh; overflow: hidden; pointer-events: none; visibility: hidden; }
+.page-transition.is-covering { pointer-events: all; }
+.page-transition__stroke { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(1.8); width: 100vmax; height: 100vmax; }
+.page-transition__stroke svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.page-transition__stroke--gold path { stroke: var(--color-gold); }
+.page-transition__stroke--green path { stroke: var(--color-green); }
 
 /* ---------- Modals « rideaux » : menu, panier, commande, confirmation ----------
    UN SEUL mécanisme (CurtainModal) : deux rideaux de couleur glissent depuis la droite, puis le panneau beige ; ensuite
@@ -110,9 +93,10 @@ html.is-intro { overflow: hidden; }
 .menu-item::after { content: counter(menuItem, decimal-leading-zero); margin-left: auto; color: var(--color-terracotta); font-size: 1rem; font-weight: 600; letter-spacing: 0; }
 .menu-item:hover .menu-item-label { color: var(--color-terracotta); }
 .menu-item-label { display: inline-block; will-change: transform; transform-origin: 50% 100%; }
-.menu-socials { list-style: none; margin: auto 0 0; padding: 1.5rem 0 0; display: flex; flex-wrap: wrap; gap: var(--space-3); }
-.menu-social { display: inline-grid; place-items: center; width: 3.5rem; height: 3.5rem; border: 2px solid var(--color-brown); border-radius: 50%; color: var(--color-brown); text-decoration: none; }
-.menu-social:hover { background: var(--color-brown); color: var(--color-beige); }
+.menu-socials { list-style: none; margin: auto 0 0; padding: 1.5rem 0 0; display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); }
+/* Réseaux écrits en lettres (plus d'icônes) : même écriture que les liens de l'en-tête. */
+.menu-social { display: inline-flex; align-items: center; min-height: var(--tap-target); color: var(--color-brown); text-decoration: none; font-family: var(--font-body); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; }
+.menu-social:hover { color: var(--color-gold); }
 
 /* ---------- Héros ---------- */
 .hero { position: relative; padding-block: clamp(2.5rem, 8vw, 4rem) clamp(2rem, 6vw, 4rem); overflow: hidden; }
@@ -228,9 +212,10 @@ li:nth-child(5n + 5) > .product-card { --card-bg: var(--color-terracotta); --car
 .footer-logo { display: block; width: min(100%, 13rem); }
 .footer-logo img { display: block; width: 100%; height: auto; }
 .footer-signature { margin: 0; font-family: var(--font-brand); font-size: 2.25rem; line-height: 1; color: var(--color-peach); }
-.footer-icons { display: flex; flex-wrap: wrap; gap: var(--space-2); }
-.footer-icons a { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1.5px solid color-mix(in srgb, var(--color-beige) 55%, transparent); border-radius: 50%; color: var(--color-beige); }
-.footer-icons a:hover { border-color: var(--color-beige); background: var(--color-beige); color: var(--color-brown); }
+/* Réseaux écrits en lettres (plus d'icônes) : même écriture que les liens de l'en-tête. */
+.footer-socials { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
+.footer-socials a { display: inline-flex; align-items: center; min-height: var(--tap-target); color: var(--color-beige); text-decoration: none; font-family: var(--font-body); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; }
+.footer-socials a:hover { color: var(--color-gold); }
 .footer-heading { margin: 0 0 var(--space-2); font-family: var(--font-brand); font-size: 1.75rem; font-weight: 400; line-height: 1; color: var(--color-peach); }
 .footer-col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.1rem; }
 .footer-col a { display: inline-flex; align-items: center; min-height: 2.75rem; color: var(--color-beige); font-size: 1rem; text-decoration: none; }

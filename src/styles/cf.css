@@ -27,8 +27,8 @@ main#contenu:has(.hero-bleed) { padding-top: 0; }
 .footer-heading { font-family: var(--font-logo); font-size: 0.875rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-gold); }
 .footer-col a { color: var(--color-ivory); }
 .footer-col a:hover { color: var(--color-gold); }
-.footer-icons a { border-color: color-mix(in srgb, var(--color-gold) 70%, transparent); color: var(--color-gold); }
-.footer-icons a:hover { background: var(--color-gold); color: var(--color-green); border-color: var(--color-gold); }
+.footer-socials a { color: var(--color-ivory); }
+.footer-socials a:hover { color: var(--color-gold); }
 .footer-watermark { font-family: var(--font-logo); text-transform: uppercase; color: var(--color-gold); opacity: 0.35; letter-spacing: 0.04em; font-size: clamp(1.6rem, 9.2vw, 8rem); }
 .footer-credit-row { border-top-color: rgb(197 161 91 / 0.35); }
 .site-footer .credit-reveal__link { color: var(--color-gold); text-decoration-color: var(--color-gold); }

@@ -50,14 +50,66 @@ export interface AnalyticsOverview {
   recent: RecentVisitor[];
 }
 
-const FUNNEL_STEPS = [
-  { key: 'dress_view', label: 'Ont vu la fiche d’une robe' },
+/** Parcours de location (lot G) : une ligne = un visiteur distinct qui a atteint l'étape. L'acompte compté ici est celui payé EN LIGNE ; un acompte remis à Leno'o en main propre n'est pas visible du navigateur. */
+export const FUNNEL_STEPS = [
+  { key: 'dress_view', label: 'Ont vu une robe' },
   { key: 'dates_selected', label: 'Ont choisi des dates' },
-  { key: 'request_sent', label: 'Ont envoyé une demande de réservation' },
+  { key: 'request_started', label: 'Ont ouvert le formulaire de demande' },
+  { key: 'request_submitted', label: 'Ont envoyé la demande' },
+  { key: 'deposit_paid', label: 'Ont payé l’acompte en ligne' },
 ] as const;
 
-/** Statuts d'une demande dont l'acompte est reçu (la réservation est confirmée ou plus avancée). */
+/** Statuts d'une demande dont l'acompte est reçu (la réservation est confirmée ou plus avancée) : tous modes de paiement, y compris l'acompte remis en main propre. */
 const DEPOSIT_RECEIVED_STATUSES = ['CONFIRMED', 'IN_PRODUCTION', 'READY', 'PICKED_UP', 'RETURNED', 'CLOSED'] as const;
+
+const VISITOR_SELECT = { id: true, country: true, region: true, city: true, source: true, device: true, browser: true, landingPath: true, firstSeenAt: true, lastSeenAt: true, durationSeconds: true, _count: { select: { events: true } } } as const;
+
+function toRecentVisitor(session: {
+  id: string;
+  country: string | null;
+  region: string | null;
+  city: string | null;
+  source: string | null;
+  device: string | null;
+  browser: string | null;
+  landingPath: string | null;
+  firstSeenAt: Date;
+  lastSeenAt: Date;
+  durationSeconds: number;
+  _count: { events: number };
+}): RecentVisitor {
+  return {
+    id: session.id,
+    place: formatGeo({ country: session.country, region: session.region, city: session.city }),
+    source: sourceLabel(session.source),
+    device: session.device ?? 'inconnu',
+    browser: session.browser ?? 'inconnu',
+    landingPath: session.landingPath,
+    firstSeenAt: session.firstSeenAt,
+    lastSeenAt: session.lastSeenAt,
+    durationSeconds: session.durationSeconds,
+    eventCount: session._count.events,
+  };
+}
+
+/** Visiteurs par page sur la période (les plus récents d'abord) : la liste « Derniers visiteurs » du tableau Analytics. */
+export const VISITORS_PAGE_SIZE = 15;
+
+export interface VisitorsPage {
+  rows: RecentVisitor[];
+  total: number;
+  page: number;
+  pageCount: number;
+}
+
+export async function listVisitors(days: number, page: number, now: Date = new Date(), db: StatsDb = prisma): Promise<VisitorsPage> {
+  const where = { lastSeenAt: { gte: periodStart(now, days) } };
+  const total = await db.visitorSession.count({ where });
+  const pageCount = Math.max(1, Math.ceil(total / VISITORS_PAGE_SIZE));
+  const current = Math.min(Math.max(1, Math.floor(page) || 1), pageCount);
+  const rows = await db.visitorSession.findMany({ where, orderBy: { lastSeenAt: 'desc' }, skip: (current - 1) * VISITORS_PAGE_SIZE, take: VISITORS_PAGE_SIZE, select: VISITOR_SELECT });
+  return { rows: rows.map(toRecentVisitor), total, page: current, pageCount };
+}
 
 export async function getAnalyticsOverview(days: number, now: Date = new Date(), db: StatsDb = prisma): Promise<AnalyticsOverview> {
   const since = periodStart(now, days);
@@ -70,11 +122,7 @@ export async function getAnalyticsOverview(days: number, now: Date = new Date(),
     db.visitorEvent.findMany({ where: { type: 'page_view', occurredAt: inPeriod }, select: { occurredAt: true }, take: ROW_LIMIT }),
     db.visitorEvent.groupBy({ by: ['path'], where: { type: 'page_view', occurredAt: inPeriod }, _count: { _all: true }, orderBy: { _count: { path: 'desc' } }, take: 10 }),
     db.visitorEvent.groupBy({ by: ['target'], where: { type: 'click', occurredAt: inPeriod }, _count: { _all: true }, orderBy: { _count: { target: 'desc' } }, take: 12 }),
-    db.visitorSession.findMany({
-      orderBy: { lastSeenAt: 'desc' },
-      take: 20,
-      select: { id: true, country: true, region: true, city: true, source: true, device: true, browser: true, landingPath: true, firstSeenAt: true, lastSeenAt: true, durationSeconds: true, _count: { select: { events: true } } },
-    }),
+    db.visitorSession.findMany({ orderBy: { lastSeenAt: 'desc' }, take: 20, select: VISITOR_SELECT }),
     db.reservation.count({ where: { createdAt: inPeriod } }),
     db.reservation.count({ where: { createdAt: inPeriod, status: { in: [...DEPOSIT_RECEIVED_STATUSES] } } }),
     ...FUNNEL_STEPS.map((step) => db.visitorEvent.findMany({ where: { type: step.key, occurredAt: inPeriod }, distinct: ['sessionId'], select: { sessionId: true }, take: ROW_LIMIT })),
@@ -112,18 +160,7 @@ export async function getAnalyticsOverview(days: number, now: Date = new Date(),
     funnel: buildFunnel(FUNNEL_STEPS.map((step, index) => ({ key: step.key, label: step.label, visitors: funnelRows[index]?.length ?? 0 }))),
     scene: SCENE_TARGETS.map((target, index) => ({ label: SCENE_LABELS[target], count: sceneRows[index]?.length ?? 0 })),
     shop: { requests, depositReceived },
-    recent: recent.map((session) => ({
-      id: session.id,
-      place: formatGeo({ country: session.country, region: session.region, city: session.city }),
-      source: sourceLabel(session.source),
-      device: session.device ?? 'inconnu',
-      browser: session.browser ?? 'inconnu',
-      landingPath: session.landingPath,
-      firstSeenAt: session.firstSeenAt,
-      lastSeenAt: session.lastSeenAt,
-      durationSeconds: session.durationSeconds,
-      eventCount: session._count.events,
-    })),
+    recent: recent.map(toRecentVisitor),
   };
 }
 

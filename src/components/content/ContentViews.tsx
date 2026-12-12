@@ -67,7 +67,7 @@ export function ConditionsView({ rules }: { rules: SiteRules }) {
   );
 }
 
-export function PhotographersView({ whatsappHref }: { whatsappHref: string | null }) {
+export function PhotographersView({ whatsappHref, showcase }: { whatsappHref: string | null; showcase?: ReactNode }) {
   return (
     <ContentPage title="Espace photographes" lead={PHOTOGRAPHERS.intro} crumb={crumbOf('/photographes')}>
       <div className="cf-rules">
@@ -78,6 +78,7 @@ export function PhotographersView({ whatsappHref }: { whatsappHref: string | nul
           </article>
         ))}
       </div>
+      {showcase}
       <div className="cf-actions">
         <WhatsAppButton href={whatsappHref}>{PHOTOGRAPHERS.cta}</WhatsAppButton>
         <LinkButton href="/collection" ghost>

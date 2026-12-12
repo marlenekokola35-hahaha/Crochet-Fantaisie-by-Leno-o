@@ -1,6 +1,8 @@
 import { COLLECTION_PATH, PUBLIC_ROUTES } from '@/lib/constants/routes';
 
-const HOME_CONTACT_PATH = '/#contact';
+/** Le bloc « Contact » de l'accueil (section `id="contact"` de FinalCta). */
+export const CONTACT_ANCHOR = '/#contact';
+const HOME_CONTACT_PATH = CONTACT_ANCHOR;
 
 export interface MenuItem {
   label: string;

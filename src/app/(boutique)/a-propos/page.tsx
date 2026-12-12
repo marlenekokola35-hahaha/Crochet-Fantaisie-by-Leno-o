@@ -1,7 +1,8 @@
+import { PageShell } from '@/components/shop/PageShell';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { JsonLd } from '@/components/shop/JsonLd';
-import { EditorialSection } from '@/components/ui/EditorialSection';
+import { SwashTitle } from '@/components/shop/SwashText';
 import { ABOUT } from '@/content/about';
 import { SEO } from '@/content/seo';
 import { RESERVATION_ENABLED } from '@/lib/constants/features';
@@ -18,13 +19,10 @@ export default async function AboutPage() {
   const url = absoluteUrl(PUBLIC_ROUTES.about);
 
   return (
-    <article className="ed-page">
-      <EditorialSection id="about" as="h1" title={ABOUT.pageTitle} tag={ABOUT.pageTag}>
-        <p className="ed__signature">{ABOUT.tagline}</p>
-      </EditorialSection>
-
+    <PageShell kicker={ABOUT.pageTag.replace(/[()]/g, '')} title={ABOUT.pageTitle} intro={ABOUT.tagline}>
       {ABOUT.sections.map((section) => (
-        <EditorialSection key={section.id} id={section.id} title={section.title}>
+        <section key={section.id} id={section.id} aria-labelledby={`${section.id}-title`}>
+          <h2 id={`${section.id}-title`}><SwashTitle text={section.title} /></h2>
           {section.paragraphs.map((paragraph) => (
             <p key={paragraph}>{paragraph}</p>
           ))}
@@ -34,15 +32,18 @@ export default async function AboutPage() {
               <img src={section.figure.src} alt={section.figure.alt} width={360} height={640} loading="lazy" decoding="async" />
             </figure>
           ) : null}
-        </EditorialSection>
+        </section>
       ))}
 
-      <EditorialSection id="robes" title={ABOUT.closing.title}>
-        <p className="ed__signature">{ABOUT.closing.signature}</p>
-        <Link className="ed__link" href={RESERVATION_ENABLED ? '/collection' : PUBLIC_ROUTES.home}>
-          {RESERVATION_ENABLED ? ABOUT.closing.ctaOpen : ABOUT.closing.ctaClosed}
-        </Link>
-      </EditorialSection>
+      <section id="robes" aria-labelledby="robes-title">
+        <h2 id="robes-title"><SwashTitle text={ABOUT.closing.title} /></h2>
+        <p>{ABOUT.closing.signature}</p>
+        <p>
+          <Link href={RESERVATION_ENABLED ? '/collection' : PUBLIC_ROUTES.home}>
+            {RESERVATION_ENABLED ? ABOUT.closing.ctaOpen : ABOUT.closing.ctaClosed}
+          </Link>
+        </p>
+      </section>
 
       <JsonLd
         data={{
@@ -53,6 +54,6 @@ export default async function AboutPage() {
           about: { '@type': 'Organization', name: settings.storeName },
         }}
       />
-    </article>
+    </PageShell>
   );
 }

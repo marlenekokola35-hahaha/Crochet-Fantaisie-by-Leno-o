@@ -6,8 +6,10 @@ import { DEFAULT_DIAL_CODE, normalizePhone } from '@/lib/shop/phone';
 // Formulaire de contact : le MÊME schéma valide le navigateur (confort) et le serveur (vérité).
 // « Intelligent » : le champ exigé dépend des choix (WhatsApp → numéro ; e-mail → adresse ; commande → référence).
 
-const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f]/;
-const CONTROL_CHARACTERS_EXCEPT_NEWLINE = /[\u0000-\u0009\u000b-\u001f\u007f]/;
+// Caractères de contrôle, plus les « forçages de direction » Unicode (U+202A à U+202E, U+2066 à U+2069) : invisibles, ils servent à
+// faire lire un nom ou un message à l'envers dans la boîte de la vendeuse (usurpation d'affichage). Les marques simples U+200E / U+200F restent permises.
+const CONTROL_CHARACTERS = /[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/;
+const CONTROL_CHARACTERS_EXCEPT_NEWLINE = /[\u0000-\u0009\u000b-\u001f\u007f\u202a-\u202e\u2066-\u2069]/;
 const FORBIDDEN_CHARACTERS = 'Certains caractères ne sont pas autorisés.';
 const tooLong = (max: number) => `Maximum ${max} caractères.`;
 

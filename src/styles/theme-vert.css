@@ -83,7 +83,7 @@ html:has(.site-header) .curtain-close { color: #FFFFFF; border: 2px solid #FFFFF
 html:has(.site-header) .menu-item { color: #FFFFFF; }
 html:has(.site-header) .menu-item::after { color: #C9D2CC; }
 html:has(.site-header) .menu-item:hover .menu-item-label { color: #C9D2CC; }
-html:has(.site-header) .menu-social { color: #FFFFFF; border: 2px solid #FFFFFF; }
+html:has(.site-header) .menu-social { color: #FFFFFF; }
 html:has(.site-header) .hero-title-script { color: #C9D2CC; }
 html:has(.site-header) .marquee-dot { color: #C9D2CC; }
 html:has(.site-header) .hero-badge-bg { stroke: #FFFFFF; }

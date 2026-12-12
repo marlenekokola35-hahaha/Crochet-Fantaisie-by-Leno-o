@@ -1,0 +1,11 @@
+/* Logo de l'en-tête qui rejoint le pied de page (components/shop/FooterLogoDock.tsx, lib/shop/footer-dock.ts). Chargé en dernier.
+   Le script écrit : `transform` sur `.site-header .brand`, `--dock-fade` (0 = liens visibles, 1 = effacés) et `data-dock-hidden` sur l'en-tête. */
+
+/* Un seul logo : tant que le script tourne, celui du pied de page est invisible (sa place est réservée, le logo de l'en-tête s'y pose). */
+html.has-footer-dock .footer-logo img { opacity: 0; }
+
+html.has-footer-dock .site-header .brand { transform-origin: 50% 50%; }
+
+/* Les liens et boutons de l'en-tête s'effacent à l'arrivée au pied de page, qui reprend la navigation. */
+html.has-footer-dock .site-header :is(.header-links, .header-end, .menu-toggle, .mm-toggle) { opacity: calc(1 - var(--dock-fade, 0)); }
+html.has-footer-dock .site-header[data-dock-hidden='true'] :is(.header-links, .header-end, .menu-toggle, .mm-toggle) { visibility: hidden; pointer-events: none; }

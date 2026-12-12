@@ -16,6 +16,11 @@ Cette liste se fait **sur le téléphone de Leno'o** (le sien, pas un émulateur
 - [ ] Une deuxième demande sur les mêmes dates est refusée proprement (deux téléphones, au même moment).
 - [ ] Sans acompte, la demande **expire** à l'échéance du blocage et les dates redeviennent libres (voir §5).
 
+- [ ] **Contact (accueil, section en bas de page)** : le formulaire montre nom, WhatsApp ou e-mail, message, case de consentement. Envoi vide : quatre messages d'erreur d'un coup et le premier champ prend le curseur. Envoi correct : message de réussite, et le message arrive chez Leno'o (objet « Autre chose »).
+- [ ] Le lien « Contact » du menu et de l'en-tête descend à cette section (`/#contact`) ; il n'ouvre aucune page à part.
+- [ ] Menu du téléphone : le bouton à deux traits (à gauche) ouvre le panneau plein écran, devient une croix, le logo referme le menu et mène à l'accueil.
+- [ ] Première visite de la session : le loader s'affiche une fois (pas avec « réduire les animations »), puis plus.
+
 ## 2. Parcours de Leno'o (téléphone)
 - [ ] Connexion, « Aujourd'hui » : la demande apparaît dans « à traiter ».
 - [ ] Fiche réservation : message WhatsApp prérempli, paiement de l'acompte saisi, statut « Confirmée » calculé.
@@ -41,6 +46,9 @@ Pour chacune : titre unique, rien ne déborde à droite, boutons faciles à touc
 - [ ] Les **numéros de paiement ne figurent sur aucune page publique** (afficher le code source des six pages, chercher le numéro).
 - [ ] Aucune copie ni numéro de pièce d'identité n'est stocké.
 - [ ] Un export contient noms et téléphones : un fichier descend, une ligne `export.reservations` arrive au journal.
+
+- [ ] Formulaire de contact : limites 5 messages par 10 minutes et par connexion, 3 par heure et par numéro ou e-mail (le message refusé propose WhatsApp) ; plafond global de 25 messages par jour, tous visiteurs confondus, au-delà duquel le formulaire renvoie vers WhatsApp (vérifier aussi le compteur Resend de `/admin/infrastructure`).
+- [ ] Le champ caché `companyFax` ne se remplit jamais à la main (un envoi avec ce champ rempli affiche « Merci » mais n'envoie rien).
 
 ## 5. Tâches planifiées
 - [ ] `vercel.json` : l'entrée `/api/cron/reservations` toutes les 15 minutes est ajoutée aux `crons` existants.

@@ -3,7 +3,7 @@
  *
  *   ADMIN_EMAIL / ADMIN_PASSWORD   obligatoires : compte propriétaire (les mêmes variables que le serveur lit à la connexion).
  *                                  Anciens noms SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD acceptés si les nouveaux sont absents.
- *   ADMIN_NAME (ou SEED_ADMIN_NAME), SEED_STORE_NAME, SEED_SELLER_WHATSAPP   facultatifs
+ *   ADMIN_NAME (ou SEED_ADMIN_NAME), SEED_STORE_NAME, SEED_SELLER_WHATSAPP   facultatifs (WhatsApp : +225 07 09 06 25 50, la marque, par défaut)
  *   SEED_CONTACT_EMAIL, SEED_INSTAGRAM_URL, SEED_TIKTOK_URL, SEED_FACEBOOK_URL   facultatifs (landing, pied de page)
  *   Catalogue : `prisma/seed-data/dresses.ts` (robes réelles, aucune démonstration).
  *
@@ -11,6 +11,7 @@
  * et les sessions ouvertes sont fermées. Seul le hash bcrypt est enregistré en base.
  */
 import { PrismaClient, ZoneType } from '@prisma/client';
+import { BRAND_CONTACT } from '../src/content/teaser';
 import { readEnvAdminConfig, syncEnvAdmin } from '../src/server/auth/env-admin';
 import { CATALOG_DRESSES } from './seed-data/dresses';
 
@@ -24,6 +25,14 @@ const ABIDJAN_COMMUNES = [
 ];
 
 const PLACEHOLDER_WHATSAPP = 'À configurer';
+
+/**
+ * Numéro WhatsApp de la MARQUE (CDC D-42, 11 déc. 2026) : +225 07 09 06 25 50. Source unique : `BRAND_CONTACT.phone` (celui du héros de l'accueil),
+ * mis en forme lisible pour le réglage « WhatsApp » du back-office (il sert aussi aux contrats PDF et aux e-mails). Le numéro personnel
+ * enregistré avant le 12 déc. 2026 est remplacé UNE fois par la migration `20261212100000_brand_whatsapp` ; ensuite la vendeuse reste libre de
+ * le changer dans « Réglages » sans que chaque déploiement ne l'écrase.
+ */
+const BRAND_WHATSAPP = BRAND_CONTACT.phone.replace(/^(\+225)(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/, '$1 $2 $3 $4 $5 $6');
 
 /** Adresse https facultative : une valeur invalide fait échouer le seed plutôt que d'afficher un lien cassé. */
 function optionalUrl(name: string): string | null {
@@ -67,7 +76,7 @@ async function seedSettings(notificationEmail: string) {
     create: {
       id: 'singleton',
       storeName: process.env.SEED_STORE_NAME?.trim() || 'CROCHET FANTAISIE',
-      sellerWhatsApp: process.env.SEED_SELLER_WHATSAPP?.trim() || PLACEHOLDER_WHATSAPP,
+      sellerWhatsApp: process.env.SEED_SELLER_WHATSAPP?.trim() || BRAND_WHATSAPP,
       notificationEmail,
       contactEmail: process.env.SEED_CONTACT_EMAIL?.trim() || null,
       instagramUrl: optionalUrl('SEED_INSTAGRAM_URL'),
@@ -75,6 +84,8 @@ async function seedSettings(notificationEmail: string) {
       facebookUrl: optionalUrl('SEED_FACEBOOK_URL'),
     },
   });
+  // Réglage jamais renseigné (valeur provisoire d'une ancienne installation) : on met le numéro de la marque. Une valeur saisie par la vendeuse n'est jamais touchée.
+  await prisma.storeSettings.updateMany({ where: { id: 'singleton', sellerWhatsApp: PLACEHOLDER_WHATSAPP }, data: { sellerWhatsApp: BRAND_WHATSAPP } });
 }
 
 async function seedZones() {

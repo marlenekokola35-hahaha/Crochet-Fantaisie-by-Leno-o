@@ -85,11 +85,21 @@ export function ReservationModal({ dress, variantId, selection, onBooked, onStal
     keyRef.current = null;
   }, [signature]);
 
+  const startedTracked = useRef(false);
+  useEffect(() => {
+    if (!isOpen) startedTracked.current = false;
+  }, [isOpen]);
+
   // À chaque ouverture avec des dates : écran de formulaire, heure proposée. Nom, téléphone et adresse déjà saisis sont conservés.
   useEffect(() => {
     if (!isOpen || !pickupDay) return;
     const day = parseDay(pickupDay);
     if (!day) return;
+    // Une seule fois par ouverture (l'effet se rejoue quand l'heure ou les dates changent, formulaire ouvert).
+    if (!startedTracked.current) {
+      startedTracked.current = true;
+      trackStep('request_started');
+    }
     setCreated(null);
     setStatus('idle');
     setAlert(null);
@@ -195,9 +205,9 @@ export function ReservationModal({ dress, variantId, selection, onBooked, onStal
 
     // Demande enregistrée : la robe est bloquée. La confirmation (et le bouton WhatsApp) prend la place du formulaire.
     keyRef.current = null;
-    trackStep('request_sent');
     setStatus('done');
     setCreated(result.data);
+    trackStep('request_submitted');
     onBooked();
   }
 

@@ -2,8 +2,8 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { trackStep } from '@/lib/analytics/client';
 import { MODAL_HASHES } from '@/lib/constants/routes';
+import { trackStep } from '@/lib/analytics/client';
 import { liveOccupations, latestPickupInstant } from '@/lib/rental/availability';
 import { clickDay, EMPTY_SELECTION, isSelectionValid, pickupInstant, selectionEndDay, type CalendarContext, type Selection, type ViewedDay } from '@/lib/rental/calendar';
 import { formatDay, formatHour } from '@/lib/rental/format';
@@ -51,7 +51,8 @@ export function DressBooking(props: DressBookingProps) {
   const [sizeId, setSizeId] = useState(sizes[0]?.id ?? '');
   const [selection, setSelection] = useState<Selection>(EMPTY_SELECTION);
   const [viewed, setViewed] = useState<ViewedDay>(null);
-  const datesTracked = useRef(false);
+  // Analytique (lot G) : « dates choisies » une seule fois par choix (jour de retrait + nombre de journées), pas à chaque rendu.
+  const lastTrackedChoice = useRef('');
   const [cursor, setCursor] = useState({ year: earliestDay.getUTCFullYear(), monthIndex: earliestDay.getUTCMonth() });
 
   const size = sizes.find((candidate) => candidate.id === sizeId) ?? sizes[0] ?? null;
@@ -99,10 +100,13 @@ export function DressBooking(props: DressBookingProps) {
     const result = clickDay(selection, day, context);
     setSelection(result.selection);
     setViewed(result.viewed);
-    // Étape du parcours (sans date ni donnée) : la visiteuse a choisi une période complète ; une seule fois par chargement de la fiche.
-    if (!datesTracked.current && result.selection.startDay && selectionEndDay(result.selection)) {
-      datesTracked.current = true;
-      trackStep('dates_selected');
+    const chosen = result.selection;
+    if (chosen.startDay && selectionEndDay(chosen) && isSelectionValid(chosen, context)) {
+      const choice = `${chosen.startDay.toISOString()}|${chosen.slots}`;
+      if (choice !== lastTrackedChoice.current) {
+        lastTrackedChoice.current = choice;
+        trackStep('dates_selected');
+      }
     }
   }
 
@@ -196,7 +200,7 @@ export function DressBooking(props: DressBookingProps) {
             )}
             <p className="help-text">Estimation : les montants sont recalculés à la demande.</p>
             {amounts ? (
-              <button type="button" className="btn btn-block" onClick={() => openModal(MODAL_HASHES.reserve)}>
+              <button type="button" className="btn btn-block" data-track="reserve_request" onClick={() => openModal(MODAL_HASHES.reserve)}>
                 Demander cette réservation
               </button>
             ) : (

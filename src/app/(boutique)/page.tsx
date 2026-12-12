@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { JsonLd } from '@/components/shop/JsonLd';
 import '@/styles/scroll-video.css';
+import '@/styles/contact-minimal.css';
 import { AboutTeaser } from '@/components/landing/AboutTeaser';
 import { CollectionBlock } from '@/components/landing/CollectionBlock';
 import { FaqExtract } from '@/components/landing/FaqExtract';

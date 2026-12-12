@@ -5,7 +5,6 @@ import { MODAL_HASHES } from '@/lib/constants/routes';
 import type { MenuItem } from '@/lib/shop/menu';
 import type { SocialLink } from '@/lib/shop/socials';
 import { CurtainModal } from './CurtainModal';
-import { SocialIcon } from './SocialIcons';
 import { useModal } from './useModal';
 
 interface MenuModalProps {
@@ -15,8 +14,8 @@ interface MenuModalProps {
 }
 
 /**
- * Menu plein écran sur fond ivoire (CDC §17.1) : mécanisme commun des modals (CurtainModal), liens en grand,
- * icônes des réseaux en pied. Pas de panier en V1.
+ * Menu plein écran (CDC §17.1) : mécanisme commun des modals (CurtainModal), liens en grand,
+ * réseaux écrits en lettres en pied (WhatsApp, Instagram, TikTok, Facebook). Pas de panier en V1.
  */
 export function MenuModal({ storeName, items, socials }: MenuModalProps) {
   const { close } = useModal(MODAL_HASHES.menu);
@@ -39,8 +38,8 @@ export function MenuModal({ storeName, items, socials }: MenuModalProps) {
         <ul className="menu-socials" aria-label="Réseaux sociaux">
           {socials.map((social) => (
             <li key={social.name} data-rise="">
-              <a className="menu-social" href={social.href} aria-label={social.label} target="_blank" rel="noopener noreferrer" data-track="social_link">
-                <SocialIcon name={social.name} size={26} />
+              <a className="menu-social" href={social.href} target="_blank" rel="noopener noreferrer" data-track="social_link">
+                {social.label}
               </a>
             </li>
           ))}

@@ -66,6 +66,13 @@ describe('formulaire de contact : champs exigés selon les choix', () => {
     expect(contactInputSchema.parse(base({ message: 'Ligne 1\r\nLigne 2 du message' })).message).toBe('Ligne 1\nLigne 2 du message');
   });
 
+  it('les forçages de direction Unicode (affichage à l’envers) sont refusés dans le nom et le message', () => {
+    expect(errors(base({ name: 'Awa \u202eKoné' }))?.name?.[0]).toContain('caractères');
+    expect(errors(base({ message: 'Bonjour \u2066 ce message est piégé' }))?.message?.[0]).toContain('caractères');
+    // Les simples marques de direction restent permises (écriture mixte).
+    expect(contactInputSchema.parse(base({ name: 'Awa\u200e Koné' })).name).toContain('Awa');
+  });
+
   it('le consentement est obligatoire', () => {
     expect(errors(base({ consent: false }))?.consent?.[0]).toContain('Cochez la case');
     expect(errors(base({ consent: undefined }))?.consent).toBeDefined();

@@ -1,0 +1,18 @@
+CROCHET FANTAISIE — v0.18 (12 décembre 2026) : fusion de l'interface v0.16 + WhatsApp de la marque + réseaux en lettres + logo qui rejoint le pied de page
+Base : crochet-fantaisie.zip (v0.17). Ce zip ne contient que les fichiers créés ou modifiés ; il se copie à la racine du projet (aucune suppression à faire).
+
+1. FUSION v0.16 (crochet-fantaisie-v0_16-fichiers-modifies.zip), sans écraser le thème vert, l'en-tête fixe, le héros à logo ni l'analytique de la base :
+   transition de page SVG, loader de première visite, menu plein écran du téléphone (< 700 px), carrousel WebGL des robes (accueil + /photographes), logo WebP.
+   package.json + package-lock.json : ajoutent lenis et ogl au lock (sans eux, `npm ci` échouait). Lancer : npm install (met à jour node_modules).
+   NON repris : le lot G « analytique » du zip v0.16 (il entre en conflit avec celui de la base) ; voir docs/ETAT-DU-PROJET.md, section v0.18.
+
+2. WHATSAPP DE LA MARQUE = +225 07 09 06 25 50 : seed (prisma/seed.ts) + migration unique 20261212100000_brand_whatsapp (remplace le numéro personnel déjà en base
+   au prochain `prisma migrate deploy`, donc au prochain déploiement de production). Ensuite modifiable dans « Réglages ».
+
+3. RÉSEAUX EN LETTRES (WhatsApp, Instagram, TikTok, Facebook, E-mail) : pied de page, menu à rideaux, menu du téléphone.
+
+4. LOGO QUI REJOINT LE PIED DE PAGE : le logo de l'en-tête quitte l'en-tête, glisse à gauche jusqu'à l'emplacement du logo du pied de page ; les liens de l'en-tête disparaissent à l'arrivée.
+
+FICHIERS : voir la liste du zip. Nouveaux : FooterLogoDock.tsx, lib/shop/footer-dock.ts, styles/footer-dock.css, MobileMenu*.tsx, FirstLoadLoader.tsx, WebglShowcase.tsx, DressShowcase.tsx,
+lib/webgl/flex-carousel.ts, la migration, et 9 tests.
+Vérifié : vitest complet (mêmes 46 échecs qu'avant, +43 tests verts), tsc (aucune erreur nouvelle). NON vérifié : rendu navigateur, next build, migration sur une vraie base.

@@ -87,6 +87,45 @@ describe('POST /api/v1/contact', () => {
     expect(sendContactMessage).not.toHaveBeenCalled();
   });
 
+  it('429 : plafond journalier tous visiteurs atteint (protège le quota Resend), message qui renvoie vers WhatsApp', async () => {
+    consumeRateLimit
+      .mockResolvedValueOnce({ allowed: true, retryAfterSeconds: 0 })
+      .mockResolvedValueOnce({ allowed: true, retryAfterSeconds: 0 })
+      .mockResolvedValueOnce({ allowed: false, retryAfterSeconds: 40_000 });
+    const post = await loadPost();
+    const { response, json } = await call(post, request(validBody()));
+    expect(response.status).toBe(429);
+    expect(json.error.code).toBe('RATE_LIMITED');
+    expect(json.error.message).toContain('WhatsApp');
+    expect(json.error.message).not.toContain('quelques minutes');
+    expect(consumeRateLimit.mock.calls[2]![0]).toBe('contact:global');
+    expect(sendContactMessage).not.toHaveBeenCalled();
+  });
+
+  it('le plafond journalier ne compte que les messages valides : champ piège et saisie refusée ne l’usent pas', async () => {
+    const post = await loadPost();
+    await call(post, request(validBody({ companyFax: 'http://spam.example' })));
+    await call(post, request(validBody({ message: '' })));
+    const keys = consumeRateLimit.mock.calls.map((callArgs) => String(callArgs[0]));
+    expect(keys).toHaveLength(2); // une limite par adresse IP pour chacune des deux requêtes, rien d'autre
+    expect(keys.every((key) => key.startsWith('contact:ip:'))).toBe(true);
+    await call(post, request(validBody()));
+    expect(consumeRateLimit.mock.calls.map((callArgs) => String(callArgs[0])).filter((key) => key === 'contact:global')).toHaveLength(1);
+  });
+
+  it('une requête venue d’un autre site est refusée avant tout envoi', async () => {
+    const post = await loadPost();
+    const foreign = new Request('http://localhost/api/v1/contact', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', origin: 'https://autre-site.example', host: 'localhost', 'x-forwarded-for': IP },
+      body: JSON.stringify(validBody()),
+    });
+    const { response, json } = await call(post, foreign);
+    expect(response.status).toBe(403);
+    expect(json.error.code).toBe('INVALID_ORIGIN');
+    expect(sendContactMessage).not.toHaveBeenCalled();
+  });
+
   it('503 : formulaire désactivé par l’interrupteur', async () => {
     const post = await loadPost(false);
     const { response, json } = await call(post, request(validBody()));

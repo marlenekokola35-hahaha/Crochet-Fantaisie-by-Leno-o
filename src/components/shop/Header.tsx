@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { MenuItem } from '@/lib/shop/menu';
 import { MODAL_HASHES, PUBLIC_ROUTES } from '@/lib/constants/routes';
 import { HeaderScrollState } from './HeaderScrollState';
+import { MobileMenuToggle } from './MobileMenuToggle';
 import { ModalLink } from './ModalLink';
 
 function MenuIcon() {
@@ -29,6 +30,7 @@ export function Header({ storeName, links, reservationHref }: { storeName: strin
         <ModalLink hash={MODAL_HASHES.menu} className="header-icon-btn menu-toggle" aria-label="Ouvrir le menu" data-track="header_menu">
           <MenuIcon />
         </ModalLink>
+        <MobileMenuToggle />
         <nav className="header-nav" aria-label="Navigation principale">
           <ul className="header-links header-links--start">
             {start.map((link) => (
@@ -37,7 +39,7 @@ export function Header({ storeName, links, reservationHref }: { storeName: strin
               </li>
             ))}
           </ul>
-          <Link href={PUBLIC_ROUTES.home} className="brand" aria-label={`${storeName} — accueil`} data-track="header_logo">
+          <Link href={PUBLIC_ROUTES.home} className="brand" aria-label={`${storeName} — accueil`} data-mm-close="" data-track="header_logo">
             {/* Monogramme sans fond (or seul), dérivé de public/brand/icon-512.png. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/logo-mark-transparent.png" alt="" className="brand-logo" width={176} height={176} />

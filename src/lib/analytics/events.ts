@@ -2,16 +2,27 @@
 // LISTES FERMÉES : le serveur refuse tout type d'événement et tout identifiant de bouton absent d'ici. Rien de libre
 // (pas de texte saisi, pas de montant, pas de donnée client) ne peut donc être enregistré par ce canal.
 
-/** Événements du parcours de réservation (sans montant ni donnée de cliente, sans lien avec une réservation) : robe vue, dates choisies, demande envoyée. */
-export const FUNNEL_EVENTS = ['dress_view', 'dates_selected', 'request_sent'] as const;
+/**
+ * Étapes du parcours de LOCATION, dans l'ordre (lot G) : fiche robe vue, dates choisies, formulaire de demande ouvert,
+ * demande envoyée, acompte payé en ligne. Sans montant ni donnée de cliente, sans lien avec une réservation : l'événement
+ * dit seulement « une étape a eu lieu dans ce navigateur ».
+ */
+export const FUNNEL_EVENTS = ['dress_view', 'dates_selected', 'request_started', 'request_submitted', 'deposit_paid'] as const;
 
-/** `scene` : avancement de la scène vidéo « atelier » de l'accueil (identifiant dans SCENE_TARGETS). */
-export const TRACK_EVENT_TYPES = ['page_view', 'click', 'heartbeat', 'scene', ...FUNNEL_EVENTS] as const;
+/** Autres gestes mesurés (hors parcours) : lecture d'une vidéo (émis par le lot D, vidéos et liens). */
+export const ENGAGEMENT_EVENTS = ['video_play'] as const;
+
+/** Tout ce qu'un composant peut signaler avec `trackStep`. */
+export const STEP_EVENTS = [...FUNNEL_EVENTS, ...ENGAGEMENT_EVENTS] as const;
+
+/** `scene` : avancement de la scène vidéo « atelier » de l'accueil (identifiant dans SCENE_TARGETS ; signalé avec `trackScene`). */
+export const TRACK_EVENT_TYPES = ['page_view', 'click', 'heartbeat', 'scene', ...STEP_EVENTS] as const;
 export type TrackEventType = (typeof TRACK_EVENT_TYPES)[number];
 export type FunnelEvent = (typeof FUNNEL_EVENTS)[number];
+export type StepEvent = (typeof STEP_EVENTS)[number];
 
 /** Types enregistrés en base (la visite s'ouvre côté serveur ; le signal d'activité ne crée pas de ligne). */
-export const STORED_EVENT_TYPES = ['visit_start', 'page_view', 'click', 'scene', ...FUNNEL_EVENTS] as const;
+export const STORED_EVENT_TYPES = ['visit_start', 'page_view', 'click', 'scene', ...STEP_EVENTS] as const;
 export type StoredEventType = (typeof STORED_EVENT_TYPES)[number];
 
 /** Boutons et liens du site public suivis : l'attribut `data-track="…"` doit porter l'une de ces valeurs. */
@@ -33,6 +44,8 @@ export const TRACK_TARGETS = [
   'whatsapp_footer',
   'whatsapp_contact',
   'whatsapp_reservation',
+  'carousel_dress',
+  'reserve_request',
   'footer_link',
   'social_link',
 ] as const;
@@ -60,6 +73,8 @@ export const TARGET_LABELS: Record<TrackTarget, string> = {
   hero_whatsapp: 'Bouton WhatsApp (accueil)',
   collection_link: 'Lien « Voir toute la collection »',
   dress_card: 'Carte d’une robe',
+  carousel_dress: 'Robe du carrousel',
+  reserve_request: 'Bouton « Demander cette réservation »',
   slider_prev: 'Curseur des robes : Précédente',
   slider_next: 'Curseur des robes : Suivante',
   about_link: 'Lien « Lire son histoire » (À propos)',
@@ -86,7 +101,10 @@ export const EVENT_LABELS: Record<StoredEventType, string> = {
   scene: 'Scène vidéo « atelier »',
   dress_view: 'Fiche robe vue',
   dates_selected: 'Dates choisies',
-  request_sent: 'Demande de réservation envoyée',
+  request_started: 'Formulaire de demande ouvert',
+  request_submitted: 'Demande envoyée',
+  deposit_paid: 'Acompte payé en ligne',
+  video_play: 'Vidéo lue',
 };
 
 export const TRACK_API_PATH = '/api/v1/track';
@@ -104,5 +122,5 @@ export const TRACK_LIMITS = { path: 200, utm: 40, referrerHost: 80, heartbeatMax
 export const TRACK_RATE_LIMIT = { limit: 300, windowSeconds: 600 } as const;
 export const TRACK_BODY_MAX_BYTES = 2_000;
 
-/** Pages jamais mesurées : back-office, API, commande et confirmation (cahier §7.6). */
-export const NEVER_TRACKED_PREFIXES = ['/admin', '/api', '/commande'] as const;
+/** Pages jamais mesurées : back-office, API, commande, réservation et confirmation de demande (elle porte la référence LOC-…). */
+export const NEVER_TRACKED_PREFIXES = ['/admin', '/api', '/commande', '/reservation'] as const;

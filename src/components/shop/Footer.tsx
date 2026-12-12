@@ -4,27 +4,27 @@ import { hasContactChannels } from '@/lib/shop/contact';
 import { buildSocialLinks } from '@/lib/shop/socials';
 import type { PublicSettings } from '@/server/services/catalog.queries';
 import { FooterCredit } from './FooterCredit';
-import { SocialIcon, type SocialIconName } from './SocialIcons';
 
 const SIGNATURE = 'Robe événementielle à Bouaké';
 
-interface FooterIcon {
-  name: SocialIconName;
+interface FooterContact {
+  name: 'whatsapp' | 'instagram' | 'tiktok' | 'facebook' | 'mail';
+  /** Texte affiché (et nom accessible du lien) : les réseaux s'écrivent en lettres, plus d'icônes (12 déc. 2026). */
   label: string;
   href: string;
 }
 
 /**
  * Pied de page (CDC §17.2) en deux parties, sur le vert du logo :
- *  1. logo, signature et contact (icônes) · informations (légal, crédits, à propos) · navigation ;
+ *  1. logo, signature et contact (réseaux écrits en lettres : WhatsApp, Instagram, TikTok, Facebook, e-mail) · informations (légal, crédits, à propos) · navigation ;
  *  2. le nom de la marque en grand (filigrane) et le crédit « Créé par AKATech Studio ».
- * Une icône n'apparaît que si son lien est configuré : aucun lien fabriqué.
+ * Un réseau n'apparaît que si son lien est configuré : aucun lien fabriqué. Le logo est l'emplacement où se pose le logo de l'en-tête (FooterLogoDock).
  */
 export function Footer({ settings, reservationEnabled }: { settings: PublicSettings; reservationEnabled: boolean }) {
   const { storeName } = settings;
-  const icons: FooterIcon[] = [
+  const contacts: FooterContact[] = [
     ...buildSocialLinks(settings),
-    ...(settings.contactEmail ? [{ name: 'mail' as const, label: 'Nous écrire par e-mail', href: `mailto:${settings.contactEmail}` }] : []),
+    ...(settings.contactEmail ? [{ name: 'mail' as const, label: 'E-mail', href: `mailto:${settings.contactEmail}` }] : []),
   ];
   const showContact = hasContactChannels(settings);
 
@@ -37,11 +37,11 @@ export function Footer({ settings, reservationEnabled }: { settings: PublicSetti
             <img src="/brand/logo-mark-transparent.png" alt={storeName} width={176} height={176} loading="lazy" />
           </Link>
           <p className="footer-signature">{SIGNATURE}</p>
-          {icons.length > 0 && (
-            <nav className="footer-icons" aria-label="Nous joindre">
-              {icons.map((icon) => (
-                <a key={icon.name} href={icon.href} aria-label={icon.label} data-track={icon.name === 'whatsapp' ? 'whatsapp_footer' : 'social_link'} {...(icon.name === 'mail' ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
-                  <SocialIcon name={icon.name} size={22} />
+          {contacts.length > 0 && (
+            <nav className="footer-socials" aria-label="Nous joindre">
+              {contacts.map((contact) => (
+                <a key={contact.name} href={contact.href} data-track={contact.name === 'whatsapp' ? 'whatsapp_footer' : 'social_link'} {...(contact.name === 'mail' ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
+                  {contact.label}
                 </a>
               ))}
             </nav>
