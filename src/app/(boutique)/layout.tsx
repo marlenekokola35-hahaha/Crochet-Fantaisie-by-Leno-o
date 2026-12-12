@@ -11,6 +11,7 @@ import { PageTransition } from '@/components/shop/PageTransition';
 import { HOME_ANALYTICS_ENABLED, RESERVATION_ENABLED } from '@/lib/constants/features';
 import { hasContactChannels } from '@/lib/shop/contact';
 import { buildHeaderLinks, buildMenuItems } from '@/lib/shop/menu';
+import { tryNormalizeSiteUrl } from '@/lib/shop/seo';
 import { buildSocialLinks } from '@/lib/shop/socials';
 import { getPublicSettings } from '@/server/services/catalog.queries';
 import '@/styles/shop.css';
@@ -25,7 +26,8 @@ import '@/styles/theme-vert.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPublicSettings();
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  // Adresse normalisée (protocole ajouté si absent) : un `new URL` sur la valeur brute fait échouer le prérendu de toutes les pages.
+  const siteUrl = tryNormalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
   return {
     ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
     title: { default: SEO.home.title, template: `%s – ${settings.storeName}` },

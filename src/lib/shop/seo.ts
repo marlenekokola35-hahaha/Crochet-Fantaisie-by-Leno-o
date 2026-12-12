@@ -18,11 +18,31 @@ export function normalizeSiteUrl(siteUrl: string): string {
   return parsed.origin;
 }
 
-/** Adresse absolue, ou null si l'adresse du site n'est pas configurée (on n'invente pas de domaine). */
-export function absoluteUrl(path: string, siteUrl: string | undefined = process.env.NEXT_PUBLIC_SITE_URL): string | null {
-  if (!siteUrl) return null;
-  return new URL(path, `${normalizeSiteUrl(siteUrl)}/`).toString();
+/**
+ * Version tolérante de `normalizeSiteUrl` : null si l'adresse est absente, vide ou inutilisable. Ne lève jamais.
+ * À utiliser partout où l'on LIT `NEXT_PUBLIC_SITE_URL` : une valeur saisie sans protocole (« exemple.com ») ou mal formée
+ * ne doit jamais faire échouer le build (un `new URL('exemple.com')` brut fait planter le prérendu de toutes les pages).
+ */
+export function tryNormalizeSiteUrl(siteUrl: string | null | undefined): string | null {
+  if (!siteUrl || !siteUrl.trim()) return null;
+  try {
+    return normalizeSiteUrl(siteUrl);
+  } catch {
+    return null;
+  }
 }
 
-export function siteBaseUrl(siteUrl: string | undefined = process.env.NEXT_PUBLIC_SITE_URL, nodeEnv: string | undefined = process.env.NODE_ENV): string | null { if (siteUrl) return normalizeSiteUrl(siteUrl); return nodeEnv === 'production' ? null : 'http://localhost:3000'; }
+/** Adresse absolue, ou null si l'adresse du site n'est pas configurée (on n'invente pas de domaine). */
+export function absoluteUrl(path: string, siteUrl: string | undefined = process.env.NEXT_PUBLIC_SITE_URL): string | null {
+  const base = tryNormalizeSiteUrl(siteUrl);
+  if (!base) return null;
+  return new URL(path, `${base}/`).toString();
+}
+
+/** Origine du site (sans « / » final). Adresse absente ou inutilisable : null en production, repli local ailleurs. */
+export function siteBaseUrl(siteUrl: string | undefined = process.env.NEXT_PUBLIC_SITE_URL, nodeEnv: string | undefined = process.env.NODE_ENV): string | null {
+  const configured = tryNormalizeSiteUrl(siteUrl);
+  if (configured) return configured;
+  return nodeEnv === 'production' ? null : 'http://localhost:3000';
+}
 export function googleVerificationToken(value: string | undefined): string | null { return value && /^[A-Za-z0-9_-]{10,100}$/.test(value) ? value : null; }

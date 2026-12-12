@@ -15,6 +15,7 @@ import {
   type ReservationEmailType,
 } from '@/lib/rental/reservation-emails';
 import { formatPhoneDisplay } from '@/lib/shop/phone';
+import { tryNormalizeSiteUrl } from '@/lib/shop/seo';
 import { whatsappLink } from '@/lib/shop/whatsapp';
 import { prisma } from '@/server/db';
 import type { EmailContent } from '@/server/services/email-templates';
@@ -58,7 +59,7 @@ const EMAIL_SELECT = {
 
 /** Lien absolu vers une page du site ; null sans NEXT_PUBLIC_SITE_URL (pas de lien plutôt qu'un lien faux). Lecture directe, comme l'alerte de surveillance. */
 function siteLink(path: string): string | null {
-  const site = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  const site = tryNormalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
   if (!site) return null;
   try {
     return new URL(path, site).toString();

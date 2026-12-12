@@ -271,6 +271,18 @@ describe('référencement des pages de contenu', () => {
     expect(contentSiteUrl()).toBe('https://crochetfantaisie.com');
     if (previous !== undefined) process.env.NEXT_PUBLIC_SITE_URL = previous;
   });
+
+  it('adresse saisie sans protocole : https:// ajouté ; variable vide ou inutilisable : domaine prévu', () => {
+    const previous = process.env.NEXT_PUBLIC_SITE_URL;
+    process.env.NEXT_PUBLIC_SITE_URL = 'by-leno-o.vercel.app';
+    expect(contentSiteUrl()).toBe('https://by-leno-o.vercel.app');
+    process.env.NEXT_PUBLIC_SITE_URL = '';
+    expect(contentSiteUrl()).toBe('https://crochetfantaisie.com');
+    process.env.NEXT_PUBLIC_SITE_URL = 'ftp://exemple.test';
+    expect(contentSiteUrl()).toBe('https://crochetfantaisie.com');
+    if (previous === undefined) delete process.env.NEXT_PUBLIC_SITE_URL;
+    else process.env.NEXT_PUBLIC_SITE_URL = previous;
+  });
 });
 
 describe('données structurées', () => {

@@ -1,6 +1,7 @@
 // Pages de contenu de l'étape 8 : adresse, titre, description, place dans le menu et le pied de page. Une seule liste, lue par les pages (métadonnées),
 // par le plan du site (`sitemap.ts`), par le menu et par le pied de page : une page ne peut plus être dans le menu sans être dans le plan du site.
 // Recherche visée : « location robe Bouaké » et variantes (CDC §11). Titres : 60 caractères au plus ; descriptions : 160 au plus (un test le vérifie).
+import { tryNormalizeSiteUrl } from '@/lib/shop/seo';
 
 export interface ContentPage {
   path: string;
@@ -98,4 +99,4 @@ export function contentSitemapEntries(siteUrl: string, lastModified: Date): Arra
 export const contentLinks = (): Array<{ href: string; label: string }> => CONTENT_PAGES.map((page) => ({ href: page.path, label: page.label }));
 
 /** Adresse publique du site, sans barre finale : `NEXT_PUBLIC_SITE_URL` (déjà utilisée par le plan du site), sinon le domaine prévu (D-30). */
-export const contentSiteUrl = (): string => (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://crochetfantaisie.com').replace(/\/+$/, '');
+export const contentSiteUrl = (): string => tryNormalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL) ?? 'https://crochetfantaisie.com';

@@ -6,6 +6,7 @@ import { formatUsage } from '@/lib/monitoring/format';
 import { displayPercent, parseAlertDedupeKey, usagePercent } from '@/lib/monitoring/levels';
 import { limitFor, metricDefinition, SERVICE_SHORT_LABELS } from '@/lib/monitoring/metrics';
 import { isReservationEmailType } from '@/lib/rental/reservation-emails';
+import { tryNormalizeSiteUrl } from '@/lib/shop/seo';
 import { prisma } from '@/server/db';
 import { createResendTransport, getEmailConfig, EmailSendError, scrubError, type EmailConfig, type EmailTransport, type OutgoingEmail } from '@/server/integrations/resend';
 import { renderReceiptPdf } from '@/server/integrations/pdf';
@@ -84,7 +85,7 @@ interface ComposedEmail extends EmailContent {
 /** Page Infrastructure du back-office, pour le lien de l'alerte de surveillance ; null sans NEXT_PUBLIC_SITE_URL (pas de lien). */
 function adminInfrastructureUrl(): string | null {
   // Lecture directe : le lien ne doit pas dépendre de la validité des AUTRES variables d'environnement (comme `getEmailConfig`).
-  const site = process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  const site = tryNormalizeSiteUrl(process.env.NEXT_PUBLIC_SITE_URL);
   if (!site) return null;
   try {
     return new URL(MONITORING_PATH, site).toString();
