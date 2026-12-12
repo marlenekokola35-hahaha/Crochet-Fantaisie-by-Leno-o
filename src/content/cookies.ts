@@ -28,7 +28,9 @@ export const COOKIES_INTRO =
 export const CONSENT_ACCEPT_LABEL = 'Accepter';
 export const CONSENT_REFUSE_LABEL = 'Refuser';
 export const CONSENT_LEARN_MORE_LABEL = 'En savoir plus sur les cookies';
-export const CONSENT_PREFERENCES_LABEL = 'Voir les préférences';
+export const CONSENT_PREFERENCES_LABEL = 'Gérer mes préférences';
+export const CONSENT_BANNER_TITLE = 'Préférences cookies';
+export const CONSENT_MORE_LABEL = 'En savoir plus';
 export const CONSENT_BANNER_LABEL = 'Mesure d’audience et cookies';
 
 export function bannerText(homeAnalytics: boolean): string {

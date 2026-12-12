@@ -18,7 +18,10 @@ vi.mock('next/link', () => ({
   ),
 }));
 const settingsMock = vi.hoisted(() => ({ value: null as unknown }));
-vi.mock('@/server/services/catalog.queries', () => ({ getPublicSettings: async () => settingsMock.value }));
+vi.mock('@/server/services/catalog.queries', () => ({
+  getPublicSettings: async () => settingsMock.value,
+  getLegalIdentity: async () => ({ legalName: null, address: null }),
+}));
 
 const { CookieBanner } = await import('@/components/shop/CookieBanner');
 const { CookieChoice } = await import('@/components/shop/CookieChoice');
@@ -47,6 +50,9 @@ describe('bannière de consentement', () => {
     const buttons = [...html.matchAll(/<button type="button" class="([^"]*)"[^>]*>([^<]*)<\/button>/g)];
     expect(buttons.map((match) => match[2])).toEqual(['Accepter', 'Refuser']);
     expect(buttons[0]?.[1]).toBe(buttons[1]?.[1]); // exactement le même style
+    expect(html).toContain('Préférences cookies');
+    expect(html).toContain('Gérer mes préférences');
+    expect(html).toContain('href="/politique-de-confidentialite"');
   });
 
   it('ne s’affiche pas pendant le rendu serveur (« pending »), après un choix, ni sur /cookies', () => {

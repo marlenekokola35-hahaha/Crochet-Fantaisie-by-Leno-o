@@ -5,7 +5,7 @@ import { LEGAL_DETAILS } from '@/content/legal-details';
 import { LEGAL_LAST_UPDATED, PRIVACY_TEXTS_VALIDATED, PROVISIONAL_NOTICE } from '@/content/legal-status';
 import { PUBLIC_ROUTES } from '@/lib/constants/routes';
 import type { ContactSettings } from '@/lib/shop/contact';
-import { SwashTitle } from '@/components/shop/SwashText';
+import { LegalHeader } from '@/components/shop/LegalHeader';
 
 /** Moyens de contact CONFIRMÉS dans les paramètres : jamais inventés (cahier RM-42). */
 function ContactLines({ settings }: { settings: Pick<ContactSettings, 'whatsappLink' | 'contactEmail'> }) {
@@ -62,7 +62,7 @@ function IdentityLines({ identity }: { identity: LegalIdentityProps }) {
   );
 }
 
-/** Page de texte légal : titre, bandeau « provisoire » tant que le texte n'est pas validé, sections. */
+/** Page de texte légal : entête (date, titre, introduction, bandeau « provisoire » tant que le texte n'est pas validé), puis les sections. */
 export function LegalDocument({
   title,
   intro,
@@ -77,43 +77,47 @@ export function LegalDocument({
   settings: Pick<ContactSettings, 'whatsappLink' | 'contactEmail'>;
   /** Nécessaire pour les sections qui affichent l'identité du vendeur (`showIdentity`). */
   identity?: LegalIdentityProps;
-  /** Affiché entre l'introduction et les sections (ex. le choix de consentement). */
+  /** Affiché entre l'entête et les sections (ex. le choix de consentement). */
   children?: ReactNode;
 }) {
   return (
-    <div className="container page-narrow legal-document">
-      <h1><SwashTitle text={title} /></h1>
-      {!PRIVACY_TEXTS_VALIDATED && <p className="legal-notice" role="note">{PROVISIONAL_NOTICE}</p>}
-      <p>{intro}</p>
-      <p className="help-text">Dernière mise à jour : {LEGAL_LAST_UPDATED}.</p>
-      {children}
-      {sections.map((section) => (
-        <section key={section.id} aria-labelledby={`section-${section.id}`}>
-          <h2 id={`section-${section.id}`}><SwashTitle text={section.title} /></h2>
-          {section.paragraphs.map((paragraph) => (
-            <p key={paragraph}>{paragraph}</p>
-          ))}
-          {section.items && (
-            <ul>
-              {section.items.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-          )}
-          {section.showIdentity && identity && <IdentityLines identity={identity} />}
-          {section.showContact && <ContactLines settings={settings} />}
-          {section.link && (
-            <p>
-              <Link href={section.link.href}>{section.link.label}</Link>
-            </p>
-          )}
-        </section>
-      ))}
-      <p>
-        <Link className="btn" href={PUBLIC_ROUTES.home}>
-          Retour à l’accueil
-        </Link>
-      </p>
+    <div className="legal-page">
+      <LegalHeader
+        kicker={`Dernière mise à jour le ${LEGAL_LAST_UPDATED}`}
+        title={title}
+        intro={intro}
+        notice={PRIVACY_TEXTS_VALIDATED ? undefined : PROVISIONAL_NOTICE}
+      />
+      <div className="legal-body">
+        {children}
+        {sections.map((section) => (
+          <section key={section.id} aria-labelledby={`section-${section.id}`}>
+            <h2 id={`section-${section.id}`}>{section.title}</h2>
+            {section.paragraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+            {section.items && (
+              <ul>
+                {section.items.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            )}
+            {section.showIdentity && identity && <IdentityLines identity={identity} />}
+            {section.showContact && <ContactLines settings={settings} />}
+            {section.link && (
+              <p>
+                <Link href={section.link.href}>{section.link.label}</Link>
+              </p>
+            )}
+          </section>
+        ))}
+        <p className="legal-body__back">
+          <Link className="btn" href={PUBLIC_ROUTES.home}>
+            Retour à l’accueil
+          </Link>
+        </p>
+      </div>
     </div>
   );
 }

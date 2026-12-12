@@ -5,6 +5,8 @@ import { usePathname } from 'next/navigation';
 import {
   CONSENT_ACCEPT_LABEL,
   CONSENT_BANNER_LABEL,
+  CONSENT_BANNER_TITLE,
+  CONSENT_MORE_LABEL,
   CONSENT_PREFERENCES_LABEL,
   CONSENT_REFUSE_LABEL,
   bannerText,
@@ -15,9 +17,10 @@ import { useConsent } from './useConsent';
 
 /**
  * Bannière de consentement à la mesure d'audience (P-44). Elle ne bloque rien : le site reste utilisable, le panier et la
- * commande aussi. « Accepter » et « Refuser » ont exactement le même poids visuel ; « Voir les préférences » mène à /cookies. Panneau qui monte du bas (CDC §4.8). Elle n'apparaît que lorsqu'aucun
- * choix n'est enregistré (jamais pendant le rendu serveur : le HTML statique est identique pour tous), et pas sur
- * /cookies, où le choix se fait déjà.
+ * commande aussi. « Accepter » et « Refuser » ont exactement le même poids visuel (même classe, même taille, côte à côte) ;
+ * « Gérer mes préférences » mène à /cookies, « En savoir plus » à la politique de confidentialité. Petite carte flottante
+ * (en bas à gauche sur ordinateur, en bas de l'écran sur téléphone). Elle n'apparaît que lorsqu'aucun choix n'est enregistré
+ * (jamais pendant le rendu serveur : le HTML statique est identique pour tous), et pas sur /cookies, où le choix se fait déjà.
  */
 export function CookieBanner({ homeAnalytics }: { homeAnalytics: boolean }) {
   const state = useConsent();
@@ -33,24 +36,23 @@ export function CookieBanner({ homeAnalytics }: { homeAnalytics: boolean }) {
   return (
     <section className="cookie-banner" aria-label={CONSENT_BANNER_LABEL}>
       <div className="cookie-banner-inner">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="cookie-banner-logo" src="/brand/logo-mark-transparent.png" alt="" width={40} height={40} />
+        <h2 className="cookie-banner-title">{CONSENT_BANNER_TITLE}</h2>
         <p>{bannerText(homeAnalytics)}</p>
         <div className="cookie-banner-actions">
           <button type="button" className="btn" onClick={() => choose('granted')}>
             {CONSENT_ACCEPT_LABEL}
           </button>
-          <button type="button" className="btn btn-outline" onClick={() => choose('denied')}>
+          <button type="button" className="btn" onClick={() => choose('denied')}>
             {CONSENT_REFUSE_LABEL}
           </button>
-          <Link className="btn btn-outline" href={PUBLIC_ROUTES.cookies}>
+          <Link className="btn btn-outline cookie-banner-manage" href={PUBLIC_ROUTES.cookies}>
             {CONSENT_PREFERENCES_LABEL}
           </Link>
         </div>
-        <p className="cookie-banner-legal">
-          <Link href={PUBLIC_ROUTES.legalNotice}>Mentions légales</Link>
-          <Link href={PUBLIC_ROUTES.privacy}>Politique de confidentialité</Link>
-        </p>
+        <Link className="cookie-banner-more" href={PUBLIC_ROUTES.privacy}>
+          {CONSENT_MORE_LABEL}
+          <span aria-hidden="true">→</span>
+        </Link>
       </div>
     </section>
   );

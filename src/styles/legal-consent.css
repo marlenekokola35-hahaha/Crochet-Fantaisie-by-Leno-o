@@ -1,0 +1,94 @@
+/* Bannière cookies (petite carte flottante) et pages légales / Crédits (grand titre en capitales, sections lisibles).
+   Chargé EN DERNIER (après theme-vert.css) : à spécificité égale, ces règles remplacent celles du thème.
+   Palette du thème vert : fond #0C2014, carte #143524, texte blanc, gris clair #C9D2CC, or #C5A15B. */
+
+/* ======================= Bannière cookies ======================= */
+html:has(.site-header) .cookie-banner {
+  position: fixed; z-index: 60;
+  inset: auto 0.75rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
+  width: auto; max-width: none; margin: 0; padding: 1.5rem 1.5rem 1.25rem;
+  border: 1px solid rgb(197 161 91 / 0.55); border-radius: 0.875rem;
+  background: #143524; color: #FFFFFF;
+  box-shadow: 0 1.25rem 3rem rgb(0 0 0 / 0.5);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.site-header) .cookie-banner { animation: cookie-banner-in 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+}
+@keyframes cookie-banner-in { from { opacity: 0; transform: translateY(1.25rem); } to { opacity: 1; transform: none; } }
+@media (min-width: 48rem) {
+  html:has(.site-header) .cookie-banner { inset: auto auto 1.5rem 1.5rem; width: 26rem; }
+}
+html:has(.site-header) .cookie-banner-inner { display: grid; gap: 1rem; max-width: none; margin: 0; }
+html:has(.site-header) .cookie-banner-title {
+  margin: 0; font-family: var(--font-title); font-weight: 400; font-size: clamp(1.5rem, 6vw, 1.875rem);
+  line-height: 1.05; letter-spacing: 0.04em; text-transform: uppercase; color: #FFFFFF;
+}
+html:has(.site-header) .cookie-banner p { margin: 0; font-size: 0.875rem; line-height: 1.55; color: #E4EAE6; }
+html:has(.site-header) .cookie-banner-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.625rem; }
+html:has(.site-header) .cookie-banner-actions .btn {
+  width: 100%; min-height: 2.75rem; padding: 0 1rem; justify-content: center; text-align: center;
+  font-size: 0.6875rem; letter-spacing: 0.14em;
+}
+html:has(.site-header) .cookie-banner-manage { grid-column: 1 / -1; }
+html:has(.site-header) .cookie-banner-more {
+  justify-self: start; display: inline-flex; align-items: center; gap: 0.5rem; min-height: var(--tap-target);
+  font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none; color: #C5A15B;
+}
+html:has(.site-header) .cookie-banner-more:hover { color: #FFFFFF; }
+html:has(.site-header) .cookie-banner-more span { font-size: 1.15em; letter-spacing: 0; line-height: 1; transition: transform 0.2s ease; }
+html:has(.site-header) .cookie-banner-more:hover span { transform: translateX(0.25rem); }
+
+/* ======================= Entête des pages légales et Crédits ======================= */
+html:has(.site-header) .legal-page { padding-inline: var(--gutter); padding-bottom: clamp(3rem, 8vw, 6rem); }
+html:has(.site-header) .legal-hero {
+  display: grid; justify-items: center; gap: clamp(1.25rem, 2.4vw, 2rem); text-align: center;
+  padding-block: clamp(2.5rem, 7vw, 6rem) clamp(2.5rem, 6vw, 5rem);
+}
+html:has(.site-header) .legal-hero__kicker {
+  margin: 0; font-family: var(--font-body); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: #C9D2CC;
+}
+/* Même poids que la règle des titres du thème (h1 de main#contenu), plus une classe : celle-ci gagne. */
+html:has(.site-header) main#contenu .legal-page .legal-hero h1.legal-hero__title {
+  margin: 0; max-width: 100%; font-family: var(--font-title); font-weight: 400; font-size: clamp(1.75rem, 7vw, 6rem);
+  line-height: 1.02; letter-spacing: 0.01em; text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; color: #FFFFFF;
+}
+html:has(.site-header) .legal-hero__accent { font-style: italic; text-transform: none; letter-spacing: 0; }
+html:has(.site-header) .legal-hero__intro {
+  margin: 0; max-width: 40rem; font-family: var(--font-cormorant), Georgia, serif; font-style: italic;
+  font-size: clamp(1.25rem, 2vw, 1.5rem); line-height: 1.4; color: #C9D2CC;
+}
+html:has(.site-header) .legal-notice {
+  margin: 0; max-width: 40rem; padding: 0.5rem 1rem; border: 1px solid rgb(197 161 91 / 0.55); border-radius: 0.5rem;
+  font-family: var(--font-body); font-size: 0.75rem; line-height: 1.5; letter-spacing: 0.08em; text-transform: uppercase; color: #C5A15B;
+}
+
+/* ======================= Corps : sections et texte en serif, colonne centrée ======================= */
+html:has(.site-header) .legal-body {
+  width: min(100%, 62rem); margin-inline: auto;
+  font-family: var(--font-cormorant), Georgia, serif; font-size: clamp(1.1875rem, 1.5vw, 1.375rem); line-height: 1.6; color: #F2F5F3;
+}
+html:has(.site-header) .legal-body :is(p, ul, ol) { max-width: none; margin: 0 0 1.25rem; }
+html:has(.site-header) .legal-body section + section { margin-top: clamp(2.5rem, 5vw, 4.5rem); }
+html:has(.site-header) .legal-body h2 {
+  margin: 0 0 1.25rem; font-family: var(--font-cormorant), Georgia, serif; font-weight: 600; font-size: clamp(1.625rem, 2.4vw, 2.125rem);
+  line-height: 1.15; letter-spacing: -0.015em; text-transform: none; text-wrap: balance; color: #FFFFFF;
+}
+html:has(.site-header) .legal-body :is(ul, ol) { padding-left: 1.4em; }
+html:has(.site-header) .legal-body ul { list-style: disc; }
+html:has(.site-header) .legal-body li { margin-bottom: 0.5rem; padding-left: 0.25rem; }
+html:has(.site-header) .legal-body li::marker { color: #C5A15B; }
+html:has(.site-header) .legal-body strong { font-weight: 600; color: #FFFFFF; }
+html:has(.site-header) .legal-body a { color: #FFFFFF; text-decoration: underline; text-decoration-color: rgb(197 161 91 / 0.7); text-underline-offset: 0.2em; }
+html:has(.site-header) .legal-body a:hover { color: #C5A15B; text-decoration-color: #C5A15B; }
+html:has(.site-header) .legal-body a.btn { text-decoration: none; }
+html:has(.site-header) .legal-body__back { display: flex; justify-content: center; margin: clamp(3rem, 6vw, 5rem) 0 0; }
+
+/* « Votre choix actuel » (page /cookies) : carte au même style que la bannière. */
+html:has(.site-header) .legal-body .cookie-choice {
+  margin: 0 0 clamp(2.5rem, 5vw, 4.5rem); padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid rgb(197 161 91 / 0.45); border-radius: 0.875rem; background: #143524;
+}
+html:has(.site-header) .legal-body .cookie-choice h2 { margin-bottom: 0.75rem; }
+html:has(.site-header) .legal-body .cookie-choice p { color: #E4EAE6; }
+html:has(.site-header) .legal-body .cookie-banner-actions { max-width: 24rem; }
+html:has(.site-header) .legal-body .cookie-banner-actions .btn { min-height: 2.75rem; padding: 0 1rem; font-size: 0.6875rem; letter-spacing: 0.14em; }

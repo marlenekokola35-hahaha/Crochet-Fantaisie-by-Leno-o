@@ -23,6 +23,8 @@ import '@/styles/editorial.css';
 import '@/styles/landing.css';
 // En dernier : thème vert du site public (fonds verts, textes blancs, survol or, en-tête sans fond, marges de Meëra).
 import '@/styles/theme-vert.css';
+// Après le thème : bannière cookies en carte flottante, entête et sections des pages légales / Crédits.
+import '@/styles/legal-consent.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPublicSettings();
