@@ -1,0 +1,32 @@
+/* Héros de l'accueil : le logo de l'en-tête est grand au centre de l'écran, l'accroche dessous ; en défilant il monte, rétrécit et se fixe
+   dans l'en-tête (components/shop/HeroLogoDock.tsx écrit --logo-y et --logo-s). Tout est limité à la page qui contient l'emplacement
+   `.hero-logo-slot` (l'accueil) : les autres pages gardent le logo d'en-tête normal. Chargé en dernier, après theme-vert.css. */
+
+html:has(.hero-logo-slot) {
+  --brand-logo-size: 4rem; /* taille du logo dans l'en-tête (même valeur que theme-vert.css) */
+  --hero-logo-k: 2.6; /* facteur d'agrandissement au centre de l'écran */
+  --hero-logo-size: calc(var(--brand-logo-size) * var(--hero-logo-k));
+  /* Centre du logo : à 46 % de la hauteur de l'écran, mais jamais sous l'en-tête sur un écran très bas. */
+  --hero-logo-y: max(46svh, calc(var(--header-h) + var(--hero-logo-size) / 2 + 1rem));
+}
+@media (min-width: 60rem) {
+  html:has(.hero-logo-slot) { --brand-logo-size: 5.5rem; --hero-logo-k: 2.9; }
+}
+
+/* Le logo d'en-tête : valeurs par défaut = logo au centre (rendu serveur, avant le script) ; le script les remplace en défilant. */
+html:has(.hero-logo-slot) .brand-logo {
+  width: var(--brand-logo-size); height: var(--brand-logo-size);
+  transform: translate3d(0, var(--logo-y, calc(var(--hero-logo-y) - var(--header-h) / 2)), 0) scale(var(--logo-s, var(--hero-logo-k)));
+  transform-origin: center;
+}
+
+html:has(.hero-logo-slot) .teaser { align-items: start; }
+html:has(.hero-logo-slot) .hero-logo-stage {
+  display: grid; justify-items: center; align-content: start; gap: clamp(1.25rem, 3vw, 2rem); width: 100%; text-align: center;
+  padding: calc(var(--hero-logo-y) - var(--hero-logo-size) / 2) var(--gutter) clamp(3rem, 9vw, 6rem);
+}
+html:has(.hero-logo-slot) .hero-logo-slot { display: block; width: var(--hero-logo-size); height: var(--hero-logo-size); }
+html:has(.hero-logo-slot) .hero-logo-tagline {
+  margin: 0; max-width: 24em; font-family: var(--font-title); font-style: italic; font-weight: 400;
+  font-size: clamp(1.5rem, 3.4vw, 2.25rem); line-height: 1.2; text-wrap: balance; color: #FFFFFF;
+}

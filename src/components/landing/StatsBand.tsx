@@ -4,12 +4,11 @@ import type { VisibleStats } from '@/lib/home-stats';
 
 const fr = new Intl.NumberFormat('fr-FR');
 
-/** Bandeau juste après le héros. Un nombre non vérifié n'est jamais affiché : seules la zone de service et les nombres réels le sont. */
+/** Bandeau juste après le héros : valeur de départ fournie par la marque + ce que compte la base, précédés de « + ». */
 export function StatsBand({ stats }: { stats: VisibleStats }) {
   const items: Array<{ key: string; value: string; label: string }> = [];
-  if (stats.deliveries !== null) items.push({ key: 'deliveries', value: fr.format(stats.deliveries), label: HOME_STATS.deliveriesLabel });
-  if (stats.customers !== null) items.push({ key: 'customers', value: fr.format(stats.customers), label: HOME_STATS.customersLabel });
-  for (const zone of HOME_STATS.coverage) items.push({ key: zone.value, value: zone.value, label: zone.label });
+  if (stats.customers !== null) items.push({ key: 'customers', value: `+${fr.format(stats.customers)}`, label: HOME_STATS.customersLabel });
+  if (stats.deliveries !== null) items.push({ key: 'deliveries', value: `+${fr.format(stats.deliveries)}`, label: HOME_STATS.deliveriesLabel });
 
   return (
     <EditorialSection id="chiffres" title={HOME_STATS.title} tone="light">

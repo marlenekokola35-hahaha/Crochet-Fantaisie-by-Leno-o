@@ -67,9 +67,6 @@ main#contenu:has(.hero-bleed) { padding-top: 0; }
 @media (min-width: 900px) { .teaser-body { margin-inline: 4rem auto; padding-bottom: 4rem; } }
 
 /* ---------- Contact du teaser ---------- */
-.teaser-contact { padding: 2rem 1.25rem; text-align: center; background: var(--color-ivory); }
-.teaser-contact p { margin: 0; font-size: var(--text-desc); }
-.teaser-contact a { color: var(--color-gold-text); }
 
 /* ---------- Collection et fiche robe (CDC §17.3, §17.4) ---------- */
 .dress-grid { list-style: none; margin: 1.5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem 0.75rem; }

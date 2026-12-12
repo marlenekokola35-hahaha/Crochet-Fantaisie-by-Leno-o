@@ -18,6 +18,7 @@ export type StoredEventType = (typeof STORED_EVENT_TYPES)[number];
 export const TRACK_TARGETS = [
   'header_logo',
   'header_menu',
+  'header_reserve',
   'menu_link',
   'hero_collection',
   'hero_whatsapp',
@@ -53,6 +54,7 @@ export const isTrackEventType = (value: unknown): value is TrackEventType => typ
 export const TARGET_LABELS: Record<TrackTarget, string> = {
   header_logo: 'Logo (en-tête)',
   header_menu: 'Menu (en-tête)',
+  header_reserve: 'Bouton « Réserver maintenant » (en-tête)',
   menu_link: 'Lien du menu',
   hero_collection: 'Bouton « Découvrir la collection » (accueil)',
   hero_whatsapp: 'Bouton WhatsApp (accueil)',

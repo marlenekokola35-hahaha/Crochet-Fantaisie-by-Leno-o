@@ -1,0 +1,13 @@
+CROCHET FANTAISIE — v0.18 (12 décembre 2026) : accueil et en-tête
+Ce zip ne contient que les fichiers créés ou modifiés : à copier à la racine du projet.
+
+- Chiffres : « +50 clientes satisfaites » et « +50 livraisons et expéditions » (valeur de départ 50 + ce que compte la base) ;
+  les blocs « Bouaké » et « Côte d’Ivoire » sont retirés.
+- Sous le héros : bouton et liens WhatsApp/e-mail remplacés par « Contact & assistance » aligné à droite
+  (+225 07 09 06 25 50 écrit dans src/content/teaser.ts ; e-mail lu dans les Réglages).
+- En-tête et menu : « Photographes » retiré (la page reste en ligne) ; « Contact » mène à la section Contact de l'accueil.
+- En-tête : bouton « Réserver maintenant » vers /collection (« Réserver » sur téléphone), suivi dans Analytics.
+
+À FAIRE : back-office > Réglages > WhatsApp = +225 07 09 06 25 50 (les autres boutons WhatsApp du site lisent ce réglage).
+Contrôles : 2 tests ajoutés ; mêmes 53 échecs Vitest et 17 erreurs de typage (dans tests/) avant et après ; aucune erreur dans src/.
+Signalé : package-lock.json n'est pas à jour (lenis absent), « npm ci » échoue ; lancer « npm install » puis commiter le lock.

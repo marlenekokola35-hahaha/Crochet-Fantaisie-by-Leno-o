@@ -9,6 +9,7 @@ import { MenuModal } from '@/components/shop/MenuModal';
 import { ModalRouteSync } from '@/components/shop/ModalRouteSync';
 import { PageTransition } from '@/components/shop/PageTransition';
 import { HOME_ANALYTICS_ENABLED, RESERVATION_ENABLED } from '@/lib/constants/features';
+import { COLLECTION_PATH } from '@/lib/constants/routes';
 import { hasContactChannels } from '@/lib/shop/contact';
 import { buildHeaderLinks, buildMenuItems } from '@/lib/shop/menu';
 import { tryNormalizeSiteUrl } from '@/lib/shop/seo';
@@ -25,6 +26,8 @@ import '@/styles/landing.css';
 import '@/styles/theme-vert.css';
 // Après le thème : bannière cookies en carte flottante, entête et sections des pages légales / Crédits.
 import '@/styles/legal-consent.css';
+// Héros de l'accueil : logo au centre qui monte et se fixe dans l'en-tête au défilement (sans effet hors de l'accueil).
+import '@/styles/hero-logo.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPublicSettings();
@@ -50,7 +53,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <a className="skip-link" href="#contenu">
         Aller au contenu
       </a>
-      <Header storeName={settings.storeName} links={headerLinks} />
+      <Header storeName={settings.storeName} links={headerLinks} reservationHref={RESERVATION_ENABLED ? COLLECTION_PATH : null} />
       <main id="contenu" tabIndex={-1}>
         {children}
       </main>

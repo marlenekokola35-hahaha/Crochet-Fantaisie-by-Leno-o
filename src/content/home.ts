@@ -2,19 +2,13 @@
 // RÈGLES : aucun chiffre inventé ; titres de section de un ou deux mots (mise en page éditoriale, `editorial.css`).
 import type { StatsConfig } from '@/lib/home-stats';
 
-/** À renseigner par Leno'o (nombres exacts, activité avant le site) ; `null` = rien d'ajouté à ce que compte la base. */
-export const STATS_CONFIG: StatsConfig = { baselineDeliveries: null, baselineCustomers: null, minToShow: 10 };
+/** Activité avant le site (« plus de 50 », communiqué le 12 déc. 2026) ; les nombres comptés par la base s'y ajoutent. */
+export const STATS_CONFIG: StatsConfig = { baselineDeliveries: 50, baselineCustomers: 50, minToShow: 10 };
 
 export const HOME_STATS = {
   title: 'Chiffres',
-  deliveriesLabel: 'livraisons effectuées',
-  customersLabel: 'clientes accompagnées',
-  // Location : livrée chez vous à Bouaké (RM-37). Créations à acheter : expédiées partout en Côte d'Ivoire (décision du 10 déc. 2026).
-  // ❓ Q-26 : confirmer ce périmètre et fournir les modalités d'expédition (délais, frais, transporteur).
-  coverage: [
-    { value: 'Bouaké', label: 'robes livrées chez vous, essayage sur place' },
-    { value: 'Côte d’Ivoire', label: 'créations expédiées partout dans le pays' },
-  ],
+  customersLabel: 'clientes satisfaites',
+  deliveriesLabel: 'livraisons et expéditions',
 } as const;
 
 export const HOME_SCROLL = {

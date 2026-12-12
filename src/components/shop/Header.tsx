@@ -15,11 +15,11 @@ function MenuIcon() {
 /**
  * En-tête (maquette de référence, 10 déc. 2026) : FIXE en haut et SANS FOND, en haut de la page comme après défilement (thème : theme-vert.css).
  * Un seul logo pour tout le site : le monogramme sans fond.
- * Ordinateur : liens de part et d'autre du logo (À propos, Collection | logo | Photographes, Contact), pas de menu « hamburger ».
- * Téléphone : menu (deux traits) à gauche, logo au centre ; les liens sont dans le menu plein écran.
+ * Ordinateur : liens de part et d'autre du logo (À propos, Collection | logo | Contact, « Réserver maintenant »), pas de « hamburger ».
+ * Téléphone : menu (deux traits) à gauche, logo au centre, bouton « Réserver » à droite ; les liens sont dans le menu plein écran.
  * Les liens viennent de `buildHeaderLinks` : seules les pages qui existent sont proposées.
  */
-export function Header({ storeName, links }: { storeName: string; links: MenuItem[] }) {
+export function Header({ storeName, links, reservationHref }: { storeName: string; links: MenuItem[]; reservationHref: string | null }) {
   const half = Math.ceil(links.length / 2);
   const start = links.slice(0, half);
   const end = links.slice(half);
@@ -42,13 +42,22 @@ export function Header({ storeName, links }: { storeName: string; links: MenuIte
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/logo-mark-transparent.png" alt="" className="brand-logo" width={176} height={176} />
           </Link>
-          <ul className="header-links header-links--end">
-            {end.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href}>{link.label}</Link>
-              </li>
-            ))}
-          </ul>
+          <div className="header-end">
+            <ul className="header-links header-links--end">
+              {end.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href}>{link.label}</Link>
+                </li>
+              ))}
+            </ul>
+            {reservationHref ? (
+              <Link href={reservationHref} className="btn header-cta" data-track="header_reserve">
+                <span>
+                  Réserver<span className="header-cta__more"> maintenant</span>
+                </span>
+              </Link>
+            ) : null}
+          </div>
         </nav>
       </div>
       <HeaderScrollState />

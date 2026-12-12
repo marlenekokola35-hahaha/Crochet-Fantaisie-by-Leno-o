@@ -10,8 +10,12 @@ export const TEASER = {
   lead: 'Des robes événementielles confectionnées par Leno’o, à louer pour vos plus beaux moments. La réservation en ligne n’est pas ouverte pour le moment : écrivez-nous sur WhatsApp pour être prévenue de l’ouverture.',
   /** Photo plein écran du héros (chemin dans public/). `null` tant que la vraie photo n'est pas fournie : fond vert du logo. */
   heroImage: null as string | null,
-  whatsappLabel: 'Écrire sur WhatsApp',
-  contactId: 'contact',
+} as const;
+
+/** Numéro WhatsApp de la marque et de l'assistance (CDC D-42). L'e-mail, lui, vient des Réglages du back-office. */
+export const BRAND_CONTACT = {
+  label: 'Contact & assistance :',
+  phone: '+2250709062550',
 } as const;
 
 /**
