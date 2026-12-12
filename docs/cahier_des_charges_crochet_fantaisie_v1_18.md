@@ -2,8 +2,8 @@
 
 | | |
 |---|---|
-| **Version** | 1.11 — étape 8, première partie : pages Comment ça marche, FAQ, Conditions de location, Photographes, Sur mesure et Contact, alimentées par les réglages de la location ; référencement local (RM-74 à RM-77) et dossier de recette et de lancement, 6 déc. 2026 ; 1.10 — étape 7 livrée : expiration automatique des demandes (tâche planifiée), écran « Réglages de la location », export Excel et PDF des réservations d'une période (RM-70 à RM-73), 6 déc. 2026 ; 1.9 — étape 6 livrée : back-office des réservations (écran « Aujourd'hui », liste et fiche, paiements par lignes, caution, annulation, décompte du retour, contrôle photo, contrat PDF, messages WhatsApp, planning et blocages, ligne sur mesure, commandes de création), 5 déc. 2026 ; 1.8 — étapes 3 et 5 livrées : écran admin « Robes », demande de réservation enregistrée avec blocage de la robe, réservation ouverte par défaut, parcours dessinés (30 nov. 2026) ; 1.7 — réponses de la cliente : essayage à la livraison après 100 % du paiement, déplacement gratuit, livraison chez la cliente, avance de 50 % pour les créations (28 nov. 2026) ; 1.6 — deux parcours séparés (location, commande de création), essayage à domicile, coordonnées (28 nov. 2026) ; 1.5 — logo reçu, vert du logo et favicon (28 nov. 2026) ; 1.4 — références d'interface (menu, header, hero, slider, collection, cookies) ; 1.3 — calendrier interactif sur la fiche robe et état « Réservé » (27 nov. 2026) ; v1.2 : landing, pages dédiées, découpage de la collection ; v1.1 : compléments de la cliente (caution, robe perdue, nettoyage, robes sur mesure) |
-| **Date** | 6 décembre 2026 (v1.0 : 26 novembre 2026) |
+| **Version** | 1.18 — retours de la cliente du 11 déc. 2026 intégrés (§26), 11 déc. 2026 ; 1.11 — étape 8, première partie : pages Comment ça marche, FAQ, Conditions de location, Photographes, Sur mesure et Contact, alimentées par les réglages de la location ; référencement local (RM-74 à RM-77) et dossier de recette et de lancement, 6 déc. 2026 ; 1.10 — étape 7 livrée : expiration automatique des demandes (tâche planifiée), écran « Réglages de la location », export Excel et PDF des réservations d'une période (RM-70 à RM-73), 6 déc. 2026 ; 1.9 — étape 6 livrée : back-office des réservations (écran « Aujourd'hui », liste et fiche, paiements par lignes, caution, annulation, décompte du retour, contrôle photo, contrat PDF, messages WhatsApp, planning et blocages, ligne sur mesure, commandes de création), 5 déc. 2026 ; 1.8 — étapes 3 et 5 livrées : écran admin « Robes », demande de réservation enregistrée avec blocage de la robe, réservation ouverte par défaut, parcours dessinés (30 nov. 2026) ; 1.7 — réponses de la cliente : essayage à la livraison après 100 % du paiement, déplacement gratuit, livraison chez la cliente, avance de 50 % pour les créations (28 nov. 2026) ; 1.6 — deux parcours séparés (location, commande de création), essayage à domicile, coordonnées (28 nov. 2026) ; 1.5 — logo reçu, vert du logo et favicon (28 nov. 2026) ; 1.4 — références d'interface (menu, header, hero, slider, collection, cookies) ; 1.3 — calendrier interactif sur la fiche robe et état « Réservé » (27 nov. 2026) ; v1.2 : landing, pages dédiées, découpage de la collection ; v1.1 : compléments de la cliente (caution, robe perdue, nettoyage, robes sur mesure) |
+| **Date** | 11 décembre 2026 (v1.0 : 26 novembre 2026) |
 | **Projet** | Site de marque et plateforme de **location de robes événementielles** de **Crochet Fantaisie by Leno'o**, à **Bouaké**, avec un back-office pour les robes, le calendrier, les réservations, les paiements et les cautions. Ventes crochet et collection homme dans un second temps |
 | **Réalisation** | AKATech Studio (Aka) |
 | **Base technique** | Code de la boutique **Meëra Kinks** (`boutique-4.zip`) : Next.js, Prisma, Neon, Cloudinary, Vercel. Le détail de la reprise est dans `plan_modification_code_meera_vers_crochet_fantaisie_maj_6.md` |
@@ -55,7 +55,7 @@ Leno'o gère tout depuis un back-office : robes, calendrier, réservations, paie
 
 | Canal | Valeur |
 |---|---|
-| WhatsApp | 01 53 50 53 27 (format international : +225 01 53 50 53 27) |
+| WhatsApp (marque) | 07 09 06 25 50 (format international : +225 07 09 06 25 50) — communiqué par la cliente le 11 déc. 2026. **Remplace** le numéro WhatsApp qui figurait ici jusqu'en v1.17 : la cliente l'a indiqué comme **personnel**, il ne doit plus être publié. Un nouveau téléphone sera acheté pour la marque (réglage « WhatsApp » du back-office à mettre à jour). |
 | Facebook | https://www.facebook.com/share/1JGF8kAzhP/ |
 | Instagram | https://www.instagram.com/crochet_fantaisie_by_lenoo |
 | TikTok | https://www.tiktok.com/@marlenecrochet0 ✅ |
@@ -157,7 +157,7 @@ Les adresses ont été nettoyées de leurs paramètres de suivi. Elles alimenten
 - **RM-09** Chaque **exemplaire** (pièce physique dans une taille donnée) a son propre calendrier. Une réservation occupe l'exemplaire du **retrait** jusqu'au **retour + battement** (24 h par défaut, D-19, P-04).
 - **RM-10** **Deux occupations d'un même exemplaire ne peuvent jamais se chevaucher.** La garantie est portée par la **base de données** (contrainte d'exclusion PostgreSQL, §9.3) et pas seulement par le code : deux demandes simultanées sur les mêmes dates → la seconde reçoit « Ces dates viennent d'être prises ».
 - **RM-11** Leno'o peut poser des **blocages** sur un exemplaire : entretien, retouche, confection, usage personnel. Un blocage occupe le calendrier comme une réservation.
-- **RM-12** Délai minimum entre la demande et le retrait : **7 jours** pour une robe disponible (réponse « 1 à 2 semaines », valeur exacte ❓), **30 jours** pour une robe à confectionner (D-12). Valeurs réglables dans les paramètres.
+- **RM-12** Délai minimum entre la demande et le retrait : **7 jours** pour une robe disponible (réponse « 1 à 2 semaines », valeur exacte ❓), **30 jours** pour une robe à confectionner (D-12). Valeurs réglables dans les paramètres. *(v1.18)* La cliente **recommande de réserver au moins un mois à l'avance** (préparation des créations) : à afficher comme conseil ; le délai minimum reste celui des réglages tant qu'elle ne le change pas (§26, Q-R11).
 - **RM-13** Une demande non confirmée occupe l'exemplaire **48 h** (P-07) ; passé ce délai sans acompte, elle passe en « Expirée » et libère la date. Leno'o peut prolonger.
 - **RM-14** Le calendrier public montre seulement **libre / occupé** par jour. Jamais de nom, de motif ou de détail.
 - **RM-48** *(v1.3)* **Calendrier interactif sur la fiche robe.** La cliente choisit ses dates directement dans le calendrier (jour de retrait, puis durée ou jour de retour). Les jours occupés, bloqués ou trop proches (délai minimum, RM-12) ne sont pas sélectionnables. Les dates choisies préremplissent le formulaire de réservation (§6.2), qui demande ensuite les heures et toutes les informations de RM-20.
@@ -191,29 +191,29 @@ Les adresses ont été nettoyées de leurs paramètres de suivi. Elles alimenten
 - **RM-27** Échéance de la caution calculée : **14 jours** avant la remise (livraison) pour une robe disponible, **30 jours** pour une robe à confectionner (D-11). Réglable. Dans tous les cas, **la robe n'est pas remise sans caution reçue** (D-32).
 
 ### 3.7 Annulation 🔶
-- **RM-28** Montant restitué, calculé et proposé à Leno'o qui le valide :
+- **RM-28** Montant restitué, calculé et proposé à Leno'o qui le valide : *(v1.18)* **Nouvelles règles de la cliente** : délai d'annulation de **72 heures après la réservation** ; **annulation après paiement du solde : 80 % remboursés, 20 % retenus**. Les cas intermédiaires restent à préciser (§26, Q-R2) ; RM-28 ci-dessus n'est donc pas encore remplacée.
   - robe **disponible** : **caution reçue + 25 % de l'acompte** ;
   - robe **en confection** : **caution reçue seulement**.
   Pour une réservation mixte, la règle s'applique **ligne par ligne**, au prorata de l'acompte. ❓ délai limite d'annulation (par exemple : aucun remboursement d'acompte moins de 48 h avant le retrait ?).
 
 ### 3.8 Retrait, retour et contrôle 🔶
-- **RM-29** **Livraison et essayage** : la robe n'est remise que si les **100 % de la location** (P-01) et la **caution** (D-32) sont reçus. À la livraison chez la cliente : pièce d'identité vérifiée (P-05), contrat signé, **2 à 6 photos de l'état de départ** prises depuis le back-office (téléphone de Leno'o), puis **essayage sur place** (D-39).
+- **RM-29** **Livraison et essayage** : la robe n'est remise que si les **100 % de la location** (P-01) et la **caution** (D-32) sont reçus. À la livraison chez la cliente : pièce d'identité vérifiée (P-05), contrat signé, **2 à 6 photos de l'état de départ** prises depuis le back-office (téléphone de Leno'o), puis **essayage sur place** (D-39). *(v1.18)* **Photos de contrôle à la livraison : facultatives** (réponse de la cliente) : elles ne doivent plus bloquer la remise ; elles restent proposées comme preuve (§14.1 n° 26 réglé).
 - **RM-30** **Retour** : photos de l'état au retour, puis décision :
   - **robe en bon état** → caution restituée (délai P-10) ;
   - **robe rendue sale ou mal entretenue** → frais d'entretien retenus sur la caution, avec un motif (D-34) ;
   - **dégâts réparables** → retenue = coût réel de la réparation, avec un motif ;
   - **robe perdue ou irréparable** → valeur de remplacement due ; location et caution déjà versées sont imputées dessus, la cliente paie seulement la différence éventuelle (D-33). Le calcul est proposé à Leno'o, qui le valide.
-- **RM-31** **Retard** : pénalité calculée selon P-02, proposée à Leno'o, enregistrée comme ligne « Pénalité de retard ».
+- **RM-31** **Retard** : pénalité calculée selon P-02, proposée à Leno'o, enregistrée comme ligne « Pénalité de retard ». *(v1.18)* La cliente confirme **aucune tolérance de retard** et des pénalités appliquées (la tolérance d'une heure de P-02 est abandonnée ; taux et base, §26 Q-R3).
 - **RM-32** Une robe rendue repasse **disponible** à la fin du battement, sauf si Leno'o pose un blocage (retouche, réparation).
 
 ### 3.9 Essayage 🔶
-- **RM-33** ✅ *(révisée le 28 nov.)* **Essayage à la livraison** (D-39) : pas de demande d'essayage séparée et pas de bouton « essayage » sur la fiche robe. L'essayage a lieu chez la cliente, à la livraison, une fois la tenue prête et les 100 % reçus. ❓ si la robe ne convient pas à l'essayage : §14.1-22.
+- **RM-33** ✅ *(révisée le 28 nov.)* **Essayage à la livraison** (D-39) : pas de demande d'essayage séparée et pas de bouton « essayage » sur la fiche robe. L'essayage a lieu chez la cliente, à la livraison, une fois la tenue prête et les 100 % reçus. ❓ si la robe ne convient pas à l'essayage : §14.1-22. *(v1.18)* **Si la robe ne convient pas à l'essayage** : une autre robe peut être proposée, ou une nouvelle robe confectionnée selon le modèle souhaité (§14.1 n° 22 réglé).
 - **RM-34** ✅ **Aucun frais d'essayage** : le déplacement est gratuit (D-39). Le type de paiement « Frais d'essayage » et son réglage sont supprimés.
 - **RM-35** **Aucune adresse personnelle de Leno'o n'est publiée** : il n'y a pas de boutique (D-36) et l'essayage a lieu chez la cliente.
 
 ### 3.10 Retrait et livraison à Bouaké 🔁
-- **RM-36** La robe est **livrée chez la cliente à Bouaké** (D-38) ; il n'y a ni retrait, ni boutique. Frais de livraison **par quartier** (repris de `DeliveryZone`) : 500 à 1 000 FCFA selon la dernière précision de la cliente (§21) ; « à confirmer » (RM-03) tant que Leno'o n'a pas renseigné ses quartiers. L'adresse est demandée dans la demande (RM-20). ❓ le retour : §14.1-23.
-- **RM-37** Le formulaire précise que la location se fait **à Bouaké uniquement** (D-02).
+- **RM-36** La robe est **livrée chez la cliente à Bouaké** (D-38) ; il n'y a ni retrait, ni boutique. Frais de livraison **par quartier** (repris de `DeliveryZone`) : 500 à 1 000 FCFA selon la dernière précision de la cliente (§21) ; « à confirmer » (RM-03) tant que Leno'o n'a pas renseigné ses quartiers. L'adresse est demandée dans la demande (RM-20). ❓ le retour : §14.1-23. *(v1.18)* **Frais de livraison facturés séparément** du prix de location (réponse de la cliente) ; délai moyen **24 heures** ; livraison à domicile. **Abidjan : dès 1 500 FCFA selon le quartier**, par un livreur partenaire (§26, Q-R1).
+- **RM-37** Le formulaire précise que la location se fait **à Bouaké uniquement** (D-02). *(v1.18)* ⚠️ La cliente décrit aussi des livraisons **à Abidjan** (livreur partenaire). Tant qu'elle n'a pas dit si cela concerne la **location** ou seulement les créations, la location reste **à Bouaké uniquement** (D-02) ; question Q-R1.
 
 ### 3.11 Contrat de location 🔁
 - **RM-38** Le back-office génère le **contrat PDF prérempli** à partir de la réservation (cliente, robes, tailles, dates, montants, caution, règles d'annulation, de retard et de dégâts), avec des **données figées** à l'émission. Repris du reçu PDF de Meëra (`pdf.ts`, `receipt-pdf.service.ts`).
@@ -543,17 +543,17 @@ Authentification du back-office (mots de passe hachés, sessions en base, cookie
 
 ### 14.1 Avec la cliente ❓
 1. ✅ Le **solde** se paie avant la livraison (P-01, D-39).
-2. Base de calcul du **retard** et tolérance (P-02). *(v1.9 : codé à 10 % de la caution par jour, tranche de 24 h commencée, sans tolérance, arrondi à l'entier le plus proche ; la pénalité est proposée et Leno'o la corrige avant de valider. À confirmer.)*
+2. Base de calcul du **retard** et tolérance (P-02). *(v1.9 : codé à 10 % de la caution par jour, tranche de 24 h commencée, sans tolérance, arrondi à l'entier le plus proche ; la pénalité est proposée et Leno'o la corrige avant de valider. À confirmer.)* ✅ *(v1.18, 11 déc.)* **Aucune tolérance**, pénalités appliquées (réponse de la cliente) ; le code est déjà sans tolérance (10 % de la caution par jour). Taux et base : Q-R3.
 3. **Prix des robes sur mesure à l'achat** : sur devis ou prix fixe par modèle (P-16).
-4. **Délai de restitution** de la caution (P-10).
+4. **Délai de restitution** de la caution (P-10). ✅ *(v1.18)* **Quelques heures après vérification** de la robe (réponse de la cliente) : compatible avec le délai de 24 h codé.
 5. **Montants** pour chaque robe : 24 h, jour supplémentaire, tarifs photographe, caution, valeur de remplacement (en visant location + caution ≈ valeur, P-03).
 6. Délai minimum exact pour une robe disponible : **7 ou 14 jours** (RM-12).
-7. **Délai limite d'annulation** éventuel (RM-28).
-8. **Frais de livraison** à Bouaké (par quartier ou fixe).
+7. **Délai limite d'annulation** éventuel (RM-28). ✅ *(v1.18)* **72 heures après la réservation** (réponse de la cliente) ; portée exacte : Q-R2.
+8. **Frais de livraison** à Bouaké (par quartier ou fixe). ✅ *(v1.18)* **500 à 1 000 FCFA selon le quartier** à Bouaké, **dès 1 500 FCFA** à Abidjan ; frais facturés **séparément**.
 9. **Slogan** (P-14) et **histoire** pour la page À propos (A3).
 10. **Contenus** : photos, liste des robes avec tailles, mesures, tissus, occasions et consignes d'entretien, croquis de Famich, conditions de location écrites, avis de clientes (H3 à H8).
 11. Liens exacts des comptes **Instagram, TikTok, Facebook** (I1).
-12. **Identité légale** de l'éditrice du site (nom, statut, RCCM éventuel) pour les mentions légales.
+12. **Identité légale** de l'éditrice du site (nom, statut, RCCM éventuel) pour les mentions légales. *(v1.18)* Statut : **entreprise**, la responsable est **CEO** ; nom de l'entreprise, immatriculation et adresse restent à fournir (Q-R7).
 13. Adresse **email** de secours pour les notifications (F6), si elle le souhaite.
 14. Logo en **vectoriel** (SVG ou AI).
 15. **Collection homme (V2)** : tenues événementielles à louer, pièces en crochet, ou les deux ? Décide des catégories de la collection homme. **Reporté à la préparation de la V2** (P-17).
@@ -563,15 +563,17 @@ Authentification du back-office (mots de passe hachés, sessions en base, cookie
 19. ✅ Pas de retrait : la robe est **livrée chez la cliente** (D-38).
 20. Commande de création : ✅ avance de **50 %**, solde 50 % avant la livraison (D-40). ❓ **délai de confection** ; ❓ remise hors Bouaké (expédition).
 21. ✅ Le compte TikTok `marlenecrochet0` est bien celui de la marque.
-22. ❓ **Si la robe ne convient pas à l'essayage** (déjà livrée et payée à 100 %) : échange, remboursement partiel ou retenue ?
-23. ❓ **Le retour de la robe** : Leno'o vient-elle la récupérer chez la cliente, ou la cliente la rapporte-t-elle ?
-24. ❓ *(v1.9)* **Frais de livraison dans le solde** : le back-office les ajoute à ce que la cliente doit avant l'essayage (donc au chiffre d'affaires, RM-60) une fois fixés. À valider : est-ce un revenu de Leno'o ou un simple remboursement de frais ?
-25. ❓ *(v1.9)* **Annulation après paiement du solde** : la règle RM-28 ne couvre que l'acompte et la caution ; le solde déjà payé est signalé et proposé à 0.
-26. ❓ *(v1.9)* **Photos de contrôle obligatoires** à la livraison (2 minimum par robe, RM-63) : confirmer que Leno'o accepte qu'elles bloquent la remise, ou les rendre facultatives.
-27. ❓ *(v1.10)* **Période de l'export** : l'export retient les réservations **livrées** pendant la période, et le montant « Encaissé hors caution » additionne tout ce qui a été reçu pour elles. Le chiffre d'affaires du mois de « Aujourd'hui » compte, lui, l'argent **reçu** pendant le mois. À faire confirmer par Leno'o (et sa comptable s'il y en a une) : quelle des deux lectures veut-elle dans ses comptes ? Les deux peuvent différer quand une location est payée un autre mois que sa livraison.
+22. ❓ **Si la robe ne convient pas à l'essayage** (déjà livrée et payée à 100 %) : échange, remboursement partiel ou retenue ? ✅ *(v1.18)* **Autre robe proposée, ou nouvelle robe confectionnée** selon le modèle souhaité (RM-33).
+23. ❓ **Le retour de la robe** : Leno'o vient-elle la récupérer chez la cliente, ou la cliente la rapporte-t-elle ? ✅ *(v1.18)* **À la charge de la cliente** (confirmé) ; l'**adresse de restitution** reste à définir (Q-R4).
+24. ❓ *(v1.9)* **Frais de livraison dans le solde** : le back-office les ajoute à ce que la cliente doit avant l'essayage (donc au chiffre d'affaires, RM-60) une fois fixés. À valider : est-ce un revenu de Leno'o ou un simple remboursement de frais ? *(v1.18)* La cliente dit que les frais de livraison sont **facturés séparément** : à ajouter au solde en ligne distincte, hors loyer (Q-R12).
+25. ❓ *(v1.9)* **Annulation après paiement du solde** : la règle RM-28 ne couvre que l'acompte et la caution ; le solde déjà payé est signalé et proposé à 0. ✅ *(v1.18)* **80 % remboursés, 20 % retenus** après paiement du solde (réponse de la cliente) ; cas intermédiaires : Q-R2.
+26. ❓ *(v1.9)* **Photos de contrôle obligatoires** à la livraison (2 minimum par robe, RM-63) : confirmer que Leno'o accepte qu'elles bloquent la remise, ou les rendre facultatives. ✅ *(v1.18)* **Facultatives** (réponse de la cliente) : à assouplir dans le back-office (RM-29, RM-63).
+27. ❓ *(v1.10)* **Période de l'export** : l'export retient les réservations **livrées** pendant la période, et le montant « Encaissé hors caution » additionne tout ce qui a été reçu pour elles. Le chiffre d'affaires du mois de « Aujourd'hui » compte, lui, l'argent **reçu** pendant le mois. À faire confirmer par Leno'o (et sa comptable s'il y en a une) : quelle des deux lectures veut-elle dans ses comptes ? Les deux peuvent différer quand une location est payée un autre mois que sa livraison. ✅ *(v1.18)* **Livraisons : date effective de livraison ; recettes : date effective de réception du paiement** (réponse de la cliente) : l'export est à adapter (plan, chantier R8).
 28. ❓ *(v1.11)* **Ton des pages** : vouvoiement choisi (marque élégante, §21). À confirmer avec Leno'o, qui écrit peut-être « tu » à ses clientes sur WhatsApp.
-29. ❓ *(v1.11)* **« Le déplacement est gratuit » (D-39) et frais de livraison (D-38, 500 à 1 000 FCFA selon le quartier, §20)** : les pages disent que l'essayage sur place est gratuit **et** que la livraison est facturée selon le quartier, confirmée par Leno'o. À faire confirmer : la livraison est-elle bien payante, ou comprise ?
+29. ❓ *(v1.11)* **« Le déplacement est gratuit » (D-39) et frais de livraison (D-38, 500 à 1 000 FCFA selon le quartier, §20)** : les pages disent que l'essayage sur place est gratuit **et** que la livraison est facturée selon le quartier, confirmée par Leno'o. À faire confirmer : la livraison est-elle bien payante, ou comprise ? ✅ *(v1.18)* L'essayage reste **gratuit** et la livraison est **facturée séparément** (réponse de la cliente) : les pages doivent le dire clairement.
 30. ❓ *(v1.11)* **Contenus encore attendus** pour finir l'étape 8 : photo du héros, slogan (P-14), histoire de Leno'o (A3), montants des formules photographe (P-11), prix des créations à acheter et délai de confection, texte définitif des conditions de location, liens exacts des réseaux, courriel public éventuel.
+
+31. ❓ *(v1.18)* Questions ouvertes issues des retours du 11 déc. : **voir §26.3 (Q-R1 à Q-R12)**.
 
 *Réglés le 27 nov. : perte ou robe irréparable (D-33), nettoyage (D-34), devenir des robes sur mesure (D-35), moment de la caution (D-32).*
 
@@ -611,6 +613,9 @@ Authentification du back-office (mots de passe hachés, sessions en base, cookie
 
 ---
 
+### 15.x Catalogue au déploiement *(v1.13)*
+Plus de robes ni de réservations de démonstration. Les robes réelles sont décrites dans `prisma/seed-data/dresses.ts` ; leurs photos dans `public/robes/<slug>/`. `npm run build:vercel` enchaîne : génération Prisma → migrations → **seed** → construction. Le seed est idempotent et **ne modifie jamais** une robe déjà en base (les corrections se font dans `/admin/robes`). ⚠ Bloquant tant que la migration `init` n'existe pas (§14.2).
+
 ## 16. Journal des versions
 
 | Version | Date | Changements |
@@ -627,6 +632,13 @@ Authentification du back-office (mots de passe hachés, sessions en base, cookie
 | 1.9 | 5 déc. 2026 | **Étape 6 livrée** : back-office des réservations. Écran « Aujourd'hui » (blocs par urgence, chiffre d'affaires du mois hors caution), liste et fiche de réservation, planning mensuel et blocages manuels, paiements par lignes avec statuts calculés (RM-60, RM-61), caution et restitution sous 24 h (RM-62), remise bloquée tant que les conditions ne sont pas réunies (RM-63), décompte du retour proposé puis validé (RM-64), annulation calculée (RM-65), ligne sur mesure à la confirmation (RM-66), blocages (RM-67), contrat PDF figé (RM-68), commandes de création (RM-69), messages WhatsApp d'étape (RM-41), numéros de paiement. §3.5 (« Retirée » devient « Livrée »), §3.14 (RM-60 à RM-69), §7.1, §8.3, §9.2, §13, §14 (points 24 à 26 ; §14.2 points 12 à 14), §25 mis à jour ; schémas `docs/flows/` 01, 03, 06, 07 et 10 mis à jour. Nouveau type de paiement `EXTRA_CHARGE_PAID`, issue de contrôle « rendue sale », `depositRefundHours`, modèles `CreationOrder`, `CreationPayment`, `CreationStatusHistory` |
 | 1.10 | 6 déc. 2026 | **Étape 7 livrée** : expiration automatique des demandes (RM-70), réglages de la location (RM-71), export Excel et PDF d'une période (RM-72), accès propriétaire et traces (RM-73). §3.15 ajouté ; §7.1, §8.3, §9.2, §13, §14 (point 27 ; §14.2 points 14 à 18), §15, §19.6, §25 mis à jour ; schéma `docs/flows/01-plan-du-site.svg` mis à jour. Aucun changement du schéma Prisma. Actions d'audit `settings.rental`, `export.reservations`, `hold.expire` |
 | 1.11 | 6 déc. 2026 | **Étape 8, première partie** : six pages de contenu (Comment ça marche, FAQ, Conditions de location, Photographes, Sur mesure, Contact) alimentées par les réglages (RM-74), garde-fou « rien d'inventé » testé (RM-75), conditions provisoires signalées (RM-76), référencement local et données structurées (RM-77). §3.16 ajouté ; §5, §14 (points 28 à 30 ; §14.2 points 19 à 22, point 8 mis à jour), §16, §25 mis à jour ; `docs/RECETTE-ET-LANCEMENT.md` ajouté. Aucun changement du schéma Prisma ni de dépendance. Accueil complet, Google Business Profile, Search Console et recette restent à faire |
+| 1.12 | 10 déc. 2026 | Lot I restructuré : accueil = hero → chiffres → scène vidéo « L'atelier » → aperçu À propos (13 blocs, P-18 à amender) ; À propos réécrite (texte cliente) ; pages `/aide`, `/livraison`, `/cgu`, `/cgv` ; questions Q-23 à Q-25 |
+| 1.13 | 10 déc. 2026 | Structure d'accueil **validée** (hero → chiffres → scène vidéo plein écran → aperçu À propos), RM-78 (chiffres réels uniquement), mise en page éditoriale (§21.5), À propos en deux colonnes, livraison Bouaké + expédition Côte d'Ivoire, seed du catalogue réel sans démonstration, lot J (étapes en grille avec Lenis) ; Q-25 close, Q-26 à Q-28 |
+| 1.14 | 10 déc. 2026 | **Lot J livré** : bloc « Étapes » de l'accueil (grille des huit étapes, résumé alimenté par les mêmes réglages, RM-79), mise en avant au défilement, défilement fluide Lenis (accueil seulement) ; dépendance `lenis` ; test du résumé |
+| 1.15 | 10 déc. 2026 | **Étape 8, accueil complet** : 13 blocs (collection, étapes, moments, shooting, sur mesure, galerie conditionnelle, FAQ, contact), RM-80, héros avec accroche ; **menu** (Comment ça marche, Photographes, Sur mesure, Contact) et **plan du site** (pages de contenu) branchés ; pied de page complété ; périmètre livraison/expédition précisé (Q-26) ; détail des blocs 2 à 10 de la v1.11 **rétabli** (il avait été condensé par erreur en v1.13) |
+| 1.16 | 10 déc. 2026 | CGU et CGV rédigées en brouillon ; `.gitignore` corrigé ; test du lot J corrigé (espaces insécables). **CGU et CGV retirées en v1.17** |
+| 1.17 | 10 déc. 2026 | **Légal mis de côté** (la fondatrice n'a pas de régime légal) : CGU et CGV retirées, aucun lien dans le pied de page ; **lot G livré** : analytique de la location (§21.6, RM-81), scène vidéo mesurée, onglet Analytics adapté |
+| 1.18 | 11 déc. 2026 | **Retours de la cliente intégrés** (§26) : numéro WhatsApp de la marque (§1.5, l'ancien numéro, indiqué personnel, n'est plus publié), livraison Abidjan par livreur partenaire (à cadrer), frais de livraison facturés séparément, annulation (72 h ; 80 % remboursés / 20 % retenus après solde), aucune tolérance de retard, photos de contrôle facultatives, essayage insatisfaisant (autre robe ou nouvelle robe), paiement reçu après expiration (« À rembourser »), dates de référence des chiffres, catalogue de 5 robes. Points §14.1 n° 2, 4, 7, 8, 22 à 27 et 29 réglés ; décisions D-42 à D-57 ; questions Q-R1 à Q-R12 |
 
 ---
 
@@ -653,7 +665,7 @@ Authentification du back-office (mots de passe hachés, sessions en base, cookie
 | Back-office | Leno'o seule ; notifications WhatsApp ; export PDF et Excel |
 | Visibilité | Pas de fiche Google ; recherche « location robe Bouaké » ; pas de référence ; statistiques oui |
 | Documents | Logo HD disponible ; photos, liste, descriptions, croquis, conditions et avis pas encore disponibles |
-| Contacts | Réseaux au nom « crochet fantaisie by Leno'O » ; WhatsApp Business 0153505327 ; paiements 0153505327 / 0709062550 (non publics, RM-26) |
+| Contacts | Réseaux au nom « crochet fantaisie by Leno'O » ; WhatsApp : voir §1.5 (v1.18 : numéro de la **marque** ; l'ancien numéro, indiqué personnel le 11 déc., n'est plus publié) ; numéros de paiement non publics (RM-26) |
 | Calendrier | Teaser en décembre 2026 ; site complet en 2027 ; domaine acheté |
 | Compléments (27 nov.) | Caution payée en une fois avant de prendre la tenue ; robe sur mesure : rejoint le stock si confectionnée pour la location, vendue si la cliente veut l'acheter |
 
@@ -694,50 +706,45 @@ Sur mobile, privilégier un menu simple, lisible et facile à utiliser avec une 
 
 **Menu et header (§4.8).** Header translucide fixe : menu (deux traits) à gauche, logo au centre. Le menu s'ouvre en panneau plein écran sur fond ivoire : croix de fermeture, mot MENU, liens en grand, bouton « Découvrir la collection », icônes des réseaux, coordonnées. Un « + » déroule un sous-menu seulement quand il y en a un (V2).
 
-### 17.2 Page d'accueil — `/`
+### 17.2 Page d'accueil — `/` *(v1.13 : structure validée le 10 déc. 2026, lot I)*
 
-Objectif : faire comprendre immédiatement l'univers de la marque et donner envie de découvrir les robes.
+Objectif : faire comprendre l'univers de la marque, rassurer, raconter l'atelier, puis donner envie de découvrir les robes. Direction : **luxe et minimalisme** (§21.5).
 
-Sections recommandées (10 blocs, P-18) :
+**Ouverture narrative, dans cet ordre (validée ; la vidéo raconte la **création**, pas la location) :**
 
-1. **Hero / bannière principale**
-   - Vraie photographie éditoriale d'une robe en plein écran, avec un **grand filigrane « By Leno'o »** par-dessus.
-   - Nom « Crochet Fantaisie by Leno'o ».
-   - Accroche courte à valider.
-   - Introduction de marque en deux lignes (univers, savoir-faire). L'histoire détaillée sera ajoutée lorsque la cliente l'aura fournie.
-   - Bouton « Découvrir la collection ».
-   - Bouton secondaire « Réserver sur WhatsApp ».
-2. **Collection à découvrir**
-   - Mise en avant des cinq robes prévues au lancement.
-   - Photo, nom du modèle, référence et prix de location à partir de 24 h.
-   - Accès à la fiche de chaque robe et lien « Voir toute la collection » vers `/collection`.
-   - En V1, aucune catégorie ni onglet Femme / Homme n'est affiché (P-17).
-   - **Les plus demandées** : défilement automatique toutes les 4 secondes (pause au toucher, arrêt si `prefers-reduced-motion`), puis lien « Voir plus » vers `/collection`.
-3. **Comment fonctionne la location ?**
-   - Choisir une robe.
-   - Vérifier les dates.
-   - Envoyer une demande.
-   - Confirmer la réservation et régler les sommes prévues.
-   - Livraison chez la cliente et essayage sur place, une fois le paiement complet reçu.
-   - Porter la robe, puis la retourner.
-4. **Un modèle, votre événement**
-   - Présentation des occasions : mariage, anniversaire, gala, cérémonie, soirée et shooting.
-5. **Espace photographes** (aperçu)
-   - Location à l'heure ou à la demi-journée.
-   - Lien vers `/photographes` pour les tarifs et modalités.
-6. **Création sur mesure** (aperçu)
-   - Présentation de la possibilité de faire confectionner un modèle pour la location ou pour l'achat.
-   - Lien vers `/sur-mesure`, où les deux parcours restent séparés (§17.7).
-7. **Galerie / aperçu éditorial** (seulement si de vraies photos existent)
-   - Photos des créations et détails des matières.
-   - Pas d'images génériques : sans photos réelles, ce bloc est retiré.
-8. **Questions fréquentes** (extrait)
-   - Durée, caution, réservation, essayage, retrait, livraison à Bouaké, entretien et retour.
-   - Lien vers `/faq`.
-9. **Appel à l'action final**
-   - Invitation à découvrir la collection ou à contacter Leno'o.
-10. **Footer**
-    - Navigation, réseaux sociaux, WhatsApp, conditions de location, confidentialité et mentions légales.
+1. **Hero** : photographie éditoriale plein écran, filigrane « By Leno'o », nom, accroche « Chaque maille raconte une histoire. » (à valider), boutons « Découvrir la collection » et WhatsApp.
+2. **Chiffres** (juste après le hero), au format éditorial §21.5 : titre « Chiffres » ; livraisons effectuées ; clientes accompagnées ; **Bouaké** (robes livrées chez vous, essayage sur place) ; **Côte d'Ivoire** (créations expédiées partout dans le pays).
+   - **RM-78** *Aucun chiffre inventé.* Les deux nombres = valeur de départ fournie par Leno'o (activité avant le site, `STATS_CONFIG` dans `src/content/home.ts`) **+** ce que compte la base : réservations dont la robe a été **remise** (`pickedUpAt` renseigné), hors annulées et expirées ; clientes distinctes de ces réservations. Un nombre n'est affiché qu'à partir de **10** ; en dessous, seules les deux zones de service sont montrées. Aucune base disponible : zéro, jamais d'erreur.
+3. **Scène vidéo « L'atelier » pilotée par le scroll, en plein écran** (§17.2-bis) : croquis → maille → création.
+4. **Aperçu « Leno'o »** (titre éditorial, fond vert) : une phrase de marque et le lien « Lire son histoire » vers `/a-propos` (§17.8).
+
+5. **Étapes de la location** *(lot J, livré en v1.14)* : titre éditorial « **Étapes** » (§21.5, fond ivoire, titre qui reste visible pendant le défilement) ; **grille des huit étapes** (Choisir, Demander, Confirmer, Payer, Recevoir et essayer, Profiter, Retourner, Clôturer) en deux colonnes à partir de 1 024 px, une seule sur téléphone ; lien « Voir le détail des règles » vers `/comment-ca-marche`.
+   - **RM-79** *Une seule source de vérité.* Les phrases de la grille sont la **version courte** de `/comment-ca-marche` (`howItWorksGlance`, mêmes réglages : acompte, blocage, restitution de la caution) ; changer un réglage change les deux. Un test vérifie que les titres et les nombres restent identiques et que le garde-fou « rien d'inventé » (RM-75) lit aussi le résumé.
+   - **Mise en avant au défilement** : l'étape qui croise le milieu de l'écran passe au premier plan, les autres restent à **70 %** (contraste ≥ 5,5:1). La numérotation est justifiée : les étapes forment une suite. Sans JavaScript ou avec « réduire les animations » : toutes au premier plan, rien ne bouge.
+   - **Défilement fluide Lenis** (`SmoothScroll`) : **accueil seulement**, molette et souris seulement (le tactile natif est conservé), chargé à la demande, **désactivé** avec « réduire les animations », ignore les `<dialog>` (menu, cookies), détruit en quittant la page, jamais dans l'admin. Il fait défiler la vraie fenêtre : la scène vidéo collée reste compatible. **Dépendance ajoutée : `lenis`.**
+
+**Suite de l'accueil, livrée à l'étape 8 (v1.15), dans cet ordre.** Chaque bloc suit la mise en page éditoriale (§21.5) : un titre d'**un mot**, huit lettres au plus (test `home-blocks.test.ts`). Fonds en alternance vert / ivoire.
+
+6. **Robes** *(« Collection à découvrir »)* — curseur des robes, pleine largeur sous le titre. Photo, nom, référence, prix de location pour 24 h ; fiche de chaque robe ; lien « Voir toute la collection » vers `/collection`. En V1, aucune catégorie ni onglet Femme / Homme (P-17).
+   - **RM-80** *Libellé honnête.* « **Les plus demandées** » n'apparaît que si Leno'o a marqué des robes « mises en avant » dans `/admin/robes` (c'est **son** choix) ; sinon les premières robes publiées sont montrées sous « La collection ». Sans robe publiée, ou réservation fermée : **le bloc disparaît**.
+   - **Curseur** : avance **toutes les 4 secondes** ; pause au survol, au focus clavier et au toucher (reprise 8 s après le dernier geste) ; à l'arrêt hors écran ou onglet masqué ; **aucune avance automatique** avec « réduire les animations ». Défilable au doigt et au clavier (Précédente / Suivante). ⚠ Seule animation automatique de l'accueil avec la scène vidéo : voulue par le CDC (P-18).
+7. **Étapes** (lot J) — voir ci-dessus.
+8. **Moments** *(« Un modèle, votre événement »)* — mariage, anniversaire, gala, cérémonie, soirée, shooting, en grands caractères, sans lien (aucun filtre par occasion n'existe sur la collection).
+9. **Shooting** *(espace photographes, aperçu)* — location à l'heure ou à la demi-journée ; textes repris de `/photographes` ; lien « Voir l'offre photographes ».
+10. **Sur mesure** *(aperçu)* — faire confectionner un modèle à sa taille, pour le louer ou l'acheter ; lien vers `/sur-mesure`, où les deux parcours restent séparés (§17.7).
+11. **Galerie** — **seulement avec de vraies photos** (`HOME_GALLERY` dans `src/content/home.ts`) : liste vide, **bloc retiré**, jamais d'image générique.
+12. **FAQ** *(extrait de cinq questions)* — réservation, acompte, restitution de la caution, essayage, location hors de Bouaké ; éléments natifs `<details>` (sans JavaScript) ; mêmes réponses que `/faq`, réglages compris ; lien « Toutes les questions ».
+13. **Contact** *(appel final)* — « Découvrir la collection » (réservation ouverte) et « Écrire à Leno'o sur WhatsApp ».
+Pied de page : navigation, réseaux, WhatsApp, conditions de location, confidentialité, mentions légales (§17.1).
+
+**Réservation fermée** (`NEXT_PUBLIC_RESERVATION_ENABLED=0`) : héros sans bouton vers la collection, chiffres, scène vidéo, aperçu À propos, appel final. Les blocs qui décrivent la réservation ne sont pas affichés.
+**Héros** : accroche « Chaque maille raconte une histoire. » (P-14, à valider) sous le filigrane « By Leno'o » ; la photographie plein écran est toujours attendue (`TEASER.heroImage`), fond vert du logo en attendant.
+
+**§17.2-bis Scène vidéo (lot I).**
+- **Plein écran** sur ordinateur et téléphone : scène collée (`position: sticky`) de la hauteur de l'écran (`100svh`), vidéo en `object-fit: cover`. Sans JavaScript, avec « réduire les animations » ou si la vidéo échoue : image plein écran (portrait ou paysage selon l'écran), légendes en liste.
+- **Fichiers** : `/video/robe-9x16.mp4` (360×640, téléphone) et `/video/robe-16x9.mp4` (640×360, ordinateur) ; 10 s, 24 i/s, muets, **image par image** (`-g 1`), ≈ 2 Mo chacun ; images de repli `robe-poster.jpg` et `robe-poster-16x9.jpg`. `media-src 'self'` suffit.
+- **Légendes** (deux colonnes, §21.5) : **Croquis** (0) · **Maille** (0,36) · **Création** (0,70) ; hauteur de section 450 vh. Une légende à la fois, fondu de 0,5 s ; rien d'autre ne bouge (« un seul geste vedette », Motion Designer AKATech).
+- ⚠ **Définition basse** : 360×640 agrandi à l'écran d'un téléphone est acceptable, mais 640×360 agrandi à un ordinateur de 1 920 px est **flou**. Demander à la source des exports 720×1280 et 1920×1080 ; le même encodage `-g 1` s'applique (poids à surveiller, < 10 Mo chacun).
 
 ### 17.3 Collection — `/collection`
 
@@ -840,17 +847,10 @@ Bien distinguer deux parcours :
 - Formulaire et suivi **distincts** de la location (RM-53).
 - Prix : afficher le prix lorsque la grille tarifaire est fournie ; montant de l'avance ❓ (§14.1-20).
 
-### 17.8 À propos — `/a-propos`
+### 17.8 À propos — `/a-propos` *(v1.13 : mise en page éditoriale)*
 
-Contenu :
-
-- Présentation de Leno'o et de la marque.
-- Histoire de Crochet Fantaisie.
-- Savoir-faire et démarche de création.
-- Place des créations en crochet et des robes événementielles.
-- Quelques photographies de l'atelier ou du processus de confection, si la cliente en fournit.
-
-L'histoire de la marque est encore à fournir : ne pas l'inventer.
+Page en **deux colonnes** sur fond vert profond (§21.5). En-tête : grand titre « **Leno'o** » (h1), étiquette « (À propos de Crochet Fantaisie by Leno'o) », signature « Chaque maille raconte une histoire. ». Puis trois sections au titre d'**un mot** : **Passion** (2022, la fondatrice, la marque), **Vision**, **Matière** ; chacune avec une petite image tirée de la vidéo de l'atelier (Vision : robe finie ; Matière : mains qui crochètent, texte alternatif descriptif, sans nommer de personne) ; pour finir « **Robes** », la signature de marque et le lien vers la collection (ou « Être prévenue de l'ouverture » si la réservation est fermée).
+Texte : celui de la cliente, relu pour la clarté, **aucun fait ajouté** (`src/content/about.ts`). **Famich** : ses croquis sont **internes** (décision du 10 déc.) ; ils ne sont **jamais cités** sur le site : Q-25 close.
 
 ### 17.9 Contact — `/contact`
 
@@ -886,6 +886,8 @@ Les réponses doivent reprendre les règles validées, sans compléter les point
 
 ### 17.11 Pages complémentaires
 
+- `/aide` et `/livraison` ✅ *(v1.12, révisées v1.15)* — aide (liens) ; livraison : **robes livrées chez la cliente à Bouaké ; créations à acheter expédiées partout en Côte d'Ivoire** (RM-37 inchangée : la location reste à Bouaké). ❓ **Q-26** : confirmer cette lecture de « expéditions partout en Côte d'Ivoire » et fournir délais, frais et transporteur.
+- `/cgu` et `/cgv` ⏸ *(mis de côté le 10 déc. 2026)* — **non construites** : la fondatrice n'a pas de régime légal à ce jour (§8 de `docs/CONFORMITE-LEGALE.md`). Pas de page, pas de lien dans le pied de page. Les constantes de route existent encore. À reprendre avec le Juriste AKATech une fois le statut choisi (JG1).
 - `/conditions-de-location` — conditions de location validées par la cliente.
 - `/politique-de-confidentialite` — données personnelles et droits des visiteurs.
 - `/mentions-legales` — identité légale de l'éditrice et informations requises.
@@ -1079,6 +1081,24 @@ Les éléments suivants ne doivent pas être présentés comme définitifs tant 
 
 ---
 
+### 21.5 Mise en page éditoriale « luxe minimal » *(v1.13, décision du 10 déc. 2026)*
+
+Référence : maquette fournie par la cliente (fond sombre, grand titre à gauche, petit texte justifié à droite).
+- **Deux colonnes, même sur téléphone** : petite marge à gauche (36 %) = **titre de section, un ou deux mots, très grand** (Cormorant Garamond Light, 300) ; grande marge à droite (64 %) = **petit texte** (Manrope, ≈ 13 à 15 px), interligne 1,7, **justifié à partir de 768 px** (aligné à gauche sur téléphone pour éviter les « rivières »).
+- **Taille du titre liée à sa colonne** (unités de conteneur) : il ne déborde jamais. **Règle de rédaction : huit lettres au plus par ligne** (Passion, Vision, Matière, Chiffres, Robes, Leno'o).
+- Fond **vert profond** (`#0C2014`, le « noir » de la marque) ou **ivoire** ; filets fins, or sur vert seulement (jamais en texte sur ivoire) ; pas de cartes, pas d'ombres, pas d'effet d'entrée sur chaque section. Un seul geste vedette par page : la scène vidéo à l'accueil.
+- Composant : `EditorialSection` (`src/components/ui/`) ; feuille : `src/styles/editorial.css`. Corps de texte 13 px minimum, contraste ≥ 4,5:1 (vérifié par les jetons de la charte).
+
+### 21.6 Mesure d'audience maison *(lot G, v1.17)*
+
+Reprise de l'analytique de la boutique d'origine, **adaptée à la location**. **RM-81** : elle ne s'exécute **qu'après « Accepter »** (cookies par catégories), n'enregistre **aucune donnée personnelle** (ni texte saisi, ni date, ni montant, ni lien avec une réservation) et ne reconnaît que des **listes fermées** : le serveur refuse tout type d'événement ou identifiant de bouton absent de `src/lib/analytics/events.ts`.
+- **Parcours de réservation** (visiteurs distincts par étape) : **fiche robe vue** (adresse `/robe/…`) → **dates choisies** (période complète, une fois par chargement de la fiche) → **demande envoyée** (la demande est enregistrée sur le serveur).
+- **Boutons suivis** (18) : logo, menu, liens du menu, boutons du héros (collection, WhatsApp), cartes de robes, curseur (Précédente, Suivante), liens « Voir toute la collection », « Lire son histoire », « Voir le détail des règles », WhatsApp (pages d'information, appel final, pied de page, contact, après la demande), liens du pied de page, réseaux.
+- **Scène vidéo « atelier »** : trois étapes, **départ, mi-parcours, fin**, une fois chacune par chargement de la page.
+- **Côté boutique** (onglet Analytics) : demandes enregistrées sur la période et **part dont l'acompte est reçu**, lues **dans les réservations** et non dans les visites : l'acompte est confirmé par Leno'o, jamais par le navigateur du visiteur. Les anciennes étapes de panier de la boutique d'origine sont supprimées.
+- **Tests** : `analytics-targets.test.ts` vérifie que chaque `data-track` posé est dans la liste, que chaque identifiant de la liste est posé, que chaque libellé existe, et que la fiche robe est mesurée sous `/robe/` (l'ancienne adresse `/produit/` ne comptait aucune vue).
+- ⚠️ La politique de confidentialité et la page cookies décrivent encore l'analytique de la boutique d'origine : **à relire avec le légal**, mis de côté.
+
 ## 22. Sites de référence et inspirations
 
 Ces sites servent de références d'expérience, de présentation et de direction artistique. Ils ne doivent pas être copiés à l'identique : l'objectif est d'en tirer des idées adaptées à une marque locale de location de robes à Bouaké.
@@ -1225,3 +1245,67 @@ Les schémas des parcours sont dans `docs/flows/` (dix SVG, à ouvrir sur télé
 **Vérifié hors ligne (v0.5)** : 65 nouveaux tests (réglages et schéma, calculs de l'export, classeur Excel relu par `openpyxl`, PDF relu par `pdftotext`, services contre une base simulée, authentification de la tâche) exécutés sur un **banc d'essai minimal compatible Vitest** (le registre npm n'était pas joignable : ce n'est PAS le vrai Vitest) ; contrôle TypeScript **strict** des modules et services avec des déclarations de remplacement pour Prisma et le dépôt (les composants React n'ont pu être contrôlés que pour la syntaxe) ; 4 fichiers de test de la v0.4 relancés sans régression (66 tests ; 9 autres non exécutables ici faute de modules du dépôt). **Non vérifié** : `build`, `lint`, le typecheck du dépôt complet, le vrai Vitest, les types Prisma réels, PostgreSQL réel, la tâche sur Vercel, le rendu des deux écrans sur téléphone. Détail et commandes à lancer : `docs/ETAT-DU-PROJET.md`.
 
 **Vérifié hors ligne (v0.6, étape 8)** : 71 nouveaux tests sur le même banc d'essai minimal compatible Vitest (pas le vrai Vitest) : contenus et règles (nombres suivant les réglages, garde-fou « rien d'inventé » contrôlé par mutation, cohérence avec le contrat), référencement (limites de longueur, une page = un fichier, plan du site, données structurées), rendu des six vues et des six pages appelées comme Next les appelle, service d'informations contre une base simulée ; TypeScript strict sur les modules et le service (déclarations de remplacement) ; pages rendues avec leur CSS en 390 px de large et regardées en image. **Non vérifié** : `build`, `lint`, typecheck des composants React (types React absents), rendu dans le vrai en-tête et le vrai pied de page, titres avec le vrai modèle de titre, Lighthouse, Search Console.
+
+---
+
+## 26. Retours de la cliente — 11 décembre 2026 *(v1.18)*
+
+Source : « Synthèse des informations communiquées par la cliente » (11 déc. 2026). **Seules les informations effectivement communiquées sont reprises ; rien d'autre n'a été ajouté.** Le numéro WhatsApp personnel de la cliente, donné dans la même synthèse, n'est volontairement pas recopié dans ce dépôt.
+
+### 26.1 Réponses et effets
+
+| Sujet | Réponse de la cliente | Effet sur le cahier | Réf. |
+|---|---|---|---|
+| Statut | Entreprise ; la responsable est CEO | Identité légale à compléter (nom, immatriculation, adresse) pour les mentions légales (légal mis de côté en v1.17) | D-55, Q-R7 |
+| WhatsApp | **Marque : +225 07 09 06 25 50** ; un nouveau téléphone sera acheté pour la marque | Numéro public à remplacer dans les réglages ; l'ancien (personnel) n'est plus publié (§1.5) | D-42 |
+| Expérience | Plus d'une cinquantaine de clientes servies et de livraisons | Chiffres réels autorisés pour le bandeau de l'accueil (RM-78) **si la cliente valide l'affichage** | Q-R8 |
+| Créations | À partir de **5 000 FCFA**, prix définitif variable selon le modèle ; délai moyen **24 heures** ; modèles personnalisés possibles | Pages Sur mesure et créations (§17.7, RM-52) ; le délai de 24 h ne concerne pas la robe à confectionner de RM-12 (30 jours) | D-56, Q-R10 |
+| Livraison | À domicile, délai moyen 24 h ; **Bouaké 500 à 1 000 FCFA** selon le quartier ; **Abidjan dès 1 500 FCFA** selon le quartier ; **frais facturés séparément** | RM-36 ; frais en ligne distincte du solde (§14.1 n° 24) | D-43, D-44 |
+| Abidjan | Un **livreur partenaire** récupère les commandes et livre les clientes | Périmètre (location, créations ou les deux) à confirmer avant de lever D-02 / RM-37 | Q-R1 |
+| Catalogue | **5 robes** prévues au départ ; tous types d'événements ; toutes tailles, robes ajustables ; pressing ; noms, descriptions et caractéristiques à définir à leur réception | Seed et fiches (§3.13, §15.x) ; **les 3 modèles déjà transmis sont des réalisations personnelles, pas le catalogue de location** | D-54, Q-R5, Q-R6 |
+| Durée | Location minimale **1 journée** | Cohérent avec la durée de 24 h (RM-49) | D-45 |
+| Annulation | Délai de **72 heures après la réservation** ; après paiement intégral : **80 % remboursés, 20 % retenus** | RM-28 à compléter (§14.1 n° 7 et 25) | D-46, Q-R2 |
+| Retard | **Aucune tolérance** ; des pénalités seront appliquées | P-02 : tolérance d'une heure abandonnée (déjà absente du code) | D-47, Q-R3 |
+| Caution | Restituée **quelques heures après vérification** | P-10 ; compatible avec le délai de 24 h codé | D-48 |
+| Retour | **À la charge de la cliente** ; adresse de restitution **à définir** | RM-55 inchangée ; adresse et horaires manquent | Q-R4 |
+| Photos à la livraison | **Facultatives** | RM-29 / RM-63 : ne plus bloquer la remise | D-49 |
+| Essayage insatisfaisant | Une autre robe est proposée, ou une nouvelle robe est confectionnée selon le modèle souhaité | RM-33 | D-50 |
+| Délai de réservation | **Recommandé : au moins un mois à l'avance** | Conseil affiché ; RM-12 inchangé tant que non précisé | D-51, Q-R11 |
+| Paiement reçu après expiration | **Opération enregistrée** + alerte **« À rembourser »** ; **pas de réactivation automatique** (fonctionnement validé par la cliente) | Remplace le simple « à vérifier » du lot B pour ce cas (plan, chantier R5) | D-52 |
+| Dates de référence | Livraisons : **date effective de livraison** ; recettes : **date effective de réception du paiement** | Export et chiffres du tableau de bord (RM-60, RM-72) | D-53 |
+| Témoignages | La cliente cherche des avis ; elle prévoit d'envoyer des **captures WhatsApp** et de publications de clientes | Section d'avis à prévoir ; captures = données de clientes (consentement, masquage) | D-57, Q-R9 |
+
+### 26.2 Décisions enregistrées
+
+- **D-42** Le numéro WhatsApp public est celui de la **marque** (+225 07 09 06 25 50).
+- **D-43** Livraison à **Abidjan** par un **livreur partenaire**, dès 1 500 FCFA selon le quartier, délai moyen 24 h (périmètre : Q-R1).
+- **D-44** Les **frais de livraison sont facturés séparément** du prix de location.
+- **D-45** Durée minimale de location : **une journée**.
+- **D-46** Annulation : **72 heures après la réservation** ; après paiement intégral : **80 % remboursés, 20 % retenus**.
+- **D-47** **Aucune tolérance de retard** ; pénalités appliquées.
+- **D-48** Caution restituée **quelques heures après vérification** de la robe.
+- **D-49** **Photos de contrôle à la livraison facultatives.**
+- **D-50** Essayage insatisfaisant : **autre robe** ou **nouvelle robe** selon le modèle souhaité.
+- **D-51** Réservation **recommandée au moins un mois à l'avance** (conseil, pas un minimum).
+- **D-52** Paiement reçu après expiration : **enregistré + alerte « À rembourser »**, **sans réactivation automatique**.
+- **D-53** Date de référence : livraisons = **date effective de livraison** ; recettes = **date effective de réception du paiement**.
+- **D-54** Catalogue initial : **5 robes** ; les 3 modèles transmis ne sont **pas** le catalogue de location.
+- **D-55** Statut : **entreprise** ; responsable : **CEO**.
+- **D-56** Créations : **dès 5 000 FCFA**, prix variable selon le modèle, délai moyen 24 h, personnalisation possible.
+- **D-57** Témoignages : la cliente les rassemble (captures WhatsApp possibles).
+
+### 26.3 Questions ouvertes ❓
+
+- **Q-R1** **Abidjan** : la livraison concerne-t-elle la **location**, les **créations**, ou les deux ? Qui est le livreur partenaire, quel tarif exact, et qui le paie ? (D-02 / RM-37 restent « Bouaké uniquement » pour la location d'ici là.)
+- **Q-R2** **Annulation** : les « 72 heures après la réservation » sont-elles une fenêtre d'annulation avec remboursement de l'acompte ? Quelle règle entre 72 h et le paiement du solde ? RM-28 (caution + 25 % de l'acompte) reste-t-elle valable ?
+- **Q-R3** **Pénalités de retard** : le taux (10 % de la caution par jour, par tranche de 24 h commencée) est-il confirmé ?
+- **Q-R4** **Adresse et horaires de restitution** de la robe.
+- **Q-R5** **Les 5 robes** : noms, descriptions, tailles et mesures, tarifs, caution, photos.
+- **Q-R6** Les **3 modèles** déjà transmis : affichés comme **réalisations** (portfolio) ou retirés du site ?
+- **Q-R7** **Identité légale** : nom de l'entreprise, immatriculation (RCCM), adresse.
+- **Q-R8** Afficher « **plus de 50 clientes** » sur l'accueil (RM-78) ?
+- **Q-R9** **Témoignages** : accord des clientes pour publier leurs captures WhatsApp, masquage des noms et numéros.
+- **Q-R10** **Délai de 24 h** : il concerne-t-il uniquement les créations simples (la robe à confectionner reste-t-elle à 30 jours, RM-12) ?
+- **Q-R11** Faut-il **porter le délai minimum de réservation à un mois** (aujourd'hui 7 jours pour une robe disponible), ou le garder et afficher seulement le conseil ?
+- **Q-R12** Les **frais de livraison** s'ajoutent-ils au solde à régler avant l'essayage (en ligne distincte, hors loyer et hors chiffre d'affaires de location) ?
+

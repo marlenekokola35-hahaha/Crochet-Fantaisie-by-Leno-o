@@ -225,3 +225,10 @@ Légal en pause (la fondatrice n'a pas de régime légal) : CGU et CGV retirées
   d'images (docs/VIDEO-SCROLL.md). Vérifié ici : 21 tests purs, syntaxe des 82 fichiers TypeScript modifiés. Pas de rendu possible ici.
 - **Séquence d'images sur Cloudinary.** Les 240 images passent par `cld()` : servies par Cloudinary après `npm run media:sync` et
   `NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME` dans Vercel ; repli automatique sur les fichiers du site tant que ce n'est pas fait.
+
+## v0.17 — correctif du build et retours de la cliente (11 déc. 2026)
+- **Bug du dernier push** : build Vercel en échec (`TERMS_TEXTS_VALIDATED` absent de `legal-status`) car les pages `cgu` et `cgv` et leurs fichiers, retirés par le lot G, étaient restés dans le dépôt (un zip ne supprime pas). À supprimer : voir `MANIFESTE-v0.17.txt` ou lancer `scripts/nettoyage-v0.17.sh`. Contrôle fait ici sur tout le dépôt : aucun autre import cassé (modules et noms exportés).
+- **Retours de la cliente** intégrés : CDC v1.18 (§26 : réponses, décisions D-42 à D-57, questions Q-R1 à Q-R12) et plan maj 19 (§6.3 : chantiers R1 à R13). Aucun code métier changé.
+- **Numéro WhatsApp** : la cliente indique que celui du CDC jusqu'à v1.17 est **personnel** ; celui de la marque est le +225 07 09 06 25 50. La valeur publique vit en base : à changer dans « Réglages ».
+- **Lot H** : déjà livré (page `/admin/infrastructure`, propriétaire seulement, Neon, Cloudinary, Resend, alertes e-mail) ; non retravaillé.
+

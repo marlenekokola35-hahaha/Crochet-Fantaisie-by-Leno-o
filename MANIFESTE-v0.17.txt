@@ -1,0 +1,18 @@
+CROCHET FANTAISIE — v0.17 (11 décembre 2026) : correctif du build + retours de la cliente
+Base : crochet-fantaisie-3.zip (v0.16). Ce zip ne contient que les fichiers créés ou modifiés ; il se copie à la racine du projet.
+
+1. LE BUG DU BUILD : les pages src/app/(boutique)/cgu et cgv (et src/content/terms-pages.ts, tests/unit/terms-pages.test.ts) auraient dû être
+   supprimées avec le lot G ; un zip ne supprime rien. Lancer UNE fois : bash scripts/nettoyage-v0.17.sh (supprime aussi les anciens CDC, plans
+   et manifestes remplacés), puis git add -A, git commit, git push.
+   Contrôle fait ici : après cette suppression, plus aucun import cassé dans src, tests, e2e, prisma, scripts (modules et noms exportés).
+   Réserve : le typage complet (tsc) et le build n'ont pas pu être lancés ici ; si Vercel signale une autre erreur, envoyez le journal.
+
+2. RETOURS DE LA CLIENTE (11 déc.) : docs/cahier_des_charges_crochet_fantaisie_v1_18.md (§26 : réponses, décisions D-42 à D-57, questions
+   Q-R1 à Q-R12 ; §1.5, RM-12/28/29/31/33/36/37 et §14.1 annotés) et docs/plan_modification_code_meera_vers_crochet_fantaisie_maj_19.md
+   (§6.3 : chantiers R1 à R13, rien de codé).
+   À FAIRE TOUT DE SUITE dans le back-office : « Réglages » → WhatsApp = +225 07 09 06 25 50 (le numéro actuel est le numéro PERSONNEL).
+
+3. Lot H : déjà livré, non retravaillé. Lots D et F : traités à part, à fusionner ensuite (plan et CDC auront chacun une version à réconcilier).
+
+FICHIERS : scripts/nettoyage-v0.17.sh, MANIFESTE-v0.17.txt, docs/ETAT-DU-PROJET.md, docs/cahier_des_charges_…_v1_18.md,
+docs/plan_…_maj_19.md.

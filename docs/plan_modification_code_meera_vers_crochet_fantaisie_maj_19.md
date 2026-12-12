@@ -6,9 +6,9 @@
 | **Cible** | Crochet Fantaisie by Leno'o : location de robes (2027), **sans teaser** (maj 7) |
 | **Réserve de briques** | `boutique-14.zip` (Meëra Kinks, **projet terminé** : on n'y modifie plus rien, on copie des briques dans `crochet-fantaisie`) |
 | **Référence** | `cahier_des_charges_crochet_fantaisie_v1_11.md` (les codes D-, P-, RM- renvoient à ce document ; à passer en v1.12 avec cette mise à jour, leçon 7.5) |
-| **Date** | 7 décembre 2026 (**maj 10** : lot A fait ; **maj 9** : décisions de Leno'o, relevé du projet complet ; **maj 8** : caution et paiements, accueil immersif, infrastructures, déploiement automatique ; **maj 7** : teaser et demande de réservation ; étape 8 commencée ; étape 7 livrée ; étape 6 livrée le 5 déc. ; étapes 3 et 5 livrées le 30 nov.) |
+| **Date** | 7 décembre 2026 (**maj 11** : lot B fait côté code ; **maj 10** : lot A fait ; **maj 9** : décisions de Leno'o, relevé du projet complet ; **maj 8** : caution et paiements, accueil immersif, infrastructures, déploiement automatique ; **maj 7** : teaser et demande de réservation ; étape 8 commencée ; étape 7 livrée ; étape 6 livrée le 5 déc. ; étapes 3 et 5 livrées le 30 nov.) |
 
-**Avancement au 7 déc. 2026 (v0.7, projet complet de 603 fichiers).** Étapes **0 à 4 faites**, étape **5 faite en mode événement**, **étape 6 faite** (back-office des réservations et commandes de création), **étape 7 faite** (réglages de la location, exports Excel et PDF, tâche d'expiration) ; **étape 8 commencée** (six pages de contenu, référencement local, dossier de recette et de lancement ; restent l'accueil complet, le branchement du menu, du pied de page et du plan du site, Google Business Profile, la recette et la mise en ligne). Chaque étape ci-dessous porte une ligne **État**. Schémas des parcours : `docs/flows/`. Détail de la vérification : `docs/ETAT-DU-PROJET.md`. Le **lot A est fait** (v0.8 : nom complet, commune puis quartier, GPS facultatif, teaser retiré) ; la scène vidéo n'est toujours pas branchée ; `prisma/migrations` et `/api/cron/daily` n'existent pas encore.
+**Avancement au 7 déc. 2026 (v0.7, projet complet de 603 fichiers).** Étapes **0 à 4 faites**, étape **5 faite en mode événement**, **étape 6 faite** (back-office des réservations et commandes de création), **étape 7 faite** (réglages de la location, exports Excel et PDF, tâche d'expiration) ; **étape 8 commencée** (six pages de contenu, référencement local, dossier de recette et de lancement ; restent l'accueil complet, le branchement du menu, du pied de page et du plan du site, Google Business Profile, la recette et la mise en ligne). Chaque étape ci-dessous porte une ligne **État**. Schémas des parcours : `docs/flows/`. Détail de la vérification : `docs/ETAT-DU-PROJET.md`. Le **lot A est fait** (v0.8 : nom complet, commune puis quartier, GPS facultatif, teaser retiré) ; le **lot B est fait côté code** (v0.9 : paiement en ligne de l'acompte par SasPay, à essayer en bac à sable) ; la scène vidéo n'est toujours pas branchée ; `prisma/migrations` et `/api/cron/daily` n'existent pas encore.
 
 **Décisions du 6 déc. 2026 (maj 7).** On travaille dans **By Leno'o** ; Meëra est terminé et ne sert que de réserve de code.
 
@@ -259,7 +259,8 @@ Pour la page Infrastructures, **la carte Vercel n'est pas reprise** : son usage 
 - ✅ **Pages de contenu** : `/comment-ca-marche`, `/faq`, `/conditions-de-location` (texte provisoire), `/photographes`, `/sur-mesure`, `/contact`, rangées dans `src/app/(boutique)/`. Contenus dans `src/content/` (`site-rules`, `how-it-works`, `rental-faq`, `rental-conditions`, `studio-pages` ; `faq.ts` est la FAQ boutique de Meëra, conservée pour la V2) : **les nombres sont lus dans les réglages de la location** (étape 7), le reste est écrit une fois. Vues pures dans `src/components/content/ContentViews.tsx`, briques et JSON-LD dans `ContentParts.tsx`, feuille de style autonome `src/styles/content-pages.css`, service `site-info.service.ts` (jamais les numéros de paiement).
 - ✅ **Référencement local** : liste unique `CONTENT_PAGES` (`src/lib/seo/content-pages.ts`) qui donne titres, descriptions, adresses, priorités, menu et plan du site ; fil d'Ariane, FAQPage et activité en zone desservie à Bouaké (`content-json-ld.ts`) ; métadonnées (`content-metadata.ts`).
 - ✅ **Recette et lancement** : `docs/RECETTE-ET-LANCEMENT.md` (recette sur téléphone, mise en ligne, Search Console, Google Business Profile, contenus attendus, décisions à confirmer).
-- 🔶 **Reste** : accueil complet (P-18, dix blocs ; attend la photo du héros et les textes ; **bloquant pour toute mise en ligne depuis l'abandon du teaser**, maj 7) ; **branchement** du menu, du pied de page et du plan du site (`contentLinks()` et `contentSitemapEntries()`, fichiers non fournis) ; lien « conditions » dans le récapitulatif de réservation ; formulaire de contact de Meëra dans l'emplacement `form` de `/contact` ; fiche Google Business Profile et Search Console ; recette ; mise en ligne.
+- ✅ **Accueil complet et branchements (v0.13, maj 15)** : 13 blocs (`src/components/landing/`, textes dans `src/content/home.ts`), menu (`buildMenuItems`), plan du site (`contentSitemapEntries`), pied de page ; tests `menu`, `seo-indexation`, `home-blocks` mis à jour ou ajoutés.
+- 🔶 **Reste** : **photographie plein écran du héros** (`TEASER.heroImage`) et validation de l'accroche ; lien « conditions » dans le récapitulatif de réservation ; formulaire de contact de Meëra dans l'emplacement `form` de `/contact` ; fiche Google Business Profile et Search Console ; recette ; mise en ligne.
 - ⚠ `/faq` et `/contact` **remplacent** les pages de Meëra de même adresse si elles existent (tableau du §5 du CDC : « repris de Meëra »).
 
 ### Étape 9 — Briques de Meëra : paiement en ligne, e-mails, vidéos, promotions, newsletter, analytique (L) · maj 7
@@ -268,7 +269,7 @@ Pour la page Infrastructures, **la carte Vercel n'est pas reprise** : son usage 
 | Lot | Contenu | Taille | Dépend de |
 |---|---|---|---|
 | A | Formulaire de demande (nom complet, commune et quartier, adresse précise, GPS facultatif) + retrait du teaser + migrations (`init`, contrainte d'exclusion) | S à M | ✅ **fait en v0.8**, sauf les migrations, à générer chez vous (`npm run db:occupation`) |
-| B | Paiement en ligne SasPay | L | A |
+| B | Paiement en ligne SasPay | L | A : ✅ **B1 (acompte) fait côté code en v0.9** ; B2 (achats d'articles, V2) à faire |
 | C | E-mails Resend | M | A |
 | D | Vidéos et liens | M | rien |
 | E | Promotions | M | rien (l'annonce par e-mail attend F) |
@@ -277,13 +278,13 @@ Pour la page Infrastructures, **la carte Vercel n'est pas reprise** : son usage 
 | H | Infrastructures (admin) : Neon, Cloudinary, Resend | M | rien |
 | I | Accueil immersif : vidéo pilotée par le scroll | S à M | la vidéo (à produire) |
 
-**Lot B — SasPay (paiement en ligne).** *(cadré par les décisions du 7 déc.)*
+**Lot B — SasPay (paiement en ligne).** *(cadré par les décisions du 7 déc. ; **B1 : code fait en v0.9**, guide `docs/PAIEMENT-EN-LIGNE.md` ; reste la mise en route et l'essai en bac à sable ; B2 non fait)*
 - **B1 · Réservations (V1)** : la cliente paie en ligne **l'acompte seulement** (50 %), qui est aussi **la seule somme exigée pour réserver**. Le solde reste payé à Leno'o (espèces, Wave, Orange Money…) comme aujourd'hui ; le solde en ligne n'est pas retenu (à rouvrir si utile).
 - **B2 · Achats d'articles (V2, quand `SALES_ENABLED` s'ouvre)** : paiement en ligne de la **totalité, frais de livraison ou d'expédition compris**, pour que Leno'o livre ou expédie ensuite. Pas de paiement en ligne tant que le total n'est pas connu (RM-03 : frais « à confirmer », jamais inventés). Le projet contient déjà `Order`, `Payment` (`providerRef` unique, « prévu pour le futur webhook ») et `DeliveryZone` (à adapter aux zones de Crochet Fantaisie : ses valeurs actuelles viennent de Meëra) : c'est la reprise la plus directe du code de Meëra.
 - **Caution** : **jamais en ligne** (en main propre, §6).
 - **Frais SasPay** : **déduits** (`SASPAY_FEE_MODE=DEDUCTED`, décision 8) : la cliente paie exactement le montant affiché ; les frais sont pris sur l'encaissement de Leno'o.
 - **Principe (B1)** : la demande est créée comme aujourd'hui (« Demandée », blocage de 48 h). La cliente ouvre le lien de paiement depuis la confirmation. Le webhook de succès crée la ligne `DOWN_PAYMENT` (méthode en ligne), ce qui déclenche la **confirmation automatique déjà en place** (v0.4). Un échec ne crée rien. Le montant vient toujours du serveur.
-- **Relevé du projet complet (7 déc.)** : aucun modèle ni aucune variable SasPay n'existe encore. `ReservationPayment.providerRef` existe mais n'est **pas unique** (à passer en `@unique` pour l'idempotence) ; `RentalPaymentMethod` n'a pas de valeur « en ligne » (à ajouter, par exemple `SASPAY`) ; il faut un modèle de **tentative de paiement**, comme la migration `online_payments` de Meëra, rattaché à `Reservation` (et à `Order` pour B2).
+- **Fait en v0.9** : `RentalPaymentMethod.SASPAY` ; `ReservationPayment.providerRef` unique ; modèle `ReservationPaymentAttempt` ; variables `SASPAY_*` (facultatives) ; l'enregistrement passe par la même porte que la saisie de Leno'o (`recordOnlineDownPaymentTx` : verrou, `checkManualPayment`, confirmation automatique). L'e-mail exigé par SasPay est remplacé, à défaut de celui de la cliente, par l'adresse de contact de la boutique.
 - **Reprise** : `saspay.ts`, `online-payments.service.ts`, la route du webhook (signature et tolérance d'horloge de la version de Meëra), les constantes, `docs/PAIEMENT-EN-LIGNE.md`. **Adaptation** : sessions rattachées à `Reservation` ; la logique de rapprochement et de vérification reste celle de Meëra.
 - **E-mail** : d'après le guide de Meëra, SasPay exige un e-mail ; à défaut de celui de la cliente, on transmet l'adresse de contact de la boutique.
 - **À calibrer au premier essai** : le même guide signale que le rapprochement du webhook avec la commande (les indices lus dans la notification) restait **à calibrer au premier essai réel**. Prévoir un essai en bac à sable avant toute ouverture.
@@ -293,6 +294,13 @@ Pour la page Infrastructures, **la carte Vercel n'est pas reprise** : son usage 
 - **Fait quand** : un acompte payé en bac à sable confirme la réservation sans intervention ; un webhook rejoué ne double rien ; aucune ligne de caution n'est jamais créée par le paiement en ligne.
 
 **Lot C — E-mails Resend.**
+
+> **État (v0.16, 10 déc. 2026) : fait.** Huit e-mails (`RESERVATION_*`) dans la file `EmailNotification`, rattachés à la réservation (migration `20261210170000_reservation_emails`). Mis en file DANS la transaction de l'action, envoi immédiat juste après, reprises par `/api/cron/daily` (nouvelle étape « rappels » avant l'envoi). À Leno'o : nouvelle demande, acompte payé en ligne, paiement à vérifier (point 13 réglé). À la cliente, si sa fiche a une adresse : demande reçue, réservation confirmée, rappel de livraison avec le solde restant (le « solde à régler » est dans ce rappel : le solde se paie avant l'essayage, P-01), rappel du retour, remerciement. Contenu composé à l'envoi (rien de personnel stocké dans la file), aucun GPS, caution « en main propre à la livraison ». Fiche réservation : section « E-mails automatiques » avec « Renvoyer ». Détails : docs/EMAILS-LOCATION.md.
+- **À Leno'o** : nouvelle demande, acompte reçu. Cela règle le point « courriel de notification à Leno'o » resté ouvert (CDC §14.2 point 10).
+- **À la cliente, seulement si elle a donné un e-mail** (facultatif) : demande reçue (référence `LOC-`, récapitulatif, lien vers les conditions), réservation confirmée, solde à régler, veille de livraison, retour prévu, remerciement après la clôture.
+- **Règles** : WhatsApp reste le canal principal ; l'e-mail ne remplace rien ; un e-mail en échec ne bloque **jamais** une réservation (file avec reprise, comme `EmailNotification`). Gabarits aux couleurs CF, sans or champagne en texte sur ivoire (contraste 2,2:1, étape 1). Domaine d'envoi `crochetfantaisie.com` à vérifier chez Resend (DNS).
+- **Reprises** : sur Hobby, la file d'attente n'est reprise qu'**une fois par jour** (voir « Tâches planifiées »). Vérifier dans `notifications.service.ts` que le premier envoi part bien à l'action et que la tâche ne sert qu'aux reprises.
+- **Fait quand** : une demande envoie un e-mail à Leno'o ; une cliente avec e-mail reçoit l'accusé ; une cliente sans e-mail n'est jamais bloquée.
 - **À Leno'o** : nouvelle demande, acompte reçu. Cela règle le point « courriel de notification à Leno'o » resté ouvert (CDC §14.2 point 10).
 - **À la cliente, seulement si elle a donné un e-mail** (facultatif) : demande reçue (référence `LOC-`, récapitulatif, lien vers les conditions), réservation confirmée, solde à régler, veille de livraison, retour prévu, remerciement après la clôture.
 - **Règles** : WhatsApp reste le canal principal ; l'e-mail ne remplace rien ; un e-mail en échec ne bloque **jamais** une réservation (file avec reprise, comme `EmailNotification`). Gabarits aux couleurs CF, sans or champagne en texte sur ivoire (contraste 2,2:1, étape 1). Domaine d'envoi `crochetfantaisie.com` à vérifier chez Resend (DNS).
@@ -317,7 +325,7 @@ Pour la page Infrastructures, **la carte Vercel n'est pas reprise** : son usage 
 - Pages légales : confidentialité (finalité, désinscription) et cookies à compléter.
 - **Fait quand** : une inscription reçoit son e-mail de confirmation, se désabonne en un clic, et Leno'o envoie une annonce de promotion à ses abonnées.
 
-**Lot G — Analytique.** Reprendre la version à cookies par catégories ; ajouter les évènements de l'entonnoir (vue de la fiche robe, dates choisies, demande envoyée, acompte payé), les clics WhatsApp et les lectures de vidéo. Aucune donnée personnelle (ni GPS, ni e-mail, ni téléphone) dans les évènements.
+**Lot G — Analytique.** *(✅ livré, maj 17)* Parcours de location (fiche robe vue → dates choisies → demande envoyée), 18 boutons suivis, scène vidéo (départ, moitié, fin), onglet Analytics adapté (demandes et acomptes lus dans les réservations). Fichiers : `src/lib/analytics/events.ts`, `client.ts`, `track.schema.ts`, `analytics.service.ts`, `analytics-stats.service.ts`, `AnalyticsTracker.tsx`, `ScrollVideo.tsx`, `DressBooking.tsx`, `ReservationModal.tsx`, composants marqués `data-track`, page admin Analytics ; tests `analytics-targets`, `analytics-classify`, `analytics.service`, `analytics-stats.service`. **Reste** : relire politique de confidentialité et cookies (légal en pause) ; vérifier en réel qu'un visiteur ayant accepté apparaît dans l'onglet Analytics.
 
 **Lot H — Infrastructures (admin).** *(maj 8)*
 - **Page** `/admin/infrastructure`, **réservée à la propriétaire**, reprise de celle de Meëra (`docs/MONITORING.md` de `boutique-14`) avec trois services : **Neon** (taille de la base, heures de calcul, transfert), **Cloudinary** (crédits du mois) et **Resend** (e-mails envoyés et abandonnés, comptés dans notre base : Resend n'a pas d'API de consommation).
@@ -327,12 +335,19 @@ Pour la page Infrastructures, **la carte Vercel n'est pas reprise** : son usage 
 - **Branchement** : la collecte entre dans la tâche quotidienne (voir « Tâches planifiées »).
 - **Fait quand** : la page affiche trois cartes (aucune mention de Vercel) ; franchir un seuil envoie un e-mail à Leno'o ; les employées n'y ont pas accès.
 
-**Lot I — Accueil immersif : vidéo pilotée par le scroll.** *(maj 8 ; code livré en v0.7)*
-- **Où** : le **bloc 3**, « Comment fonctionne la location ? » : ses six étapes deviennent les légendes. L'accueil garde **dix blocs** (P-18). Pas dans le héros (poids au premier affichage), pas au milieu de la collection (le chemin vers la fiche robe reste direct).
-- **Principe** : section de ~5 écrans, scène collée en haut (`position: sticky`) ; la vidéo avance quand on défile, avec amortissement ; les légendes apparaissent une à une. Aucune dépendance nouvelle. Sans JavaScript, avec « réduire les animations » ou si la vidéo échoue : image de repli et légendes en liste (rien n'est perdu pour les lecteurs d'écran).
-- **Vidéo** : à produire (comme pour Meëra), en 9:16 et 16:9, sans texte incrusté, 6 à 8 s, encodée image par image (`ffmpeg -g 1`). Fiche : `docs/VIDEO-SCROLL.md`.
-- **Livré** : `src/components/landing/ScrollVideo.tsx`, `src/lib/scroll-video.ts` (19 tests), `src/styles/scroll-video.css`. **Reste** : fournir la vidéo et l'image de repli, brancher la scène dans `(boutique)/page.tsx`, ajouter la source à `media-src` de la politique de sécurité, essayer sur un vrai iPhone.
-- **Fait quand** : la scène avance au doigt sur téléphone, recule quand on remonte, et se lit en liste sans JavaScript.
+**Lot I — Accueil immersif : vidéo pilotée par le scroll.** *(maj 13, 10 déc. 2026 ; remplace maj 8 et maj 12)*
+- **Structure validée** : hero → chiffres → scène vidéo plein écran → aperçu « Leno'o » → collection → … Le bloc « Comment fonctionne la location ? » **reste** (la vidéo raconte la création) et passera en **grille d'étapes avec Lenis (lot J)**.
+- **Fait** : `ScrollVideo` plein écran (images de repli portrait/paysage, légendes éditoriales) ; `EditorialSection` + `editorial.css` ; `StatsBand` (chiffres lus en base : `home-stats.service.ts`, règle pure `src/lib/home-stats.ts`, test `home-stats.test.ts`) ; `AboutTeaser` ; `/a-propos` en deux colonnes ; vidéos ré-encodées `-g 1` (≈ 2 Mo) ; Cormorant Garamond 300 ajoutée.
+- **Reste** : nombres de départ de Leno'o (`STATS_CONFIG`) ; exports vidéo haute définition ; essai sur vrai iPhone ; `npm install && npm run typecheck && npm test` (rien exécuté ici).
+- **Fait quand** : la scène avance au doigt en plein écran, recule quand on remonte, se lit en liste sans JavaScript ; aucun chiffre non vérifié publié.
+
+**Lot J — Étapes de location en grille avec défilement fluide (Lenis).** *(✅ livré, maj 14, 10 déc. 2026)* `HowItWorksBlock` (serveur) + `StepGrid` (client, mise en avant au défilement) + `SmoothScroll` (Lenis, accueil seulement) ; `howItWorksGlance` dans `src/content/how-it-works.ts` (RM-79) ; styles dans `editorial.css` ; test ajouté à `tests/unit/content-pages.test.ts`. **Dépendance** : `lenis` (`^1.3.4`, à verrouiller par `npm install`). **Reste** : `npm install` puis typecheck (l'import dynamique de `lenis` n'a pas pu être vérifié) ; essai sur Mac/PC avec molette et sur iPhone (scène vidéo collée + Lenis) ; placer le bloc après la collection quand elle existera.
+
+**Étape 8 — accueil complet.** *(✅ code livré, maj 15)* Voir §17.2 du CDC v1.15. Blocs : `CollectionBlock` + `FeaturedSlider` (client), `HowItWorksBlock`, `OccasionsBlock`, `PhotographersTeaser`, `CustomTeaser`, `GalleryBlock` (retiré tant que `HOME_GALLERY` est vide), `FaqExtract`, `FinalCta` ; requête `listHomeDresses` ; styles `landing.css`.
+
+**Lot L — CGU et CGV.** *(⏸ mis de côté le 10 déc. 2026)* La fondatrice n'a pas de régime légal : le brouillon des CGU et CGV est **retiré** (aucune page, aucun lien). Le légal entier est en pause (voir `docs/CONFORMITE-LEGALE.md` §8) ; à reprendre avec le Juriste AKATech une fois le statut choisi.
+
+**Lot K — Catalogue réel au déploiement.** *(nouveau)* `prisma/seed-data/dresses.ts` + `public/robes/` ; démos supprimées ; `build:vercel` lance le seed. **Reste** : Leno'o envoie photos et informations des robes (référence, nom, description, occasions, tailles et mesures, prix 24 h, jour supplémentaire, caution, valeur de remplacement, entretien) ; **la migration `init` à générer** (bloquant).
 
 **Déploiement automatique des migrations.** *(lot A ; guide : `docs/DEPLOIEMENT-AUTOMATIQUE.md`)*
 - **État du projet complet (7 déc.)** : `vercel.json` a **déjà** un `buildCommand` (en production : `npm run build:vercel`, sinon `npm run build`) et une tâche quotidienne `/api/cron/send-emails` à 06:00. `build:vercel` vaut `prisma generate && prisma migrate deploy && next build`. Les migrations s'appliquent donc déjà automatiquement en production, **mais `prisma/migrations` n'existe pas** : `migrate deploy` ne créerait aucune table.
@@ -362,6 +377,8 @@ Pour la page Infrastructures, **la carte Vercel n'est pas reprise** : son usage 
 8. **Solde en ligne** : non retenu pour les réservations ; à rouvrir si Leno'o le demande.
 9. **Rétention des réservations** *(découvert pendant le lot A)* : `customer-data.service.ts` ne couvre que les commandes de la boutique. L'adresse, la position GPS et le contrat figé des clientes de location ne sont jamais anonymisés, et un client sans commande ancien pourrait être anonymisé malgré une réservation ouverte. À construire avant la mise en ligne ; **durées à valider** (obligations de conservation des contrats et de la comptabilité).
 10. **Caution due à la remise** *(conséquence de la décision 1)* : la règle RM-27 (caution due 14 jours avant, `depositDueAt`, `isDueImmediately`, messages, contrat, réglages) touche environ 20 fichiers ; la recaler sur « à la remise » est un chantier à part, à faire avant la mise en ligne.
+12. **Mise en route SasPay** *(lot B)* : compte marchand au nom de Leno'o, webhook, essai en bac à sable (liste dans `docs/PAIEMENT-EN-LIGNE.md`), **puis Vercel Pro avant le premier vrai paiement**.
+13. **Alerte « paiement à vérifier »** : pour l'instant seulement le bandeau sur la fiche et les journaux ; l'e-mail à Leno'o vient avec le lot C. Souhaitez-vous aussi une page listant tous les paiements à vérifier ?
 11. **Textes de retour** : « le retour a lieu à la même heure » (RM-55, confirmation, message WhatsApp, conditions) à reformuler puisque la cliente rapporte la robe ; adresse et horaires du retour à fournir.
 
 ---
@@ -456,14 +473,12 @@ deliveryCommune       String?  // commune ; le quartier reste dans deliveryAddre
 deliveryLatitude      Float?   // bouton GPS, facultatif ; la paire est complète ou absente
 deliveryLongitude     Float?
 
-// ReservationPayment (lot B) : providerRef existe mais n'est pas unique
-providerRef  String?  @unique   // anti-doublon de webhook
-
-// RentalPaymentMethod (lot B) : ajouter une valeur « en ligne »
-//   WAVE | ORANGE_MONEY | MTN_MONEY | MOOV_MONEY | CASH | OTHER | SASPAY
-
-// Nouveau (lot B) : tentative de paiement en ligne, rattachée à Reservation (et à Order pour B2, V2),
-// sur le modèle de la migration `online_payments` de Meëra (à relire avant copie).
+// Lot B, FAIT en v0.9 :
+//   ReservationPayment.providerRef  String? @unique      (anti-doublon de webhook)
+//   RentalPaymentMethod             … | OTHER | SASPAY
+//   enum PaymentAttemptStatus       PENDING | SUCCEEDED | FAILED | REVIEW
+//   model ReservationPaymentAttempt (réservation, montant figé, session, identifiant de transaction, motif « à vérifier »)
+// B2 (achats d'articles, V2) : une table sur le même modèle, rattachée à Order, à ajouter à ce moment-là.
 ```
 
 Les modèles des lots C à F et H (promotions, newsletter, médias du hero et vidéos, courriels, surveillance des services) viennent des migrations `promotions`, `newsletter`, `usage_video_and_hero_media`, `online_payments` et `monitoring` de `boutique-14` : **relire leur `schema.prisma` avant de les copier** et les ajouter à la migration initiale tant qu'elle n'est pas générée. `WaitlistEntry` ne change pas (dormant).
@@ -514,6 +529,26 @@ Ne pas confondre l'expédition des produits vendus avec la livraison ou la locat
 - Vérifier qu'une période qui ne laisse pas le battement avant la réservation suivante est refusée côté serveur et désactivée dans le calendrier (RM-50).
 - Vérifier que l'état « Réservé » apparaît dès l'enregistrement d'une demande, disparaît à son expiration et ne révèle ni statut ni nom (RM-51, RM-14).
 
+### 6.3 Retours de la cliente du 11 décembre 2026 (maj 19) — chantiers
+
+Détail des réponses et décisions : CDC v1.18, §26. **Rien de ce tableau n'est codé en v0.17** (correction du dépôt et documents seulement) ; les lots D et F, préparés à part, ne sont pas touchés.
+
+| # | Sujet | Chantier | Taille | Où |
+|---|---|---|---|---|
+| R1 | Numéro WhatsApp de la marque | Mettre **+225 07 09 06 25 50** dans « Réglages » (la valeur vit en base) ; l'ancien numéro, indiqué personnel, ne doit plus s'afficher (site, contrat PDF, messages). Aucun code. | S | back-office Réglages |
+| R2 | Aucune tolérance de retard | Rien à coder (déjà sans tolérance) ; retirer la mention de tolérance des textes et de P-02 | S | CDC, `/conditions-de-location` |
+| R3 | Photos de contrôle à la livraison facultatives | Ne plus exiger 2 photos minimum pour remettre la robe (RM-29, RM-63) ; garder l'ajout de photos | M | `reservations-admin.service`, fiche, tests |
+| R4 | Annulation 72 h, puis 80 % / 20 % après solde | Étendre RM-28 : **attendre Q-R2** (cas entre 72 h et le solde) avant de coder | M | calcul d'annulation, fiche, tests |
+| R5 | Paiement reçu après expiration | Enregistrer l'opération et lever l'alerte « À rembourser », sans réactiver (aujourd'hui : tentative « à vérifier », rien d'enregistré) ; réutiliser l'e-mail d'alerte du lot C | M | `reservation-online-payments.service`, fiche, `RESERVATION_PAYMENT_REVIEW_SELLER` |
+| R6 | Livraison à Abidjan | Zone Abidjan (dès 1 500 FCFA) dans `DeliveryZone` et le formulaire ; **attendre Q-R1** pour la location | M | zones de livraison, formulaire |
+| R7 | Frais de livraison facturés séparément | Ligne distincte au solde, hors loyer (§14.1 n° 24, Q-R12) | S | registre des paiements |
+| R8 | Dates de référence | Export et chiffres : livraisons à la date effective de livraison, recettes à la date de réception du paiement (RM-60, RM-72) | M | `export`, « Aujourd'hui » |
+| R9 | Catalogue de 5 robes | Saisir les robes à réception ; ne présenter les 3 modèles transmis ni comme catalogue ni comme robes à louer (Q-R6) | S | back-office Robes, textes |
+| R10 | Textes des conditions | Réserver un mois à l'avance (conseil), essayage insatisfaisant, durée minimale 1 jour, caution rendue quelques heures après vérification, livraison payante séparément | S | pages de contenu (réglages) |
+| R11 | Identité légale | Nom, immatriculation, adresse de l'entreprise (légal mis de côté) | S | Réglages, mentions légales |
+| R12 | Chiffres de l'accueil | « Plus de 50 clientes » si la cliente valide (RM-78, Q-R8) | S | bandeau de chiffres |
+| R13 | Témoignages | Section d'avis ; captures WhatsApp = données de clientes : accord et masquage (Q-R9) | M | accueil, contenus |
+
 ---
 
 ## 7. Leçons de Meëra à ne pas reproduire
@@ -561,3 +596,18 @@ Ne pas confondre l'expédition des produits vendus avec la livraison ou la locat
 | 6 déc. 2026 (maj 8) | **Paiement et caution** : acompte demandé à la réservation, paiement en ligne partiel ou total, **caution à part en main propre** (remise à la remise de la robe, rendue au retour) ; retour par la cliente (à confirmer). **Accueil immersif** : vidéo pilotée par le scroll au bloc 3 (lot I, code livré en v0.7). **Pied de page** : newsletter. **Infrastructures** : page admin de Meëra reprise sans Vercel (lot H). **Déploiement** : migrations automatiques en production via `vercel.json` (guide livré en v0.7). **Hébergement** : Hobby, une seule tâche quotidienne `/api/cron/daily`, l'entrée `*/15` de l'étape 7 abandonnée. **Livré en v0.7** : nom et prénom complets, position GPS (modules, bouton, adaptateur zod), scène vidéo, trois guides ; 42 tests. Branchements, SasPay, e-mails, promotions, newsletter et infrastructures restent à faire. |
 | 7 déc. 2026 (maj 9) | **Décisions de Leno'o** : caution en main propre (pour réserver, seul l'acompte) ; la cliente rapporte la robe ; commune et quartier ; GPS facultatif ; nom complet en un champ ; paiement en ligne de l'acompte (et de l'article avec livraison ou expédition en V2) ; frais SasPay déduits ; Hobby « pour le moment ». **Relevé du projet complet** : `vercel.json` lance déjà les migrations en production, mais `prisma/migrations` n'existe pas ; `DeliveryZone` appartient aux commandes, pas aux réservations (commune et quartier = deux nouveaux champs) ; `ReservationPayment.providerRef` n'est pas unique et aucune méthode « en ligne » n'existe ; seed idempotent. **Corrections** : les types de paiement de la caution sont `DEPOSIT_RECEIVED` et `DEPOSIT_REFUNDED` (la maj 8 écrivait `DEPOSIT_IN` et `DEPOSIT_REFUND`) ; les listes d'enums du §5 sont alignées sur `schema.prisma` ; Vercel réserve Hobby à l'usage non commercial, quel que soit le trafic. Sans réponse : `RESERVATION_ENABLED=0` et paiement tardif (propositions retenues par défaut). |
 | 7 déc. 2026 (maj 10) | **Lot A fait (v0.8)** : nom complet (deux mots), commune puis quartier (`deliveryCommune`, le quartier reste dans `deliveryAddress`), GPS facultatif (`DELIVERY_POSITION_REQUIRED = false`, jamais dans la page publique), teaser retiré (liste d'attente dormante, route en 503, vanne `RESERVATION_ENABLED=0` conservée), aide `npm run db:occupation`. **Découvert** : la rétention ne couvre pas les réservations ; la caution due 14 jours avant (RM-27) touche environ 20 fichiers ; `vercel.json` lançait déjà les migrations en production (la maj 8 demandait de les ajouter à tort). **Écarts** : pas de colonne `deliveryNeighborhood` ; `0` ne rend pas le catalogue visible (décision 6 sans réponse). |
+| 7 déc. 2026 (maj 11) | **Lot B fait côté code (v0.9)** : paiement en ligne de l'acompte par SasPay (frais déduits, caution jamais en ligne), garde-fous (montant du registre, webhook signé puis vérification, montant et devise, idempotence, « à vérifier » plutôt que d'enregistrer au hasard), bloc « Payer l'acompte en ligne » sur la confirmation, bandeau « paiement en ligne à vérifier » sur la fiche admin, guide `docs/PAIEMENT-EN-LIGNE.md`. **Vérifié ici** : 41 tests purs, 23 scénarios du service sur base simulée, aucune régression. **Non vérifié** : Prisma et la base, le format réel des webhooks (à calibrer en bac à sable), le navigateur. **À faire** : mise en route SasPay, Vercel Pro avant l'argent réel, e-mail d'alerte (lot C), B2. |
+
+## Mise à jour maj 18 (10 déc. 2026, v0.16)
+- Lot C fait (voir ci-dessus et docs/EMAILS-LOCATION.md) ; lot G (légal de côté) fusionné.
+- Site public : thème vert (fonds verts, textes blancs, survol or), en-tête FIXE sans fond en haut de page puis vert au défilement, un seul
+  logo (monogramme sans fond, en-tête, pied de page, menu, cookies), héros et titres de la maquette « Aria Verde » (capitales Bodoni Moda,
+  une ou deux lettres Pinyon Script sur TOUS les titres de section, même taille partout), textes et titres jusqu'à la marge (gouttière de
+  Meëra), landing en deux colonnes sur ordinateur et une colonne sur téléphone.
+- Slogan : « Robe événementielle à Bouaké » ; accroche : « Tissées avec passion, portées avec élégance. »
+- Scène « atelier » : séquence de 120 images WebP par format (portrait / paysage) découpée dans les deux nouvelles vidéos, pilotée par le
+  scroll dans un canvas (technique de Meëra) ; la vidéo n'est plus téléchargée par la page.
+
+## Mise à jour maj 19 (11 déc. 2026, v0.17)
+- **Correction du build** : les pages CGU et CGV et leurs fichiers (retirés par le lot G) étaient restés dans le dépôt, d'où l'échec de compilation (`TERMS_TEXTS_VALIDATED`). Suppression listée dans `MANIFESTE-v0.17.txt` et `scripts/nettoyage-v0.17.sh`.
+- **Retours de la cliente du 11 déc.** intégrés au CDC v1.18 (§26) et au plan (§6.3, chantiers R1 à R13). **Lot H** : déjà livré (page `/admin/infrastructure`, propriétaire seulement, Neon, Cloudinary, Resend, alertes e-mail), non retravaillé.
