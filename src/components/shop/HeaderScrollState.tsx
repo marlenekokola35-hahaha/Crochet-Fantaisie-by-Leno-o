@@ -3,8 +3,8 @@
 import { useEffect } from 'react';
 
 /**
- * En-tête fixe (10 déc. 2026) : transparent tout en haut de la page (posé sur le héros), vert du site dès qu'on a défilé, pour que le
- * texte ne passe jamais sous les liens. Ne rend rien : pose seulement `data-scrolled` sur `.site-header`.
+ * Ne rend rien : pose seulement `data-scrolled` sur `.site-header` (« true » dès qu'on a défilé). Depuis le 12 déc. 2026 l'en-tête n'a plus
+ * de fond : aucun style n'en dépend pour l'instant, l'attribut reste disponible pour un futur effet.
  */
 export function HeaderScrollState() {
   useEffect(() => {

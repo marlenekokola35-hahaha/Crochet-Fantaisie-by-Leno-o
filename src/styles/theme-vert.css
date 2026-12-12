@@ -294,9 +294,8 @@ html:has(.site-header) .btn-pill { transform: none; border-radius: 999px; }
 html:has(.site-header) .btn-arrow::after { content: '→' / ''; font-size: 1.15em; letter-spacing: 0; line-height: 1; }
 
 /* ======================= En-tête : sans fond, liens de part et d'autre du logo ======================= */
-/* Fixe en haut (10 déc. 2026) : transparent tout en haut de la page, vert du site dès qu'on a défilé (HeaderScrollState). */
-html:has(.site-header) .site-header { position: fixed; inset: 0 0 auto 0; height: var(--header-h); background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; transition: background-color 0.3s ease, box-shadow 0.3s ease; }
-html:has(.site-header) .site-header[data-scrolled='true'] { background: #0C2014; box-shadow: 0 1px 0 rgb(197 161 91 / 0.28); }
+/* Fixe en haut (10 déc. 2026), SANS FOND en toutes circonstances (12 déc. 2026) : ni en haut de page, ni après défilement (plus de barre verte ni de filet or). */
+html:has(.site-header) .site-header { position: fixed; inset: 0 0 auto 0; height: var(--header-h); background: none; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
 html:has(.site-header) .header-inner { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; justify-content: stretch; padding-inline: var(--gutter); }
 html:has(.site-header) .header-nav { display: contents; }
 html:has(.site-header) .header-links { display: none; list-style: none; margin: 0; padding: 0; gap: clamp(1.5rem, 3vw, 3.25rem); align-items: center; }

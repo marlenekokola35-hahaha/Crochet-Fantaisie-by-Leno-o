@@ -13,8 +13,8 @@ function MenuIcon() {
 }
 
 /**
- * En-tête (maquette de référence, 10 déc. 2026) : FIXE en haut, sans fond tout en haut de la page (posé sur le héros), vert du site dès
- * qu'on a défilé (HeaderScrollState). Un seul logo pour tout le site : le monogramme sans fond.
+ * En-tête (maquette de référence, 10 déc. 2026) : FIXE en haut et SANS FOND, en haut de la page comme après défilement (thème : theme-vert.css).
+ * Un seul logo pour tout le site : le monogramme sans fond.
  * Ordinateur : liens de part et d'autre du logo (À propos, Collection | logo | Photographes, Contact), pas de menu « hamburger ».
  * Téléphone : menu (deux traits) à gauche, logo au centre ; les liens sont dans le menu plein écran.
  * Les liens viennent de `buildHeaderLinks` : seules les pages qui existent sont proposées.
