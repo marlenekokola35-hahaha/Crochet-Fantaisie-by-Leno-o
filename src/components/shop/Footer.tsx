@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { copyrightLine } from '@/content/copyright';
 import { BRAND_SLOGAN } from '@/content/teaser';
 import { COLLECTION_PATH, PUBLIC_ROUTES } from '@/lib/constants/routes';
 import { hasContactChannels } from '@/lib/shop/contact';
@@ -16,7 +17,10 @@ interface FooterContact {
   href: string;
 }
 
-/** Pied de page (v0.30) : filigrane géant, newsletter en pilule, réseaux, quatre colonnes, bandeau défilant. « Crédits » : le logo AKATech apparaît au survol. */
+/**
+ * Pied de page (v0.32) : tout le fond en or champagne ; filigrane géant « BY LENO’O » de ce même champagne qui sort du pied de page sur le vert du site,
+ * newsletter en pilule, réseaux, quatre colonnes, bandeau défilant. « Crédits » : le logo AKATech apparaît au survol.
+ */
 export function Footer({ settings, reservationEnabled }: { settings: PublicSettings; reservationEnabled: boolean }) {
   const { storeName } = settings;
   const contacts: FooterContact[] = [
@@ -77,7 +81,7 @@ export function Footer({ settings, reservationEnabled }: { settings: PublicSetti
             </ul>
           </nav>
         </div>
-        <p className="fz-rights">© {new Date().getFullYear()} {storeName}. Tous droits réservés.</p>
+        <p className="fz-rights">{copyrightLine()}</p>
       </div>
       <div className="fz-band">
         <div className="fz-band__track">

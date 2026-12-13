@@ -84,7 +84,8 @@ export function CartDrawer() {
         {cart.lines.length === 0 ? (
           <div className="cd-empty">
             <p>{CART.empty}</p>
-            <Link href={COLLECTION_PATH} className="cd-btn cd-btn--solid" onClick={closeCart}>
+            {/* Même bouton que « Voir notre collection » du héros (pilule), et non plus un bouton carré (13 déc. 2026). */}
+            <Link href={COLLECTION_PATH} className="btn hero-collection" onClick={closeCart}>
               {CART.emptyCta}
             </Link>
           </div>

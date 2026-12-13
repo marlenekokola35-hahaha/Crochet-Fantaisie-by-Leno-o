@@ -36,13 +36,15 @@ describe('loader de la première visite', () => {
     expect(hasSeenIntro(null)).toBe(false);
   });
 
-  it('est dans le HTML du serveur (pas de clignotement), caché des lecteurs d’écran, avec le nom lettre par lettre et le logo', () => {
-    const html = renderToString(<FirstLoadLoader storeName="Crochet Fantaisie" kicker="Robes à Bouaké" logoSrc="/brand/logo-crochet-640.webp" />);
+  it('est dans le HTML du serveur (pas de clignotement), caché des lecteurs d’écran, avec le logo et SANS le nom « Crochet Fantaisie » écrit en grand (13 déc. 2026)', () => {
+    const html = renderToString(<FirstLoadLoader kicker="Robes à Bouaké" logoSrc="/brand/logo-crochet-640.webp" />);
     expect(html).toContain('class="cf-loader"');
     expect(html).toContain('aria-hidden="true"');
     expect(html).toContain('/brand/logo-crochet-640.webp');
     expect(html).toContain('Robes à Bouaké');
-    expect((html.match(/cf-loader__char/g) ?? []).length).toBe('CrochetFantaisie'.length);
+    expect(html).not.toContain('cf-loader__char');
+    expect(html).not.toContain('cf-loader__title');
+    expect(html).not.toContain('Crochet');
     expect((html.match(/cf-loader__card /g) ?? []).length).toBe(LOADER_PHOTOS.length + 2);
     expect(html).toContain('.cf-loader{display:none!important}'); // sans JavaScript : jamais bloqué
   });

@@ -1,11 +1,17 @@
 /* Logo de l'en-tête qui rejoint le pied de page (components/shop/FooterLogoDock.tsx, lib/shop/footer-dock.ts). Chargé en dernier.
-   Le script écrit : `transform` sur `.site-header .brand`, `--dock-fade` (0 = liens visibles, 1 = effacés) et `data-dock-hidden` sur l'en-tête. */
+   Le script écrit : `transform` sur `.site-header .brand`, `--dock-fade` (0 = liens visibles, 1 = effacés), `--dock-ink` (0 = logo or, 1 = logo vert foncé)
+   et `data-dock-hidden` sur l'en-tête. */
 
 /* Un seul logo : tant que le script tourne, celui du pied de page est invisible (sa place est réservée, le logo de l'en-tête s'y pose). */
 html.has-footer-dock .footer-logo img { opacity: 0; }
 
 html.has-footer-dock .site-header .brand { transform-origin: 50% 50%; }
 
-/* Les liens et boutons de l'en-tête s'effacent à l'arrivée au pied de page, qui reprend la navigation. */
-html.has-footer-dock .site-header :is(.header-links, .header-end, .menu-toggle, .mm-toggle) { opacity: calc(1 - var(--dock-fade, 0)); }
-html.has-footer-dock .site-header[data-dock-hidden='true'] :is(.header-links, .header-end, .menu-toggle, .mm-toggle) { visibility: hidden; pointer-events: none; }
+/* Le pied de page est en or champagne (v0.32) : le monogramme or de l'en-tête s'assombrit au fil de son voyage pour rester lisible une fois posé
+   (le logo du pied de page, lui, est déjà vert très foncé : voir footer-z.css). */
+html.has-footer-dock .site-header .brand-logo { filter: brightness(calc(1 - var(--dock-ink, 0))); }
+
+/* Les liens et boutons de l'en-tête s'effacent à l'arrivée au pied de page, qui reprend la navigation : liens du haut, liens fixes du bas, bouton « Réserver »,
+   panier et bouton du menu (ces trois-là sont dans `.header-end`). */
+html.has-footer-dock .site-header :is(.header-links, .header-end) { opacity: calc(1 - var(--dock-fade, 0)); }
+html.has-footer-dock .site-header[data-dock-hidden='true'] :is(.header-links, .header-end) { visibility: hidden; pointer-events: none; }

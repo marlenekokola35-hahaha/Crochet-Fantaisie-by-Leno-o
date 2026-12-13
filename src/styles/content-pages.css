@@ -69,6 +69,8 @@
 .cf-list { margin: 0 0 1.25rem; padding-left: 1.2rem; max-width: 40rem; }
 .cf-list li { margin-bottom: 0.6rem; padding-left: 0.2rem; }
 .cf-list li::marker { color: var(--cf-gold-deep); }
+/* Étapes et règles en puces (Comment ça marche) : le titre en gras, au-dessus de son texte. */
+.cf-list__title { display: block; font-weight: 700; }
 
 /* FAQ : <details> natifs */
 .cf-faq { border-top: 1px solid var(--cf-line); margin: 0 0 2.5rem; }

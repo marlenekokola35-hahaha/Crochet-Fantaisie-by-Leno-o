@@ -43,3 +43,27 @@ export function buildHeaderLinks({ reservationEnabled, showContact }: { reservat
   if (reservationEnabled || showContact) links.push({ label: 'Contact', href: HOME_CONTACT_PATH });
   return links;
 }
+
+/** Où chaque lien de l'en-tête se pose sur ordinateur (13 déc. 2026). */
+export interface HeaderLinkSlots {
+  /** En haut à gauche, tout à gauche : À propos, Collection. */
+  topStart: MenuItem[];
+  /** En bas à gauche, fixe : Comment ça marche. */
+  bottomStart: MenuItem[];
+  /** En bas à droite, fixe : Contact. */
+  bottomEnd: MenuItem[];
+}
+
+/**
+ * Répartit les liens de l'en-tête sur ordinateur : logo au centre en haut ; « À propos » (et « Collection ») en haut à gauche ; « Comment ça marche » en bas à gauche,
+ * fixe ; « Contact » en bas à droite, fixe ; « Réserver » et le panier restent en haut à droite (posés par `Header`). Tout autre lien reste en haut à gauche.
+ */
+export function splitHeaderLinks(links: readonly MenuItem[]): HeaderLinkSlots {
+  const slots: HeaderLinkSlots = { topStart: [], bottomStart: [], bottomEnd: [] };
+  for (const link of links) {
+    if (link.href === '/comment-ca-marche') slots.bottomStart.push(link);
+    else if (link.href === CONTACT_ANCHOR) slots.bottomEnd.push(link);
+    else slots.topStart.push(link);
+  }
+  return slots;
+}

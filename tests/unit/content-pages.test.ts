@@ -27,8 +27,9 @@ function allPublicText(rules: SiteRules): string {
       ...rentalFaqItems(rules).flatMap((item) => [item.question, item.answer]),
       ...rentalConditions(rules).flatMap((section) => [section.title, ...section.paragraphs]),
       PHOTOGRAPHERS.intro,
+      PHOTOGRAPHERS.lead,
       ...PHOTOGRAPHERS.blocks.flatMap((block) => [block.title, block.text]),
-      ...customParcours(rules).flatMap((parcours) => [parcours.title, parcours.lead, ...parcours.points]),
+      ...customParcours(rules).flatMap((parcours) => [parcours.title, ...parcours.lead, ...parcours.points]),
       CONTACT.intro,
       CONTACT.zone,
       CONTACT.privacy,
@@ -139,7 +140,7 @@ describe('rien d’inventé (CDC §20.1)', () => {
   });
 
   it('aucun tarif photographe ni prix de création : ils ne sont pas fournis', () => {
-    const photographers = flat([PHOTOGRAPHERS.intro, ...PHOTOGRAPHERS.blocks.map((block) => block.text)].join(' '));
+    const photographers = flat([PHOTOGRAPHERS.intro, PHOTOGRAPHERS.lead, ...PHOTOGRAPHERS.blocks.map((block) => block.text)].join(' '));
     expect(photographers).not.toMatch(/FCFA|\d/);
     const custom = flat(customParcours(RULES).flatMap((parcours) => parcours.points).join(' '));
     expect(custom).not.toMatch(/FCFA/);
@@ -208,14 +209,17 @@ describe('studio : photographes, sur mesure, contact', () => {
     expect(location?.whatsappMessage).toContain('LOCATION');
     expect(achat?.whatsappMessage).toContain('COMMANDER');
     expect(flat((achat?.points ?? []).join(' '))).toContain('avance de 50 %');
-    expect(flat((achat?.points ?? []).join(' '))).toContain('solde (50 %)');
-    expect(flat(achat?.lead ?? '')).toContain('ni calendrier ni caution');
+    // Texte de Leno'o du 13 déc. 2026 : le solde se règle avant la livraison ou l'expédition, chaque création a son propre tarif.
+    expect(flat((achat?.points ?? []).join(' '))).toContain('Réglez le solde avant la livraison ou l’expédition');
+    expect(flat((achat?.points ?? []).join(' '))).toContain('Chaque création possède son propre tarif');
+    expect(flat((achat?.lead ?? []).join(' '))).toContain('Une pièce unique');
+    expect(flat((location?.lead ?? []).join(' '))).toContain('confectionnée à vos mesures');
+    expect(flat((location?.points ?? []).join(' '))).toContain('environ un mois');
   });
 
   it('l’avance d’une commande de création suit le réglage', () => {
     const [, achat] = customParcours(siteRulesFrom({ ...RENTAL_SETTINGS_DEFAULTS, creationAdvancePercent: 30 }));
     expect(flat((achat?.points ?? []).join(' '))).toContain('avance de 30 %');
-    expect(flat((achat?.points ?? []).join(' '))).toContain('solde (70 %)');
   });
 });
 

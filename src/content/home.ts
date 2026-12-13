@@ -53,7 +53,7 @@ export const HOME_OCCASIONS = {
   title: 'Moments',
   tag: '(Un modèle, votre événement)',
   text: 'Chaque robe est pensée pour un moment qui compte.',
-  items: ['Mariage', 'Anniversaire', 'Gala', 'Cérémonie', 'Soirée', 'Shooting'],
+  items: ['Mariage', 'Anniversaire', 'Cérémonie', 'Soirée', 'Shooting'],
   /** Images de chaque moment, dans l'ordre. EN ATTENDANT les vraies photos, ce sont celles du loader (public/loader/), reprises en boucle. */
   images: ['/loader/modele-1.webp', '/loader/modele-2.webp', '/loader/modele-3.webp'],
 } as const;

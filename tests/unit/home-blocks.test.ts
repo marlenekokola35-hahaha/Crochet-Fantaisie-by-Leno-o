@@ -41,9 +41,9 @@ describe('accueil : blocs alimentés par des textes déjà validés', () => {
     for (const id of HOME_FAQ.ids) expect(ids.has(id)).toBe(true);
   });
 
-  it('six occasions, sans doublon', () => {
-    expect(HOME_OCCASIONS.items).toHaveLength(6);
-    expect(new Set(HOME_OCCASIONS.items).size).toBe(6);
+  it('cinq moments (Gala retiré le 13 déc. 2026), sans doublon', () => {
+    expect(HOME_OCCASIONS.items).toEqual(['Mariage', 'Anniversaire', 'Cérémonie', 'Soirée', 'Shooting']);
+    expect(new Set(HOME_OCCASIONS.items).size).toBe(5);
   });
 
   it('la galerie reste vide tant qu’aucune vraie photo n’est fournie (le bloc est alors retiré)', () => {

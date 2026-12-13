@@ -2,30 +2,27 @@
 
 import { gsap } from 'gsap';
 import { useEffect, useRef } from 'react';
-import { LOADER_PHOTOS, LOADER_ROTATIONS, LOADER_TIMING, hasSeenIntro, markIntroSeen, skipScript, splitTitle } from '@/lib/shop/loader';
+import { LOADER_PHOTOS, LOADER_ROTATIONS, LOADER_TIMING, hasSeenIntro, markIntroSeen, skipScript } from '@/lib/shop/loader';
 import { prefersReducedMotion } from '@/lib/shop/motion';
 
 interface FirstLoadLoaderProps {
-  /** Nom de la marque, écrit en grand lettre par lettre. */
-  storeName: string;
-  /** Petite ligne au-dessus du nom. */
+  /** Petite ligne en bas de l'écran (13 déc. 2026 : le nom « Crochet Fantaisie » n'est plus écrit en grand dans le loader). */
   kicker: string;
   /** Logo posé sur la carte du dessus (WebP à fond transparent). */
   logoSrc: string;
 }
 
 /**
- * Loader de la première visite : « loadoor.html » (cartes qui s'ouvrent en s'agrandissant, nom qui monte lettre par lettre),
- * puis le rideau remonte et laisse voir la page.
+ * Loader de la première visite : « loadoor.html » (cartes qui s'ouvrent en s'agrandissant, petite ligne qui apparaît), puis le rideau remonte et laisse voir la page.
+ * Depuis le 13 déc. 2026 le nom de la marque n'est plus écrit en grand, lettre par lettre : seules les cartes et la petite ligne restent.
  *
  * - Une seule fois par session (clé `cf-intro-seen`) : un script en ligne placé AVANT le loader le masque tout de suite aux visites suivantes.
  * - « Réduire les animations » : pas de loader du tout (règle CSS, aucun JavaScript nécessaire).
  * - Sans JavaScript, ou si l'animation ne démarre pas : le loader disparaît tout seul au bout de 6 s (animation CSS de secours).
  * - Le contenu de la page est dans le HTML dès le départ (référencement, lecteurs d'écran) : le loader est un simple calque, `aria-hidden`.
  */
-export function FirstLoadLoader({ storeName, kicker, logoSrc }: FirstLoadLoaderProps) {
+export function FirstLoadLoader({ kicker, logoSrc }: FirstLoadLoaderProps) {
   const rootRef = useRef<HTMLDivElement>(null);
-  const words = splitTitle(storeName);
 
   useEffect(() => {
     const root = rootRef.current;
@@ -38,7 +35,6 @@ export function FirstLoadLoader({ storeName, kicker, logoSrc }: FirstLoadLoaderP
     }
 
     const cards = root.querySelectorAll<HTMLElement>('.cf-loader__card');
-    const chars = root.querySelectorAll<HTMLElement>('.cf-loader__char');
     const meta = root.querySelectorAll<HTMLElement>('.cf-loader__kicker');
     let finished = false;
 
@@ -50,7 +46,6 @@ export function FirstLoadLoader({ storeName, kicker, logoSrc }: FirstLoadLoaderP
     };
 
     const context = gsap.context(() => {
-      gsap.set(chars, { yPercent: 110 });
       gsap.set(meta, { autoAlpha: 0, y: 12 });
       gsap.set(cards, {
         autoAlpha: 1,
@@ -62,9 +57,8 @@ export function FirstLoadLoader({ storeName, kicker, logoSrc }: FirstLoadLoaderP
       const t = LOADER_TIMING;
       const tl = gsap.timeline({ onComplete: finish });
       tl.to(cards, { scale: 1, clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', duration: t.cardDuration, ease: 'power4.inOut', stagger: t.cardStagger })
-        .to(chars, { yPercent: 0, duration: t.charDuration, ease: 'expo.inOut', stagger: { each: t.charStagger, from: 'random' } }, `-=${t.charOverlap}`)
-        .to(meta, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, '<0.2')
-        .to(root, { yPercent: -100, duration: t.exitDuration, ease: 'power4.inOut' }, `+=${t.hold}`);
+        .to(meta, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, `-=${t.charOverlap}`)
+        .to(root, { yPercent: -100, duration: t.exitDuration, ease: 'power4.inOut' }, `+=${t.hold + 0.5}`);
     }, root);
 
     return () => {
@@ -94,17 +88,6 @@ export function FirstLoadLoader({ storeName, kicker, logoSrc }: FirstLoadLoaderP
         </div>
         <div className="cf-loader__header">
           <p className="cf-loader__kicker">{kicker}</p>
-          <p className="cf-loader__title">
-            {words.map((letters, wordIndex) => (
-              <span key={`${letters.join('')}-${wordIndex}`} className="cf-loader__word">
-                {letters.map((letter, letterIndex) => (
-                  <span key={`${letter}-${letterIndex}`} className="cf-loader__mask">
-                    <span className="cf-loader__char">{letter}</span>
-                  </span>
-                ))}
-              </span>
-            ))}
-          </p>
         </div>
       </div>
     </>

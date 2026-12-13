@@ -4,31 +4,32 @@ import { gsap } from 'gsap';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { copyrightLine } from '@/content/copyright';
 import { splitMenuItems, type MenuItem } from '@/lib/shop/menu';
 import { MOBILE_MENU_MAX_WIDTH, isMobileMenuOpen, menuNumber, setMobileMenu, subscribeToMobileMenu } from '@/lib/shop/mobile-menu-state';
 import { prefersReducedMotion } from '@/lib/shop/motion';
-import type { SocialLink } from '@/lib/shop/socials';
+import type { MenuContact } from '@/lib/shop/socials';
 import { CLOSE_MENU_EVENT } from './PageTransition';
 
 /** La fermeture rejoue l'ouverture à l'envers, CLOSE_SPEED fois plus vite. */
 const CLOSE_SPEED = 1.8;
 
 interface MobileMenuProps {
-  storeName: string;
   items: readonly MenuItem[];
-  socials: readonly SocialLink[];
+  /** WhatsApp et e-mail de l'entreprise, en pied du menu (13 déc. 2026 : plus de liens vers les réseaux). */
+  contacts: readonly MenuContact[];
 }
 
 /**
  * Menu plein écran du téléphone (meilleur_menu.html) : deux panneaux qui se déploient comme un coffre, liens numérotés qui montent
- * un à un, réseaux écrits en lettres en pied. Le bouton (deux traits qui deviennent une croix) et le logo cliquable restent dans l'en-tête, AU-DESSUS du panneau :
+ * un à un, WhatsApp et e-mail de l'entreprise écrits en lettres en pied, puis la mention de droits. Le bouton (deux traits qui deviennent une croix) et le logo cliquable restent dans l'en-tête, AU-DESSUS du panneau :
  * toucher le logo ramène à l'accueil et referme le menu.
  *
  * Sous 700 px seulement : au-delà, c'est l'ancien menu à rideaux (MenuModal) qui sert.
  * Se referme : bouton, Échap, lien touché, changement de page, passage en grand écran, ou demande de la transition de page.
  * « Réduire les animations » : le panneau s'ouvre et se ferme sans mouvement.
  */
-export function MobileMenu({ storeName, items, socials }: MobileMenuProps) {
+export function MobileMenu({ items, contacts }: MobileMenuProps) {
   const open = useSyncExternalStore(subscribeToMobileMenu, isMobileMenuOpen, () => false);
   const pathname = usePathname();
   const rootRef = useRef<HTMLElement>(null);
@@ -163,18 +164,18 @@ export function MobileMenu({ storeName, items, socials }: MobileMenuProps) {
       </div>
 
       <div className="mm-foot">
-        {socials.length > 0 && (
-          <ul className="mm-socials" aria-label="Réseaux sociaux">
-            {socials.map((social) => (
-              <li key={social.name}>
-                <a className="mm-social mm-item" href={social.href} target="_blank" rel="noopener noreferrer" data-track="social_link">
-                  {social.label}
+        {contacts.length > 0 && (
+          <ul className="mm-socials" aria-label="Nous joindre">
+            {contacts.map((contact) => (
+              <li key={contact.name}>
+                <a className="mm-social mm-item" href={contact.href} data-track="social_link" {...(contact.name === 'mail' ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
+                  {contact.label}
                 </a>
               </li>
             ))}
           </ul>
         )}
-        <p className="mm-meta">{storeName} · Bouaké</p>
+        <p className="mm-meta">{copyrightLine()}</p>
       </div>
     </nav>
   );

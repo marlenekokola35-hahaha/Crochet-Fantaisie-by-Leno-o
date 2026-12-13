@@ -13,6 +13,8 @@ const RULES = siteRulesFrom(RENTAL_SETTINGS_DEFAULTS);
 const WA = 'https://wa.me/2250153505327?text=Bonjour';
 const count = (html: string, needle: string | RegExp): number => (typeof needle === 'string' ? html.split(needle).length - 1 : (html.match(needle) ?? []).length);
 const flat = (html: string): string => html.replace(/[\u00a0\u202f]/g, ' ');
+/** Les titres de section sont en calligraphie : une lettre est enveloppée dans <span class="swash">. On la remet à plat pour chercher un titre. */
+const unswash = (html: string): string => html.replace(/<span class="swash">(.)<\/span>/g, '$1');
 
 const links = (patch: Partial<ContactLinks> = {}): ContactLinks => ({ whatsappHref: WA, socials: [], email: null, phone: null, ...patch });
 const views: Array<[string, () => string]> = [
@@ -48,15 +50,16 @@ describe('structure commune des six pages', () => {
 
 describe('Comment ça marche', () => {
   const html = flat(views[0]?.[1]() ?? '');
+  const plain = html.replace(/<span class="swash">(.)<\/span>/g, '$1');
 
-  it('deux parcours animés de six étapes (achat, location), la création personnalisée, puis huit étapes de la location et six règles à connaître', () => {
-    expect(count(html, 'class="hj-card"')).toBe(2);
-    expect(count(html, 'class="hj-step"')).toBe(12);
-    expect(count(html, '<li><span class="cf-steps__n"')).toBe(8);
-    expect(html.replace(/<span class="swash">(.)<\/span>/g, '$1')).toContain('Process achat — Création');
-    expect(html.replace(/<span class="swash">(.)<\/span>/g, '$1')).toContain('Process location — Robe');
-    expect(html.replace(/<span class="swash">(.)<\/span>/g, '$1')).toContain('Process création personnalisée');
-    expect(count(html, /<article>/g)).toBe(6);
+  it('13 déc. 2026 : même mise en page que « Création sur mesure » — sections et puces, ni grille, ni onglets, ni diaporama', () => {
+    expect(plain).toContain('Process achat — Création');
+    expect(plain).toContain('Process location — Robe');
+    expect(plain).toContain('Process création personnalisée');
+    // six étapes d'achat + six de location + huit étapes de la location en détail + six règles à connaître, toutes en puces
+    expect(count(html, 'class="cf-list__title"')).toBe(6 + 6 + 8 + 6);
+    expect(count(html, '<ul class="cf-list">')).toBe(4);
+    for (const old of ['hj-card', 'hj-step', 'hj-tabs', 'cf-steps', 'cf-rules', '<article', 'pr-card']) expect(html).not.toContain(old);
   });
 
   it('propose la collection et WhatsApp ; sans numéro, le bouton WhatsApp disparaît sans lien cassé', () => {
@@ -66,6 +69,13 @@ describe('Comment ça marche', () => {
     expect(without).not.toContain('wa.me');
     expect(without).not.toContain('href="null"');
     expect(without).toContain('href="/collection"');
+    // création personnalisée : sans numéro, le bouton mène à la page Sur mesure
+    expect(without).toContain('href="/sur-mesure"');
+  });
+
+  it('création personnalisée : son bouton ouvre WhatsApp quand le lien est fourni', () => {
+    const withCustom = renderToStaticMarkup(createElement(HowItWorksView, { rules: RULES, whatsappHref: WA, customHref: 'https://wa.me/2250153505327?text=Perso' }));
+    expect(withCustom).toContain('href="https://wa.me/2250153505327?text=Perso"');
   });
 });
 
@@ -81,7 +91,7 @@ describe('FAQ', () => {
 
 describe('Conditions de location', () => {
   it('affiche le bandeau « en cours de validation » tant que le texte de la cliente n’est pas validé', () => {
-    const html = flat(views[2]?.[1]() ?? '');
+    const html = unswash(flat(views[2]?.[1]() ?? ''));
     expect(html.includes('en cours de validation')).toBe(CONDITIONS_UNDER_REVIEW);
     expect(html).toContain('Caution');
     expect(html).toContain('Annulation');
@@ -94,6 +104,17 @@ describe('Photographes et sur mesure', () => {
     expect(visibleText).not.toMatch(/FCFA|\d/);
   });
 
+  it('photographes (texte du 13 déc. 2026) : sections empilées sans grille ni cartes, un seul bouton WhatsApp', () => {
+    const html = flat(views[3]?.[1]() ?? '').replace(/<span class="swash">(.)<\/span>/g, '$1');
+    expect(html).toContain('Donnez une nouvelle dimension à vos shootings');
+    expect(html).toContain('Mariage, portrait, éditorial ou campagne de marque');
+    for (const title of ['À l’heure ou à la demi-journée', 'Plusieurs robes', 'Tarifs et modalités']) expect(html).toContain(title);
+    expect(count(html, '<h2>')).toBe(3);
+    for (const old of ['cf-rules', '<article']) expect(html).not.toContain(old);
+    expect(html).toContain('Demander une offre photographe sur WhatsApp');
+    expect(count(html, 'class="cf-btn"')).toBe(1);
+  });
+
   it('sur mesure : deux parcours, chacun avec son bouton WhatsApp, jamais un seul formulaire', () => {
     const html = views[4]?.[1]() ?? '';
     expect(count(html, '<h2>')).toBe(2);
@@ -102,6 +123,18 @@ describe('Photographes et sur mesure', () => {
     expect(html).toContain('Commander une création sur WhatsApp');
     const half = renderToStaticMarkup(createElement(CustomOrdersView, { rules: RULES, hrefs: { location: WA, achat: null } }));
     expect(count(half, 'class="cf-btn"')).toBe(1);
+  });
+
+  it('sur mesure (texte du 13 déc. 2026) : les deux parcours et leurs puces', () => {
+    const html = flat(views[4]?.[1]() ?? '').replace(/<span class="swash">(.)<\/span>/g, '$1');
+    expect(html).toContain('Deux possibilités, deux parcours distincts');
+    expect(html).toContain('Une robe sur mesure pour la louer');
+    expect(html).toContain('Une création à acheter');
+    expect(html).toContain('Délai de confection estimé à environ un mois.');
+    expect(html).toContain('Versez une avance de 50 % pour confirmer votre commande.');
+    expect(html).toContain('Réglez le solde avant la livraison ou l’expédition.');
+    const lists = html.split('<ul class="cf-list">').slice(1).join('');
+    expect(count(lists, '<li>')).toBe(3 + 4);
   });
 });
 
@@ -121,9 +154,9 @@ describe('Contact', () => {
 
   it('accueille le formulaire de contact existant dans un emplacement dédié, et seulement s’il est fourni', () => {
     const withForm = renderToStaticMarkup(createElement(ContactView, { links: links(), form: createElement('form', { id: 'formulaire' }) }));
-    expect(withForm).toContain('Nous écrire');
+    expect(unswash(withForm)).toContain('Nous écrire');
     expect(withForm).toContain('id="formulaire"');
-    expect(renderToStaticMarkup(createElement(ContactView, { links: links() }))).not.toContain('Nous écrire');
+    expect(unswash(renderToStaticMarkup(createElement(ContactView, { links: links() })))).not.toContain('Nous écrire');
   });
 
   it('aucune adresse de passage n’est publiée', () => {

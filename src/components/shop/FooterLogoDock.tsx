@@ -7,7 +7,8 @@ import { type Box, type DockRange, dockProgress, dockRange, dockTransform, easeD
 /**
  * Ne rend rien. Le logo de l'en-tête (`.site-header .brand`) quitte l'en-tête quand le pied de page arrive et se pose, à gauche, à
  * l'emplacement du logo du pied de page (`.site-footer .footer-logo img`) ; les liens de l'en-tête s'effacent avant son arrivée.
- * Un seul logo : tant que ce script tourne, celui du pied de page est invisible (classe `has-footer-dock`, voir footer-dock.css) ;
+ * Un seul logo : tant que ce script tourne, celui du pied de page est invisible (classe `has-footer-dock`, voir footer-dock.css) ; le pied de page étant en or champagne,
+ * le logo s'assombrit en route (`--dock-ink`) ;
  * sans JavaScript, rien ne change (logo de l'en-tête en haut, logo du pied de page en bas).
  *
  * Tout est lié à `window.scrollY` : c'est le défilement lissé par Lenis (accueil) ou le défilement natif (autres pages). Le logo suit la
@@ -41,12 +42,16 @@ export function FooterLogoDock() {
       header.dataset.dockHidden = fade >= 1 ? 'true' : 'false';
       if (progress <= 0) {
         brand.style.transform = '';
+        header.style.setProperty('--dock-ink', '0');
         header.dataset.dock = 'rest';
         return;
       }
       // Position réelle de l'emplacement du pied de page, relue à chaque image.
       const to = centerOf(target.getBoundingClientRect());
-      brand.style.transform = transformCss(dockTransform(easeDock(progress), rest, to));
+      const eased = easeDock(progress);
+      // Le pied de page est en or champagne : le logo or s'assombrit en arrivant (footer-dock.css).
+      header.style.setProperty('--dock-ink', eased.toFixed(3));
+      brand.style.transform = transformCss(dockTransform(eased, rest, to));
       header.dataset.dock = progress >= 1 ? 'landed' : 'moving';
     };
 
@@ -85,6 +90,7 @@ export function FooterLogoDock() {
       if (frame !== 0) window.cancelAnimationFrame(frame);
       brand.style.transform = '';
       header.style.removeProperty('--dock-fade');
+      header.style.removeProperty('--dock-ink');
       delete header.dataset.dock;
       delete header.dataset.dockHidden;
       root.classList.remove('has-footer-dock');

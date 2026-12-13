@@ -1,4 +1,6 @@
+import { BRAND_CONTACT } from '@/content/teaser';
 import type { PublicSettings } from '@/server/services/catalog.queries';
+import { whatsappLink } from './whatsapp';
 
 export type SocialName = 'whatsapp' | 'instagram' | 'tiktok' | 'facebook';
 
@@ -20,4 +22,23 @@ export function buildSocialLinks(settings: Pick<PublicSettings, 'whatsappLink' |
     settings.facebookUrl ? { name: 'facebook', label: 'Facebook', href: settings.facebookUrl } : null,
   ];
   return links.filter((link): link is SocialLink => link !== null);
+}
+
+export interface MenuContact {
+  name: 'whatsapp' | 'mail';
+  label: string;
+  href: string;
+}
+
+/**
+ * Pied du menu du téléphone (13 déc. 2026) : seulement le WhatsApp et l'e-mail de l'entreprise, plus les liens vers les réseaux.
+ * WhatsApp : le numéro des Réglages ; à défaut, celui de la marque (BRAND_CONTACT), pour qu'il ne manque jamais. E-mail : seulement s'il est renseigné.
+ */
+export function buildMenuContacts(settings: Pick<PublicSettings, 'whatsappLink' | 'contactEmail'>): MenuContact[] {
+  const whatsapp = settings.whatsappLink ?? whatsappLink(BRAND_CONTACT.phone);
+  const contacts: Array<MenuContact | null> = [
+    whatsapp ? { name: 'whatsapp', label: 'WhatsApp', href: whatsapp } : null,
+    settings.contactEmail ? { name: 'mail', label: 'E-mail', href: `mailto:${settings.contactEmail}` } : null,
+  ];
+  return contacts.filter((contact): contact is MenuContact => contact !== null);
 }

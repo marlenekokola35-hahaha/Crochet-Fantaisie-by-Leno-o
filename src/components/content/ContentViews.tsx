@@ -3,30 +3,68 @@ import type { ReactNode } from 'react';
 import { CONDITIONS_UNDER_REVIEW, rentalConditions } from '@/content/rental-conditions';
 import type { RentalFaqItem } from '@/content/rental-faq';
 import { howItWorksSteps, rulesToKnow } from '@/content/how-it-works';
-import { ProcessJourney } from './ProcessJourney';
+import { PROCESS } from '@/content/process';
 import type { SiteRules } from '@/content/site-rules';
-import { CONTACT, PHOTOGRAPHERS, customParcours } from '@/content/studio-pages';
+import { CONTACT, CUSTOM_ORDERS, PHOTOGRAPHERS, customParcours } from '@/content/studio-pages';
 import { contentPage } from '@/lib/seo/content-pages';
-import { ContentPage, ContentSection, FaqList, LinkButton, Notice, RuleCards, StepList, WhatsAppButton } from './ContentParts';
+import { ContentPage, ContentSection, FaqList, LinkButton, Notice, WhatsAppButton } from './ContentParts';
 
-// Les six pages de contenu, sans accès aux données : tout arrive par les propriétés. Les pages (`src/app/(boutique)/…/page.tsx`) lisent la base,
+// Les six pages de contenu (13 déc. 2026 : Comment ça marche, Espace photographes et Création sur mesure partagent la même mise en page, sans grille), sans accès aux données : tout arrive par les propriétés. Les pages (`src/app/(boutique)/…/page.tsx`) lisent la base,
 // posent les métadonnées et les données structurées, puis affichent la vue. C'est ce qui rend les vues testables sans serveur.
 
 const crumbOf = (path: Parameters<typeof contentPage>[0]) => ({ name: contentPage(path).label, path });
 
-export function HowItWorksView({ rules, whatsappHref }: { rules: SiteRules; whatsappHref: string | null }) {
+/**
+ * Comment ça marche (13 déc. 2026) : plus de grille, d'onglets ni de diaporama. Même mise en page que « Création sur mesure » : des sections empilées, chacune avec son titre,
+ * son introduction et une liste à puces. Les parcours de Leno'o (achat, location, création personnalisée) ouvrent la page ; les huit étapes de la location et les règles
+ * portent les nombres tirés des réglages (délai d'option, remboursement…), jamais écrits en dur.
+ */
+export function HowItWorksView({ rules, whatsappHref, customHref = null }: { rules: SiteRules; whatsappHref: string | null; customHref?: string | null }) {
   return (
     <ContentPage title="Comment ça marche" lead="Deux façons de vivre l’élégance du crochet : acheter une création ou louer une robe. Leno’o vous accompagne à chaque étape." crumb={crumbOf('/comment-ca-marche')}>
-      {/* 12 déc. 2026 : les deux parcours de Leno'o (achat, location), animés, ouvrent la page (ProcessBlock). Les huit étapes de la location restent
-          dessous : elles portent les règles tirées des réglages (délai d'option, remboursement…), jamais écrites en dur. */}
-      <ContentSection title="Les parcours">
-        <ProcessJourney whatsappHref={whatsappHref} />
+      {PROCESS.tracks.map((track) => (
+        <ContentSection key={track.id} title={track.title}>
+          <p>{track.lead}</p>
+          <ul className="cf-list">
+            {track.steps.map((step) => (
+              <li key={step.title}>
+                <strong className="cf-list__title">{step.title}</strong>
+                {step.text}
+              </li>
+            ))}
+          </ul>
+        </ContentSection>
+      ))}
+      <ContentSection title={PROCESS.custom.title}>
+        <p>{PROCESS.custom.lead}</p>
+        <p>{PROCESS.custom.text}</p>
+        <div className="cf-actions">
+          {customHref ? (
+            <WhatsAppButton href={customHref}>{PROCESS.custom.cta}</WhatsAppButton>
+          ) : (
+            <LinkButton href="/sur-mesure">{PROCESS.custom.cta}</LinkButton>
+          )}
+        </div>
       </ContentSection>
       <ContentSection title="La location en détail">
-        <StepList steps={howItWorksSteps(rules)} />
+        <ul className="cf-list">
+          {howItWorksSteps(rules).map((step) => (
+            <li key={step.title}>
+              <strong className="cf-list__title">{step.title}</strong>
+              {step.text}
+            </li>
+          ))}
+        </ul>
       </ContentSection>
       <ContentSection title="Les règles à connaître">
-        <RuleCards items={rulesToKnow(rules)} />
+        <ul className="cf-list">
+          {rulesToKnow(rules).map((item) => (
+            <li key={item.title}>
+              <strong className="cf-list__title">{item.title}</strong>
+              {item.text}
+            </li>
+          ))}
+        </ul>
         <p className="cf-more">
           Le détail figure dans les <Link href="/conditions-de-location">conditions de location</Link> et dans la <Link href="/faq">foire aux questions</Link>.
         </p>
@@ -73,17 +111,19 @@ export function ConditionsView({ rules }: { rules: SiteRules }) {
   );
 }
 
+/**
+ * Espace photographes (texte de Leno'o, 13 déc. 2026) : même mise en page que « Création sur mesure », sans grille ni cartes : un paragraphe d'introduction puis des
+ * sections empilées (titre, texte). Aucun tarif affiché : la demande passe par WhatsApp. `showcase` : le carrousel des robes, placé avant le bouton.
+ */
 export function PhotographersView({ whatsappHref, showcase }: { whatsappHref: string | null; showcase?: ReactNode }) {
   return (
-    <ContentPage title="Espace photographes" lead={PHOTOGRAPHERS.intro} crumb={crumbOf('/photographes')}>
-      <div className="cf-rules">
-        {PHOTOGRAPHERS.blocks.map((block) => (
-          <article key={block.title}>
-            <h3>{block.title}</h3>
-            <p>{block.text}</p>
-          </article>
-        ))}
-      </div>
+    <ContentPage title={PHOTOGRAPHERS.title} lead={PHOTOGRAPHERS.intro} crumb={crumbOf('/photographes')}>
+      <p>{PHOTOGRAPHERS.lead}</p>
+      {PHOTOGRAPHERS.blocks.map((block) => (
+        <ContentSection key={block.title} title={block.title}>
+          <p>{block.text}</p>
+        </ContentSection>
+      ))}
       {showcase}
       <div className="cf-actions">
         <WhatsAppButton href={whatsappHref}>{PHOTOGRAPHERS.cta}</WhatsAppButton>
@@ -97,14 +137,12 @@ export function PhotographersView({ whatsappHref, showcase }: { whatsappHref: st
 
 export function CustomOrdersView({ rules, hrefs }: { rules: SiteRules; hrefs: Record<'location' | 'achat', string | null> }) {
   return (
-    <ContentPage
-      title="Création sur mesure"
-      lead="Deux possibilités, deux parcours distincts : faire confectionner une robe pour la louer, ou commander une création à acheter."
-      crumb={crumbOf('/sur-mesure')}
-    >
+    <ContentPage title={CUSTOM_ORDERS.title} lead={CUSTOM_ORDERS.lead} crumb={crumbOf('/sur-mesure')}>
       {customParcours(rules).map((parcours) => (
         <ContentSection key={parcours.id} title={parcours.title}>
-          <p>{parcours.lead}</p>
+          {parcours.lead.map((paragraph) => (
+            <p key={paragraph}>{paragraph}</p>
+          ))}
           <ul className="cf-list">
             {parcours.points.map((point) => (
               <li key={point}>{point}</li>

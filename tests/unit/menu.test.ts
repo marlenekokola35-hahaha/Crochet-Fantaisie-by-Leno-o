@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildHeaderLinks, buildMenuItems, splitMenuItems } from '@/lib/shop/menu';
+import { buildHeaderLinks, buildMenuItems, splitHeaderLinks, splitMenuItems } from '@/lib/shop/menu';
 
 describe('menu plein écran (CDC §17.1)', () => {
   it('teaser (réservation fermée) : seules les pages qui existent sont proposées', () => {
@@ -46,5 +46,19 @@ describe('menu plein écran (CDC §17.1)', () => {
       { label: 'Comment ça marche', href: '/comment-ca-marche' },
       { label: 'Contact', href: '/#contact' },
     ]);
+  });
+
+  it('ordinateur (13 déc. 2026) : À propos et Collection en haut à gauche, Comment ça marche en bas à gauche, Contact en bas à droite', () => {
+    const slots = splitHeaderLinks(buildHeaderLinks({ reservationEnabled: true, showContact: true }));
+    expect(slots.topStart.map((link) => link.label)).toEqual(['À propos', 'Collection']);
+    expect(slots.bottomStart.map((link) => link.label)).toEqual(['Comment ça marche']);
+    expect(slots.bottomEnd.map((link) => link.label)).toEqual(['Contact']);
+  });
+
+  it('réservation fermée : seulement À propos (et Contact s’il existe), rien en bas à gauche', () => {
+    const slots = splitHeaderLinks(buildHeaderLinks({ reservationEnabled: false, showContact: false }));
+    expect(slots.topStart.map((link) => link.label)).toEqual(['À propos']);
+    expect(slots.bottomStart).toEqual([]);
+    expect(slots.bottomEnd).toEqual([]);
   });
 });

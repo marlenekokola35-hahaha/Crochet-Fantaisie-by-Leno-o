@@ -10,7 +10,7 @@ html:has(.site-header) main#contenu .intro3d__title { position: sticky; top: cal
 html:has(.site-header) main#contenu .intro3d__title em { font-style: italic; text-transform: none; }
 .home-intro { display: grid; justify-items: center; align-content: center; gap: 1.5rem; min-height: 100vh; min-height: 100svh; padding: clamp(3rem, 8vw, 6rem) var(--gutter); text-align: center; font-size: 1.125rem; line-height: 1.5; color: #f2f5f3; text-shadow: 0 1px 14px rgb(8 24 14 / 0.9); background: linear-gradient(to bottom, transparent 0, rgb(12 32 20 / 0.5) 12%, rgb(12 32 20 / 0.5) 88%, transparent 100%); }
 .home-intro p { margin: 0; max-width: 40rem; }
-.home-intro .home-intro__lead { font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.25; }
+.home-intro .home-intro__lead { font-size: var(--intro-size, clamp(1.5rem, 3vw, 2.25rem)); line-height: 1.25; }
 .home-intro .hero-contact { justify-self: end; }
 .home-intro__cta { display: inline-flex; align-items: center; min-height: 3.25rem; padding: 0 2rem; border-radius: 999px; background: #f8f5ef; color: #0c2014; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; }
 html:has(.site-header) main#contenu .home-intro__cta { color: #0c2014; text-shadow: none; }
@@ -21,7 +21,10 @@ html:has(.site-header) main#contenu .home-intro__cta:is(:hover, :focus-visible, 
 .founder__text p { margin: 0; max-width: 38rem; }
 html:has(.site-header) main#contenu .founder__name { margin: 0; font-family: var(--font-title); font-weight: 400; font-size: var(--section-title); line-height: 1.05; text-transform: uppercase; }
 .founder__text .founder__role { color: #c9d2cc; }
-.founder__text .founder__lead { font-size: 1.5rem; }
+/* 13 déc. 2026 : la description et la phrase en gras ont la taille de l'accroche « Chaque maille raconte une histoire » (--founder-size). Le rôle garde la taille courante. */
+.founder__text { --founder-size: 1.5rem; }
+.founder__text > p:not(.founder__role) { font-size: var(--founder-size); line-height: 1.35; }
+.founder__text .founder__lead { font-size: var(--founder-size); }
 @media (min-width: 48rem) { .founder { grid-template-columns: 2fr 3fr; align-items: center; gap: 5rem; } }
 
 /* Même taille de description que les pages légales */

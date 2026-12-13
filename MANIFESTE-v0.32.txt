@@ -1,0 +1,26 @@
+v0.32 (13 déc. 2026) — fusionne le v0_31 (promotions, admin) et ajoute : pied de page champagne, nouvel en-tête, pages sans grille, textes de Leno'o, corrections.
+Dézipper sur la v0.30, puis : npx prisma migrate deploy && npx prisma generate   (migration 20261213120000_promotion, venue du v0_31)
+
+PIED DE PAGE
+- Tout le fond en or champagne (#E8D6A6), texte vert foncé. Les lettres géantes « BY LENO'O » sont de ce même champagne : elles sortent du pied de page sur le vert du site (maquette Zettlor).
+- Le bandeau défilant du bas reprend le vert de la page. Le logo de l'en-tête s'assombrit en venant se poser dans le pied de page (lisible sur le champagne).
+- Mention « © 2026 by Leno'o. Tous droits réservés. » (content/copyright.ts : l'année suit l'horloge).
+
+EN-TÊTE
+- Téléphone : logo tout à gauche ; à droite « Réserver », le panier, puis le menu (deux traits). Le grand logo du héros part du centre vers la gauche en montant.
+- Ordinateur : logo toujours en haut au centre ; « À propos » (+ « Collection ») en haut à gauche ; « Comment ça marche » en bas à gauche et « Contact » en bas à droite, fixes ; « Réserver » + panier en haut à droite.
+  Au pied de page tout disparaît, le logo se pose à sa place (comme avant).
+- Menu du téléphone : seulement WhatsApp et e-mail de l'entreprise (plus de réseaux), puis « © 2026 by Leno'o. Tous droits réservés. » (plus de « Crochet Fantaisie · Bouaké »).
+
+PAGES
+- Comment ça marche, Espace photographes, Création sur mesure : même mise en page, sans grille ni onglets ni diaporama (sections empilées + puces).
+- Nouveaux textes de Leno'o : Création sur mesure (deux parcours) et Espace photographes (content/studio-pages.ts). L'avance de 50 % vient toujours des réglages.
+- ProcessJourney.tsx supprimé (remplacé). Le diaporama de l'accueil (ProcessBlock) ne change pas.
+
+ACCUEIL ET DIVERS
+- « Gala » retiré de la liste des moments (5 moments). La liste d'occasions du formulaire de réservation n'a pas été touchée.
+- Introduction : description, phrase en gras, invitation et coordonnées au même corps que « Un univers où… ». À propos : description au même corps que « Chaque maille raconte une histoire ».
+- Panier vide : « Voir la collection » = le même bouton que celui du héros (pilule) ; tous les boutons du tiroir sont arrondis.
+- Loader : le nom « Crochet Fantaisie » n'est plus écrit en grand (la petite ligne du bas reste).
+
+TESTS : 2 tests déjà rouges avant (titres calligraphiés) corrigés ; nouveaux tests (en-tête, menu, contacts, ©, pages, Moments). Il reste les échecs d'avant (client Prisma non généré dans l'environnement de contrôle ; content-routes et curtain-modal-render, périmés).

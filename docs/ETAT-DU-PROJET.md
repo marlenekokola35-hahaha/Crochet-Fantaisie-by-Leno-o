@@ -316,3 +316,15 @@ Demande : même logique et même expérience sur téléphone et sur ordinateur, 
 - **Fichiers** : `ProcessBlock.tsx` (composant serveur : section, création personnalisée, clôture), `ProcessSlider.tsx` (client), `RevealOnce.tsx` (client, apparition en douceur), `content/process.ts`, `styles/v21.css` (bloc « deux parcours en diaporama »), tests dans `tests/unit/v21-ui.test.tsx`.
 - **Vérifié** : types des fichiers modifiés ; tests (aucun nouvel échec par rapport à la livraison précédente) ; vraie page lancée avec les données de démonstration (`E2E_FAKE_DATA=1`) dans Chromium, téléphone 390 px et ordinateur 1440 px : écart mesuré entre deux étapes 4,03 s ; pause, lecture, survol, flèches, barres, boucle, balayage ; titre identique à celui de « Moments » (police, taille, capitales) ; aucun débord horizontal ; mode « réduire les animations ».
 - **Non vérifié** : le rendu avec les vraies polices (Bodoni Moda, Cormorant, Manrope : Google Fonts était inaccessible, polices de secours utilisées) ; le retour à la ligne exact du titre peut donc varier d'un mot.
+
+## v0.32 — Pied de page champagne, en-tête, pages sans grille (13 déc. 2026)
+
+Fusion du v0_31 (lot E promotions, admin) puis demandes de Leno'o / d'Elvis (détail : `MANIFESTE-v0.32.txt`).
+
+- **Pied de page** (`footer-z.css`, `footer-dock.css`) : fond or champagne, lettres « BY LENO'O » champagne sortant du pied de page sur le vert ; le logo de l'en-tête s'assombrit en arrivant (`--dock-ink`, écrit par `FooterLogoDock`). Mention de droits partagée : `content/copyright.ts`.
+- **En-tête** (`Header.tsx`, `splitHeaderLinks` dans `lib/shop/menu.ts`, bloc v0.32 de `v21.css`) : téléphone = logo à gauche + Réserver / panier / menu à droite ; ordinateur = logo au centre, À propos (+ Collection) en haut à gauche, Comment ça marche en bas à gauche et Contact en bas à droite (fixes, dans l'en-tête pour disparaître avec lui au pied de page). `HeroLogoDock` écrit `--logo-x` (le grand logo traverse l'écran vers la gauche sur téléphone).
+- **Menu du téléphone** : `MobileMenu` reçoit `contacts` (`buildMenuContacts` : WhatsApp des Réglages, à défaut celui de la marque, et e-mail) au lieu des réseaux.
+- **Pages** : `ContentViews.tsx` — Comment ça marche, Photographes, Sur mesure en sections + puces (`cf-list`), sans grille ; textes dans `content/studio-pages.ts` (`CUSTOM_ORDERS`, `PHOTOGRAPHERS.lead`, `lead` des parcours en paragraphes).
+- **Divers** : Gala retiré de `HOME_OCCASIONS` ; tailles `--intro-size` / `--founder-size` ; bouton du panier vide = `.btn.hero-collection` ; loader sans titre.
+- **Vérifié** : tests (aucun nouvel échec ; 2 anciens corrigés), types des fichiers modifiés. **Non vérifié** : rendu dans un navigateur (pas de Chromium dans l'environnement de contrôle) — à regarder sur téléphone : en-tête (largeur Réserver + panier + menu), grand logo du héros, pied de page champagne, menu.
+

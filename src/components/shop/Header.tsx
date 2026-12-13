@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { MenuItem } from '@/lib/shop/menu';
+import { splitHeaderLinks, type MenuItem } from '@/lib/shop/menu';
 import { MODAL_HASHES, PUBLIC_ROUTES } from '@/lib/constants/routes';
 import { CartButton } from './CartButton';
 import { HeaderScrollState } from './HeaderScrollState';
@@ -15,44 +15,31 @@ function MenuIcon() {
 }
 
 /**
- * En-tête (maquette de référence, 10 déc. 2026) : FIXE en haut et SANS FOND, en haut de la page comme après défilement (thème : theme-vert.css).
+ * En-tête (maquette de référence, 10 déc. 2026 ; disposition du 13 déc. 2026) : FIXE en haut et SANS FOND, en haut de la page comme après défilement (thème : theme-vert.css).
  * Un seul logo pour tout le site : le monogramme sans fond.
- * Ordinateur : liens de part et d'autre du logo (À propos, Collection | logo | Contact, « Réserver maintenant »), pas de « hamburger ».
- * Téléphone : menu (deux traits) à gauche, logo au centre, bouton « Réserver » et icône du panier à droite ; les liens sont dans le menu plein écran.
+ * Ordinateur : logo toujours en haut au centre ; « À propos » (et « Collection ») en haut à gauche, tout à gauche ; « Comment ça marche » en bas à gauche et « Contact » en bas
+ * à droite, fixes à l'écran ; « Réserver maintenant » et le panier en haut à droite. Arrivés au pied de page, tous disparaissent et le logo vient se poser dans le pied de page.
+ * Téléphone : logo tout à gauche ; à droite, « Réserver », le panier puis le bouton du menu (deux traits) ; les liens sont dans le menu plein écran.
  * Les liens viennent de `buildHeaderLinks` : seules les pages qui existent sont proposées.
  */
 export function Header({ storeName, links, reservationHref }: { storeName: string; links: MenuItem[]; reservationHref: string | null }) {
-  const half = Math.ceil(links.length / 2);
-  const start = links.slice(0, half);
-  const end = links.slice(half);
+  const { topStart, bottomStart, bottomEnd } = splitHeaderLinks(links);
+  const renderLinks = (items: MenuItem[]) => items.map((link) => (
+    <li key={link.href}>
+      <Link href={link.href}>{link.label}</Link>
+    </li>
+  ));
   return (
     <header className="site-header" data-scrolled="false">
       <div className="header-inner">
-        <ModalLink hash={MODAL_HASHES.menu} className="header-icon-btn menu-toggle" aria-label="Ouvrir le menu" data-track="header_menu">
-          <MenuIcon />
-        </ModalLink>
-        <MobileMenuToggle />
         <nav className="header-nav" aria-label="Navigation principale">
-          <ul className="header-links header-links--start">
-            {start.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href}>{link.label}</Link>
-              </li>
-            ))}
-          </ul>
+          <ul className="header-links header-links--start">{renderLinks(topStart)}</ul>
           <Link href={PUBLIC_ROUTES.home} className="brand" aria-label={`${storeName} — accueil`} data-mm-close="" data-track="header_logo">
             {/* Monogramme sans fond (or seul), dérivé de public/brand/icon-512.png. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/logo-mark-transparent.png" alt="" className="brand-logo" width={176} height={176} />
           </Link>
           <div className="header-end">
-            <ul className="header-links header-links--end">
-              {end.map((link) => (
-                <li key={link.href}>
-                  <Link href={link.href}>{link.label}</Link>
-                </li>
-              ))}
-            </ul>
             {reservationHref ? (
               <Link href={reservationHref} className="btn header-cta" data-track="header_reserve">
                 <span>
@@ -62,7 +49,15 @@ export function Header({ storeName, links, reservationHref }: { storeName: strin
             ) : null}
             {/* Panier d'achat (v0.21) : à côté de « Réserver », seulement quand la collection est ouverte. */}
             {reservationHref ? <CartButton /> : null}
+            {/* Boutons du menu, à droite à côté du panier (13 déc. 2026) : deux traits sous 700 px (menu plein écran), ancien menu à rideaux de 700 à 960 px ; aucun sur ordinateur. */}
+            <ModalLink hash={MODAL_HASHES.menu} className="header-icon-btn menu-toggle" aria-label="Ouvrir le menu" data-track="header_menu">
+              <MenuIcon />
+            </ModalLink>
+            <MobileMenuToggle />
           </div>
+          {/* Liens fixes du bas (ordinateur) : sortis du flux de l'en-tête par le CSS (position fixe), mais dans l'en-tête pour disparaître avec lui au pied de page. */}
+          {bottomStart.length > 0 && <ul className="header-links header-links--bottom-start">{renderLinks(bottomStart)}</ul>}
+          {bottomEnd.length > 0 && <ul className="header-links header-links--bottom-end">{renderLinks(bottomEnd)}</ul>}
         </nav>
       </div>
       <HeaderScrollState />

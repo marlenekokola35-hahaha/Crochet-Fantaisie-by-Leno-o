@@ -276,10 +276,11 @@ html.cd-open { overflow: hidden; }
 .teaser-photo.has-video .teaser-video { position: absolute; inset: 0; z-index: auto; width: 100%; height: 100%; object-fit: cover; }
 
 /* ================================================================ Bloc d'introduction sur la robe 3D : un seul bloc, une seule police (13 déc. 2026) ================================================================ */
-.home-intro__block { display: grid; justify-items: center; gap: 1.25rem; max-width: 40rem; font-family: var(--font-body); }
-.home-intro__block p { margin: 0; max-width: none; font-family: inherit; }
-.home-intro__block .home-intro__lead { font-size: clamp(1.25rem, 2.6vw, 1.75rem); font-weight: 500; line-height: 1.35; }
-html:has(.site-header) .home-intro .hero-contact { justify-self: center; justify-items: center; margin-top: 0.5rem; font-family: var(--font-body); font-size: 1.125rem; line-height: 1.5; }
+.home-intro__block { --intro-size: clamp(1.5rem, 3vw, 2.25rem); display: grid; justify-items: center; gap: 1.25rem; max-width: 40rem; font-family: var(--font-body); }
+/* 13 déc. 2026 : tous les textes du bloc (description, phrase en gras, invitation, coordonnées) ont la taille de l'accroche « Un univers où… » (--intro-size). */
+.home-intro__block p { margin: 0; max-width: none; font-family: inherit; font-size: var(--intro-size); line-height: 1.3; }
+.home-intro__block .home-intro__lead { font-size: var(--intro-size); font-weight: 500; line-height: 1.35; }
+html:has(.site-header) .home-intro .hero-contact { justify-self: center; justify-items: center; margin-top: 0.5rem; font-family: var(--font-body); font-size: var(--intro-size, 1.125rem); line-height: 1.3; }
 html:has(.site-header) .home-intro .hero-contact a { font-family: inherit; }
 
 /* ================================================================ Boutons principaux : UN seul style (13 déc. 2026) ================================================================
@@ -318,21 +319,28 @@ html:has(.site-header) .pd-btn { border-radius: 999px; }
 .cd-root :focus-visible { outline-color: #C5A15B; }
 @media (prefers-reduced-motion: reduce) { .cd-panel::before, .cd-panel::after, .cd-panel > * { transition: none !important; } }
 
-/* v0.30 — Page « Comment ça marche » : onglets et frise. */
-.hj { display: grid; gap: 2.5rem; min-width: 0; }
-.hj-tabs { position: sticky; top: calc(var(--header-h, 72px) + 0.5rem); z-index: 2; display: flex; gap: 0.35rem; padding: 0.35rem; border-radius: 999px; background: #14301F; }
-.hj-tabs button { flex: 1; min-height: 3rem; border: 0; border-radius: 999px; background: none; color: #F8F5EF; font: 600 0.875rem var(--font-body); cursor: pointer; }
-.hj-tabs button[aria-pressed='true'] { background: #C5A15B; color: #0C2014; }
-.hj h3 { margin: 0 0 1.5rem; font-family: var(--font-title); font-weight: 400; font-size: clamp(1.5rem, 3vw, 2.25rem); text-transform: uppercase; color: #FFFFFF; }
-.hj ol { margin: 0; padding: 0; list-style: none; }
-.hj-step { position: relative; padding: 0 0 2.25rem 4.25rem; animation: hj-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-.hj-step:nth-child(2) { animation-delay: 0.07s; } .hj-step:nth-child(3) { animation-delay: 0.14s; } .hj-step:nth-child(4) { animation-delay: 0.21s; } .hj-step:nth-child(5) { animation-delay: 0.28s; } .hj-step:nth-child(6) { animation-delay: 0.35s; }
-.hj-step > span { position: absolute; left: 0; top: -0.25rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid #C5A15B; border-radius: 50%; color: #C5A15B; font-family: var(--font-title); font-size: 1.25rem; }
-.hj-step:not(:last-child)::before { content: ''; position: absolute; left: 1.375rem; top: 2.5rem; bottom: 0.25rem; width: 1px; background: rgb(197 161 91 / 0.45); }
-.hj .hj-step h4 { margin: 0 0 0.35rem; font: 700 1.0625rem var(--font-body); color: #FFFFFF; }
-.hj .hj-step p { margin: 0; text-align: left; line-height: 1.65; color: #E9E2D2; }
-.hj-custom { display: grid; justify-items: start; gap: 0.75rem; padding: clamp(1.5rem, 4vw, 2.5rem); border: 1px solid rgb(197 161 91 / 0.45); border-radius: 1.5rem; }
-.hj-custom h3, .hj-custom p { margin: 0; }
-.hj-custom a { display: inline-flex; align-items: center; min-height: 2.75rem; color: #C5A15B; }
-@keyframes hj-in { from { opacity: 0; translate: 0 1.25rem; } }
-@media (prefers-reduced-motion: reduce) { .hj-step { animation: none; } }
+/* ================================================================ v0.32 (13 déc. 2026) ================================================================ */
+
+/* En-tête, téléphone et tablette (< 60 rem) : logo tout à gauche ; à droite, « Réserver », le panier, puis le bouton du menu (deux traits). */
+@media (max-width: 59.99rem) {
+  html:has(.site-header) .header-inner { grid-template-columns: auto minmax(0, 1fr); }
+  html:has(.site-header) .site-header .brand { grid-column: 1; grid-row: 1; justify-self: start; }
+  html:has(.site-header) .header-end { grid-column: 2; grid-row: 1; justify-self: end; gap: 0.25rem; }
+  html:has(.site-header) .header-end .header-cta { margin-right: 0.25rem; }
+}
+/* Le bouton du menu à rideaux (700 à 960 px) n'est plus posé en absolu à gauche : il suit « Réserver » et le panier. */
+html:has(.site-header) .header-end .menu-toggle { position: static; left: auto; top: auto; transform: none; }
+
+/* En-tête, ordinateur (≥ 60 rem) : logo au centre en haut ; « À propos » (et « Collection ») en haut à gauche, tout à gauche ; « Comment ça marche » en bas à gauche et
+   « Contact » en bas à droite, fixes à l'écran ; « Réserver maintenant » et le panier en haut à droite (déjà dans `.header-end`). Les liens du bas sont dans l'en-tête, donc
+   ils s'effacent avec lui à l'arrivée au pied de page (footer-dock.css). */
+@media (min-width: 60rem) {
+  html:has(.site-header) .header-links--bottom-start,
+  html:has(.site-header) .header-links--bottom-end { position: fixed; bottom: max(1.25rem, env(safe-area-inset-bottom, 0px)); z-index: 40; text-shadow: 0 1px 14px rgb(8 24 14 / 0.85); }
+  html:has(.site-header) .header-links--bottom-start { left: var(--gutter); }
+  html:has(.site-header) .header-links--bottom-end { right: var(--gutter); }
+}
+
+/* Panier : tous les boutons du tiroir sont des pilules, comme ceux du héros (13 déc. 2026) ; « Voir la collection » (panier vide) reprend la classe du héros, `.hero-collection`. */
+.cd-btn { border-radius: 999px; }
+.cd-empty .hero-collection { margin-top: 0; }

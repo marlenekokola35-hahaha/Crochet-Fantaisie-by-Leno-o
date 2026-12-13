@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { ContentJsonLd } from '@/components/content/ContentParts';
 import { HowItWorksView } from '@/components/content/ContentViews';
 import { whatsappHref } from '@/components/content/whatsapp';
+import { PROCESS } from '@/content/process';
 import { contentPage, contentSiteUrl } from '@/lib/seo/content-pages';
 import { contentMetadata } from '@/lib/seo/content-metadata';
 import { breadcrumbJsonLd } from '@/lib/seo/content-json-ld';
@@ -18,7 +19,11 @@ export default async function HowItWorksPage() {
   return (
     <>
       <ContentJsonLd data={breadcrumbJsonLd(contentSiteUrl(), [{ name: 'Accueil', path: '/' }, { name: PAGE.label, path: PAGE.path }])} />
-      <HowItWorksView rules={info.rules} whatsappHref={whatsappHref(info.whatsapp, 'Bonjour Leno’o, j’ai une question sur la location d’une robe.')} />
+      <HowItWorksView
+        rules={info.rules}
+        whatsappHref={whatsappHref(info.whatsapp, 'Bonjour Leno’o, j’ai une question sur la location d’une robe.')}
+        customHref={whatsappHref(info.whatsapp, PROCESS.custom.whatsappMessage)}
+      />
     </>
   );
 }

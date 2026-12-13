@@ -1,4 +1,4 @@
-import { creationBalancePercent, percent, type SiteRules } from './site-rules';
+import { percent, type SiteRules } from './site-rules';
 
 // Contenus des pages Photographes, Sur mesure et Contact (CDC §17.6, §17.7, §17.9). Aucun tarif n'est écrit : les montants des formules
 // photographe, le prix des créations et le délai de confection d'une création à acheter ne sont pas fournis (CDC §14.1-5, §14.1-20, §20.1).
@@ -9,11 +9,14 @@ export interface Block {
 }
 
 export const PHOTOGRAPHERS = {
-  intro: 'Une robe de Crochet Fantaisie pour votre prochain shooting : mariage, portrait, éditorial, campagne de marque. Leno’o propose une offre dédiée aux photographes.',
+  title: 'Espace photographes',
+  /** Texte de Leno'o, 13 déc. 2026 : accroche sous le titre, puis un paragraphe d'introduction. */
+  intro: 'Donnez une nouvelle dimension à vos shootings avec les créations de Crochet Fantaisie.',
+  lead: 'Mariage, portrait, éditorial ou campagne de marque : découvrez des pièces crochetées qui apportent caractère et originalité à vos projets photographiques.',
   blocks: [
-    { title: 'À l’heure ou à la demi-journée', text: 'La location peut se faire à l’heure ou à la demi-journée, selon la durée de votre séance.' },
-    { title: 'Plusieurs robes', text: 'Vous pouvez demander plusieurs robes pour une même séance.' },
-    { title: 'Tarifs et modalités', text: 'Les tarifs, la durée incluse dans chaque formule, le retrait, le retour et la caution sont confirmés par Leno’o pour votre projet. Écrivez-lui sur WhatsApp en indiquant la date, la durée et les robes qui vous intéressent.' },
+    { title: 'À l’heure ou à la demi-journée', text: 'Adaptez la location à votre séance photo, avec des formules pensées selon la durée de votre shooting.' },
+    { title: 'Plusieurs robes', text: 'Composez votre sélection et demandez plusieurs créations pour un même shooting.' },
+    { title: 'Tarifs et modalités', text: 'Chaque projet est différent. Les tarifs, la durée de location, le retrait, le retour et la caution sont définis avec Leno’o selon vos besoins.' },
   ] satisfies Block[],
   cta: 'Demander une offre photographe sur WhatsApp',
   whatsappMessage: 'Bonjour Leno’o, je suis photographe et je souhaite louer des robes pour un shooting. Date : … Durée : … Robes qui m’intéressent : …',
@@ -22,22 +25,32 @@ export const PHOTOGRAPHERS = {
 export interface CustomParcours {
   id: 'location' | 'achat';
   title: string;
-  lead: string;
+  /** Un ou deux paragraphes sous le titre du parcours. */
+  lead: string[];
   points: string[];
   cta: string;
   whatsappMessage: string;
 }
+
+/** Texte de Leno'o, 13 déc. 2026. L'avance (50 %) vient des réglages de la location (`creationAdvancePercent`), jamais écrite en dur. */
+export const CUSTOM_ORDERS = {
+  title: 'Création sur mesure',
+  lead: 'Deux possibilités, deux parcours distincts : faites confectionner une robe pour la louer ou commandez une création qui vous appartiendra.',
+} as const;
 
 export function customParcours(rules: SiteRules): CustomParcours[] {
   return [
     {
       id: 'location',
       title: 'Une robe sur mesure pour la louer',
-      lead: 'Vous choisissez un modèle et vous transmettez vos informations ; la robe est confectionnée à votre taille pour votre événement.',
+      lead: [
+        'Une création pensée pour votre événement, confectionnée à vos mesures.',
+        'Choisissez votre modèle, transmettez vos mensurations et laissez Leno’o donner vie à une robe crochetée spécialement pour vous.',
+      ],
       points: [
-        'Délai de confection prévu : environ un mois. Prévoyez votre demande en conséquence.',
-        'C’est une location : la robe est créée pour votre événement, puis rendue.',
-        'Après cette première location, l’exemplaire rejoint la collection et peut être proposé à d’autres clientes.',
+        'Délai de confection estimé à environ un mois. Anticipez votre demande pour profiter sereinement de votre tenue.',
+        'La robe est créée pour votre événement, puis restituée après utilisation.',
+        'Après cette première location, elle rejoint la collection et pourra être proposée à d’autres clientes.',
       ],
       cta: 'Parler d’une robe sur mesure à louer',
       whatsappMessage: 'Bonjour Leno’o, je souhaite faire confectionner une robe sur mesure pour la LOCATION. Modèle : … Date de mon événement : … Mes mesures : …',
@@ -45,12 +58,15 @@ export function customParcours(rules: SiteRules): CustomParcours[] {
     {
       id: 'achat',
       title: 'Une création à acheter',
-      lead: 'Ce n’est pas une location : la création est à vous. Il n’y a donc ni calendrier ni caution.',
+      lead: [
+        'Une pièce unique, imaginée pour vous et destinée à vous accompagner.',
+        'Choisissez votre création et commandez une tenue confectionnée avec soin par Leno’o, selon vos envies.',
+      ],
       points: [
-        `Vous choisissez votre création et versez une avance de ${percent(rules.creationAdvancePercent)} : la commande est validée dès sa réception.`,
-        'Leno’o confectionne la tenue, puis vous envoie une vidéo de la création terminée.',
-        `Vous réglez le solde (${percent(creationBalancePercent(rules))}) avant la livraison, puis la tenue vous est remise ou expédiée.`,
-        'Le prix vous est communiqué par Leno’o pour chaque modèle. Il n’y a pas de boutique physique ni d’essayage libre chez Leno’o.',
+        `Versez une avance de ${percent(rules.creationAdvancePercent)} pour confirmer votre commande.`,
+        'Leno’o confectionne votre tenue et vous partage une vidéo de la création terminée.',
+        'Réglez le solde avant la livraison ou l’expédition.',
+        'Chaque création possède son propre tarif, communiqué directement par Leno’o.',
       ],
       cta: 'Commander une création sur WhatsApp',
       whatsappMessage: 'Bonjour Leno’o, je souhaite COMMANDER (acheter) une création sur mesure. Modèle : … Mes mesures : … Ville de livraison : …',

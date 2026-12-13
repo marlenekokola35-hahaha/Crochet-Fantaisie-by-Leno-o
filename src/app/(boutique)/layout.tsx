@@ -18,7 +18,7 @@ import { COLLECTION_PATH } from '@/lib/constants/routes';
 import { hasContactSection } from '@/lib/shop/contact';
 import { buildHeaderLinks, buildMenuItems } from '@/lib/shop/menu';
 import { tryNormalizeSiteUrl } from '@/lib/shop/seo';
-import { buildSocialLinks } from '@/lib/shop/socials';
+import { buildMenuContacts, buildSocialLinks } from '@/lib/shop/socials';
 import { PromoChrome } from '@/components/shop/PromoChrome';
 import { getActivePromotion } from '@/server/services/promotion.service';
 import { getPublicSettings } from '@/server/services/catalog.queries';
@@ -61,13 +61,14 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
   const promo = await getActivePromotion();
   const settings = await getPublicSettings();
   const socials = buildSocialLinks(settings);
+  const menuContacts = buildMenuContacts(settings);
   const showContact = hasContactSection(settings);
   const menuItems = buildMenuItems({ reservationEnabled: RESERVATION_ENABLED, showContact });
   const headerLinks = buildHeaderLinks({ reservationEnabled: RESERVATION_ENABLED, showContact });
 
   return (
     <PurchaseCartProvider storeName={settings.storeName} whatsappNumber={settings.whatsappNumber}>
-      <FirstLoadLoader storeName={settings.storeName} kicker="Robes événementielles à Bouaké" logoSrc="/brand/logo-crochet-640.webp" />
+      <FirstLoadLoader kicker="Robes événementielles à Bouaké" logoSrc="/brand/logo-crochet-640.webp" />
       <a className="skip-link" href="#contenu">
         Aller au contenu
       </a>
@@ -80,7 +81,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       {/* Le menu est un modal qui entre par la droite (CurtainModal) et occupe tout l'écran sur téléphone. */}
       <MenuModal storeName={settings.storeName} items={menuItems} socials={socials} />
       {/* Téléphone (< 700 px) : panneau plein écran (MobileMenu) ; de 700 px à 960 px, le menu à rideaux ci-dessus ; au-delà, les liens sont dans l'en-tête. */}
-      <MobileMenu storeName={settings.storeName} items={menuItems} socials={socials} />
+      <MobileMenu items={menuItems} contacts={menuContacts} />
       {/* Tiroir du panier d'achat (v0.21), ouvert par l'icône de l'en-tête ou par « Acheter ». */}
       <CartDrawer />
       <ModalRouteSync />

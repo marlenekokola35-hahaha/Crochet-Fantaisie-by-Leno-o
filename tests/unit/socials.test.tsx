@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { buildSocialLinks } from '@/lib/shop/socials';
+import { buildMenuContacts, buildSocialLinks } from '@/lib/shop/socials';
 import { Footer } from '@/components/shop/Footer';
 import type { PublicSettings } from '@/server/services/catalog.queries';
 
@@ -30,6 +30,20 @@ describe('réseaux de la marque', () => {
     expect(html).toContain('/brand/akatech-logo.webp');
     expect(html).not.toContain('>Créé<');
     expect(html).toContain('footer-logo');
+  });
+
+  it('13 déc. 2026 : pied de page « © 2026 by Leno’o. Tous droits réservés. » (et non plus le nom de la boutique)', () => {
+    const html = renderToStaticMarkup(<Footer settings={all} reservationEnabled />);
+    expect(html).toContain(`© ${new Date().getFullYear()} by Leno’o. Tous droits réservés.`);
+    expect(html).not.toContain('Crochet Fantaisie. Tous droits');
+  });
+
+  it('menu du téléphone : seulement WhatsApp et e-mail ; à défaut de numéro dans les Réglages, celui de la marque ; l’e-mail seulement s’il est renseigné', () => {
+    expect(buildMenuContacts({ ...all, contactEmail: 'contact@exemple.test' })).toEqual([
+      { name: 'whatsapp', label: 'WhatsApp', href: 'https://wa.me/2250700000000' },
+      { name: 'mail', label: 'E-mail', href: 'mailto:contact@exemple.test' },
+    ]);
+    expect(buildMenuContacts(base)).toEqual([{ name: 'whatsapp', label: 'WhatsApp', href: 'https://wa.me/2250709062550' }]);
   });
 
 });
