@@ -564,6 +564,8 @@ model StoreSettings {
   // Numéros Wave, Orange Money, MTN, Moov : jamais publics (RM-26). Ex. { "wave": "+225…", "orange": "+225…" }
   paymentNumbers          Json?
 
+  promotion               Json? // lot E : voir src/lib/shop/promotion.ts
+
   updatedAt         DateTime @updatedAt
 }
 

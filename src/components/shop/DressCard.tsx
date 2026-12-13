@@ -13,6 +13,7 @@ export function DressCard({ dress, priority = false }: { dress: DressCardData; p
         <span className="dress-card-name">{dress.name}</span>
         <span className="dress-card-meta">
           {dress.reference ? `${dress.reference} · ` : ''}
+          {dress.regularPrice24h ? <s aria-label={`Ancien prix ${formatFcfa(dress.regularPrice24h)}`}>{formatFcfa(dress.regularPrice24h)} </s> : null}
           {dress.price24h !== null ? `dès ${formatFcfa(dress.price24h)} / 24 h` : 'tarif à confirmer'}
         </span>
       </Link>

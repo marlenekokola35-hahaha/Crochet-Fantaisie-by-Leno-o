@@ -23,7 +23,7 @@ export function DressTile({ dress, priority = false }: { dress: DressCardData; p
           <span className="tile__text">
             <span className="tile__name">{dress.name}</span>
             <span className="tile__price">{dress.purchasePrice !== null ? `${PURCHASE.buy} ${formatFcfa(dress.purchasePrice)}` : `${PURCHASE.buy} ${PURCHASE.priceOnRequest.toLowerCase()}`}</span>
-            <span className="tile__price tile__price--rent">{dress.price24h !== null ? `${PURCHASE.rent} dès ${formatFcfa(dress.price24h)} / 24 h` : `${PURCHASE.rent} · tarif à confirmer`}</span>
+            <span className="tile__price tile__price--rent">{dress.regularPrice24h ? <s aria-label={`Ancien prix ${formatFcfa(dress.regularPrice24h)}`}>{formatFcfa(dress.regularPrice24h)} </s> : null}{dress.price24h !== null ? `${PURCHASE.rent} dès ${formatFcfa(dress.price24h)} / 24 h` : `${PURCHASE.rent} · tarif à confirmer`}</span>
           </span>
           {dress.colorHex && <span className="tile__dot" style={{ backgroundColor: dress.colorHex }} role="img" aria-label={`Couleur ${dress.colorHex}`} />}
         </span>

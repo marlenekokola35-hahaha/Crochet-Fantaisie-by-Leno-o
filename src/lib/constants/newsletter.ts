@@ -6,7 +6,7 @@
  */
 export const NEWSLETTER_CONSENT_TEXT = 'J’accepte de recevoir la newsletter (nouvelles créations et promotions) par e-mail. Je peux me désabonner à tout moment.';
 
-export const NEWSLETTER_SOURCES = ['footer', 'final-cta'] as const;
+export const NEWSLETTER_SOURCES = ['footer', 'final-cta', 'promo'] as const;
 export type NewsletterSource = (typeof NEWSLETTER_SOURCES)[number];
 
 export const NEWSLETTER_LIMITS = { email: 254, subject: 150, preheader: 150, body: 5000, ctaLabel: 40, ctaUrl: 500 } as const;

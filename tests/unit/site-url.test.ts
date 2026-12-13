@@ -6,6 +6,7 @@ import { absoluteUrl, siteBaseUrl, tryNormalizeSiteUrl } from '@/lib/shop/seo';
 
 const { getPublicSettings } = vi.hoisted(() => ({ getPublicSettings: vi.fn() }));
 vi.mock('@/server/services/catalog.queries', () => ({ getPublicSettings }));
+vi.mock('@/server/services/promotion.service', () => ({ getActivePromotion: vi.fn() }));
 vi.mock('next/navigation', () => ({ redirect: vi.fn(), usePathname: () => '/', useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }) }));
 vi.mock('next/link', () => ({ default: ({ children }: { children: React.ReactNode }) => children }));
 

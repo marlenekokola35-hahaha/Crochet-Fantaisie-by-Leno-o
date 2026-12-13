@@ -19,6 +19,8 @@ import { hasContactSection } from '@/lib/shop/contact';
 import { buildHeaderLinks, buildMenuItems } from '@/lib/shop/menu';
 import { tryNormalizeSiteUrl } from '@/lib/shop/seo';
 import { buildSocialLinks } from '@/lib/shop/socials';
+import { PromoChrome } from '@/components/shop/PromoChrome';
+import { getActivePromotion } from '@/server/services/promotion.service';
 import { getPublicSettings } from '@/server/services/catalog.queries';
 import '@/styles/shop.css';
 import '@/styles/ui.css';
@@ -56,6 +58,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ShopLayout({ children }: { children: React.ReactNode }) {
+  const promo = await getActivePromotion();
   const settings = await getPublicSettings();
   const socials = buildSocialLinks(settings);
   const showContact = hasContactSection(settings);
@@ -68,6 +71,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <a className="skip-link" href="#contenu">
         Aller au contenu
       </a>
+      {promo ? <PromoChrome promo={promo} /> : null}
       <Header storeName={settings.storeName} links={headerLinks} reservationHref={RESERVATION_ENABLED ? COLLECTION_PATH : null} />
       <main id="contenu" tabIndex={-1}>
         {children}

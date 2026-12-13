@@ -1,0 +1,19 @@
+html.has-promo { --promo-h: 2.5rem; }
+html.has-promo body { padding-top: var(--promo-h); }
+html.has-promo .site-header { top: var(--promo-h); }
+.pb { position: fixed; inset: 0 0 auto 0; z-index: 60; display: flex; align-items: center; height: 2.5rem; overflow: hidden; background: #C5A15B; color: #0C2014; font: 600 0.8125rem var(--font-body); letter-spacing: 0.08em; text-transform: uppercase; }
+.pb__track { display: flex; width: max-content; animation: pb-run 40s linear infinite; }
+.pb__track span { padding: 0 2rem; white-space: nowrap; }
+.pb:hover .pb__track { animation-play-state: paused; }
+.pb button { position: absolute; right: 0; width: 2.75rem; height: 100%; border: 0; background: #C5A15B; color: inherit; font-size: 1.5rem; cursor: pointer; }
+@keyframes pb-run { to { transform: translateX(-50%); } }
+.pm { width: min(35rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); margin: auto; padding: clamp(1.5rem, 5vw, 2.75rem); border: 0; background: #F8F7F3; color: #232323; box-shadow: 0 24px 60px rgb(0 0 0 / 0.35); }
+.pm::backdrop { background: rgb(0 0 0 / 0.45); }
+html .pm h2 { margin: 1rem 0; font: 400 clamp(1.75rem, 6vw, 2.75rem) / 1.2 var(--font-body); text-transform: none; color: #232323; }
+html .pm :is(p, label, a, span, .newsletter) { color: #232323; }
+.pm__close { position: absolute; top: 0.5rem; right: 0.5rem; width: 2.75rem; height: 2.75rem; border: 0; background: none; color: #232323; font-size: 1.75rem; cursor: pointer; }
+.pm .footer-heading { display: none; }
+html .pm .newsletter__row { display: flex; border-bottom: 1px solid #232323; }
+html .pm .newsletter__row input { flex: 1; min-width: 0; min-height: 3rem; border: 0; background: none; color: #232323; font-size: 1rem; }
+html .pm .newsletter__row button { min-height: 3rem; border: 0; background: none; color: #232323; font-weight: 600; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .pb__track { animation: none; } }

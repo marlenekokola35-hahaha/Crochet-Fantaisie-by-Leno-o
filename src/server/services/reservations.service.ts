@@ -14,6 +14,8 @@ import type { ReservationCreated, ReservationQuoteView } from '@/lib/shop/reserv
 import type { QuoteInput, ReservationInput } from '@/lib/validation/reservation.schema';
 import { prisma } from '@/server/db';
 import { HttpError } from '@/server/http';
+import { discounted } from '@/lib/shop/promotion';
+import { getPromoPercent } from '@/server/services/promotion.service';
 import { logInfo } from '@/server/logger';
 import { generateReservationReference, randomCode } from '@/server/services/order-reference';
 import { queueReservationEmails } from '@/server/services/reservation-email-queue';
@@ -249,6 +251,14 @@ async function planReservation(client: ReservationDb, input: QuoteInput, now: Da
   // Même ordre que la demande, pour que les lignes du récapitulatif suivent le choix de la cliente.
   const dresses = variantIds.map((id) => rows.find((row) => row.id === id) as VariantRow);
   if (new Set(dresses.map((dress) => dress.product.id)).size !== dresses.length) throw validation('items', 'Une robe apparaît deux fois dans la demande.');
+  // Lot E : la remise touche le loyer (jamais la caution ni la livraison) ; les snapshots de la réservation la figent.
+  const percent = await getPromoPercent();
+  if (percent) {
+    for (const { product } of dresses) {
+      if (product.price24h !== null) product.price24h = discounted(product.price24h, percent);
+      if (product.pricePerExtraDay !== null) product.pricePerExtraDay = discounted(product.pricePerExtraDay, percent);
+    }
+  }
 
   if (options.releaseExpired) await releaseExpiredHolds(client, now, variantIds);
 

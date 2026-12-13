@@ -1,0 +1,2 @@
+v0.31 (cumul depuis la v0.27) : lot E promotions, admin (logo, centrage).
+Dézipper sur la v0.27 puis : npx prisma migrate deploy && npx prisma generate

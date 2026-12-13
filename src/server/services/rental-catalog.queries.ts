@@ -1,3 +1,5 @@
+import { discounted } from '@/lib/shop/promotion';
+import { getPromoPercent } from '@/server/services/promotion.service';
 import { type Occupation } from '@/lib/rental/availability';
 import { type DressAvailability, dressAvailability } from '@/lib/rental/current-availability';
 import { DEFAULT_RENTAL_SETTINGS, type RentalSettings } from '@/lib/rental/rules';
@@ -15,6 +17,7 @@ export interface DressCardData {
   name: string;
   reference: string | null;
   price24h: number | null;
+  regularPrice24h?: number | null;
   image: { url: string; alt: string } | null;
   /** Prix d'achat (bouton « Acheter ») ; null = sur demande. */
   purchasePrice: number | null;
@@ -73,9 +76,11 @@ function toOccupation(row: OccupationRow): Occupation {
   return { startsAt: row.startsAt, endsAt: row.blockedUntil, holdUntil };
 }
 
-function toCard(row: CardRow, now: Date): DressCardData {
+const promoPrice = (price: number | null, percent: number) => (price !== null && percent ? discounted(price, percent) : price);
+
+function toCard(row: CardRow, now: Date, percent = 0): DressCardData {
   return {
-    id: row.id, slug: row.slug, name: row.name, reference: row.reference, price24h: row.price24h, image: row.images[0] ?? null,
+    id: row.id, slug: row.slug, name: row.name, reference: row.reference, price24h: promoPrice(row.price24h, percent), regularPrice24h: percent ? row.price24h : null, image: row.images[0] ?? null,
     purchasePrice: row.purchasePrice, colorHex: row.colorHex, category: row.category,
     availability: dressAvailability(row.variants.map((variant) => variant.occupations.map(toOccupation)), now),
   };
@@ -83,13 +88,14 @@ function toCard(row: CardRow, now: Date): DressCardData {
 
 /** Robes publiées de la collection, dans l'ordre choisi par Leno'o. `collectionSlug` : seulement celles de cette collection. */
 export async function listPublicDresses(collectionSlug?: string, now: Date = new Date()): Promise<DressCardData[]> {
+  const percent = await getPromoPercent();
   if (skipDatabase()) return [];
   const rows = await prisma.product.findMany({
     where: { ...RENTABLE, ...(collectionSlug ? { category: { slug: collectionSlug, isArchived: false } } : {}) },
     orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
     select: cardSelect(now),
   });
-  return rows.map((row) => toCard(row, now));
+  return rows.map((row) => toCard(row, now, percent));
 }
 
 /**
@@ -126,14 +132,15 @@ export async function getPublicCollection(slug: string): Promise<{ slug: string;
  * d'erreur : liste vide, le bloc disparaît (la page d'accueil ne tombe jamais en erreur 500).
  */
 export async function listHomeDresses(limit = 6): Promise<{ dresses: DressCardData[]; featured: boolean }> {
+  const percent = await getPromoPercent();
   if (skipDatabase()) return { dresses: [], featured: false };
   const now = new Date();
   const order = [{ sortOrder: 'asc' }, { createdAt: 'asc' }] as const;
   try {
     const featuredRows = await prisma.product.findMany({ where: { ...RENTABLE, isFeatured: true }, orderBy: [...order], take: limit, select: cardSelect(now) });
-    if (featuredRows.length > 0) return { dresses: featuredRows.map((row) => toCard(row, now)), featured: true };
+    if (featuredRows.length > 0) return { dresses: featuredRows.map((row) => toCard(row, now, percent)), featured: true };
     const rows = await prisma.product.findMany({ where: RENTABLE, orderBy: [...order], take: limit, select: cardSelect(now) });
-    return { dresses: rows.map((row) => toCard(row, now)), featured: false };
+    return { dresses: rows.map((row) => toCard(row, now, percent)), featured: false };
   } catch {
     return { dresses: [], featured: false };
   }
@@ -179,6 +186,7 @@ function toMeasurements(value: unknown): Record<string, string | number> | null 
 
 /** Fiche d'une robe avec, pour chaque taille, les plages occupées du jour à `horizonDays` jours (occupations libérées exclues). */
 export async function getPublicDress(slug: string, now: Date = new Date(), horizonDays = 400): Promise<DressPageData | null> {
+  const percent = await getPromoPercent();
   if (skipDatabase()) return null;
   const until = new Date(now.getTime() + horizonDays * 86_400_000);
   const row = await prisma.product.findFirst({
@@ -216,10 +224,10 @@ export async function getPublicDress(slug: string, now: Date = new Date(), horiz
     now,
   );
   return {
-    id: row.id, slug: row.slug, name: row.name, reference: row.reference, price24h: row.price24h, image: row.images[0] ?? null,
+    id: row.id, slug: row.slug, name: row.name, reference: row.reference, price24h: promoPrice(row.price24h, percent), regularPrice24h: percent ? row.price24h : null, image: row.images[0] ?? null,
     purchasePrice: row.purchasePrice, colorHex: row.colorHex, category: row.category, availability,
     description: row.description, careInstructions: row.careInstructions, occasions: row.occasions,
-    pricePerExtraDay: row.pricePerExtraDay, pricePhotoShoot: row.pricePhotoShoot, pricePhotoHalfDay: row.pricePhotoHalfDay, pricePhotoExtraHour: row.pricePhotoExtraHour,
+    pricePerExtraDay: promoPrice(row.pricePerExtraDay, percent), pricePhotoShoot: row.pricePhotoShoot, pricePhotoHalfDay: row.pricePhotoHalfDay, pricePhotoExtraHour: row.pricePhotoExtraHour,
     depositAmount: row.depositAmount, images: row.images, seoTitle: row.seoTitle, metaDescription: row.metaDescription,
     sizes,
   };

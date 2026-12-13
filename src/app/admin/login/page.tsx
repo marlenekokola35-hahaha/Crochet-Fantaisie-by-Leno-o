@@ -20,7 +20,7 @@ export default async function AdminLoginPage() {
       <div className="login-portal">
         <div className="login-brand">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/logo-crochet-fantaisie-512.jpg" alt="Crochet Fantaisie by Leno’o" width={200} height={200} />
+          <img src="/brand/logo-mark-transparent.png" alt="Crochet Fantaisie by Leno’o" width={200} height={200} />
           <p className="login-script" aria-hidden="true">
             Bienvenue
           </p>

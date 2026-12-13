@@ -622,3 +622,18 @@
 .admin-root .video-row__thumb--text { display: grid; place-items: center; font-size: 0.8125rem; font-weight: 700; color: var(--a-muted); text-align: center; padding: 0.25rem; }
 .admin-root .video-row__badges { display: flex; flex-wrap: wrap; gap: 0.5rem; }
 .admin-root .video-new { display: grid; gap: var(--space-4); }
+
+/* v0.31 — Contenu centré sur tous les onglets, logo sans fond, finitions. */
+.admin-root .admin-content { max-width: 76rem; margin-inline: auto; padding-inline: var(--a-gutter); }
+.admin-root .admin-content > main > * { margin-inline: auto; max-width: 100%; }
+.admin-root .admin-content > main > .card { width: 100%; max-width: 100%; }
+.admin-root .page-head { padding-block: 0.75rem 0.5rem; }
+.admin-root .card { box-shadow: 0 1px 2px rgb(12 32 20 / 0.06), 0 10px 30px rgb(12 32 20 / 0.05); }
+.admin-root :is(input, select, textarea):not([type='checkbox'], [type='radio']) { border-radius: 0.75rem; }
+.admin-root .btn { border-radius: 999px; }
+.admin-root tbody tr:hover { background: rgb(197 161 91 / 0.09); }
+.admin-root img[src$='logo-mark-transparent.png'] { object-fit: contain; background: none; border-radius: 0; }
+.admin-root .promo-form { display: grid; gap: 1rem; }
+.admin-root .promo-form label { display: grid; gap: 0.35rem; font-weight: 600; }
+.admin-root .promo-form .promo-form__switch { display: flex; align-items: center; gap: 0.6rem; }
+.admin-root .promo-form .btn { justify-self: start; }

@@ -120,9 +120,9 @@ export function AdminShell({ isOwner, name, initial, sidebarAccount, sheetAccoun
         <div className="admin-side-head">
           <Link href={ADMIN_HOME_PATH} className="admin-brand" aria-label="Back-office Crochet Fantaisie : tableau de bord">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="admin-brand-full" src="/brand/logo-crochet-fantaisie-512.jpg" alt="" width={160} height={160} />
+            <img className="admin-brand-full" src="/brand/logo-mark-transparent.png" alt="" width={160} height={160} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img className="admin-brand-mark" src="/brand/favicon-icon.png" alt="" width={40} height={40} />
+            <img className="admin-brand-mark" src="/brand/logo-mark-transparent.png" alt="" width={40} height={40} />
             <span className="admin-side-tag" aria-hidden="true">
               Back-office
             </span>
@@ -145,7 +145,7 @@ export function AdminShell({ isOwner, name, initial, sidebarAccount, sheetAccoun
           <div className="admin-header-inner">
             <Link href={ADMIN_HOME_PATH} className="admin-header-brand" aria-label="Back-office Crochet Fantaisie : tableau de bord">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/icon-192.png" alt="" width={40} height={40} />
+              <img src="/brand/logo-mark-transparent.png" alt="" width={40} height={40} />
             </Link>
             <div className="admin-header-actions">
               <Link className="admin-header-shop" href={PUBLIC_ROUTES.home} target="_blank" rel="noopener noreferrer">
