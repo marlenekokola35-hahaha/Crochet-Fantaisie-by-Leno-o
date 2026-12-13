@@ -11,10 +11,14 @@ import type { BlockPayload } from '@/lib/validation/block.schema';
 import type { CreationActionPayload, CreationPayload } from '@/lib/validation/creation.schema';
 import type { PaymentNumbersPayload } from '@/lib/validation/payment-numbers.schema';
 import type { RentalSettingsPayload } from '@/lib/validation/rental-settings.schema';
+import { ADMIN_NEWSLETTER_CAMPAIGNS_API_PATH } from '@/lib/constants/newsletter';
+import { ADMIN_VIDEOS_API_PATH, ADMIN_VIDEO_LINK_API_PATH } from '@/lib/constants/video';
 import type { ServiceKey } from '@/lib/monitoring/metrics';
 import type { DressFormInput } from '@/lib/validation/dress.schema';
 import type { ReservationActionPayload } from '@/lib/validation/reservation-admin.schema';
 import type { ProductFormInput } from '@/lib/validation/product.schema';
+import type { NewsletterCampaignFormInput } from '@/lib/validation/newsletter.schema';
+import type { VideoFormInput, VideoMovePayload, VideoUpdatePayload } from '@/lib/validation/video.schema';
 import type { StoreSettingsFormInput } from '@/lib/validation/settings.schema';
 import type { DeliveryChangeResult, FeeResult, PaymentResult } from '@/server/services/orders-admin.service';
 import type { ActionResult as ReservationActionResult } from '@/server/services/reservations-admin.service';
@@ -44,6 +48,23 @@ export interface MonitoringRefreshResult {
   collectedAt: string;
   services: { service: ServiceKey; state: 'ok' | 'partial' | 'not_configured' | 'error'; message: string | null }[];
   alertsCreated: number;
+}
+
+/** Avancement d'un envoi de campagne : le navigateur rappelle la route tant que `done` est faux. */
+export interface CampaignProgress {
+  recipientCount: number;
+  sent: number;
+  failed: number;
+  remaining: number;
+  done: boolean;
+}
+
+/** Ce que le serveur a compris d'un lien collé. */
+export interface VideoLinkCheck {
+  provider: 'YOUTUBE' | 'TIKTOK' | 'INSTAGRAM' | 'OTHER';
+  providerName: string;
+  canonicalUrl: string;
+  embeddable: boolean;
 }
 
 const BASE = '/api/v1/admin';
@@ -115,6 +136,24 @@ export const adminApi = {
   // Réglages de la location (pourcentages et délais) : écran /admin/parametres/location (étape 7).
   rentalSettings: {
     update: (input: RentalSettingsPayload) => putJson<{ changed: number }>(ADMIN_RENTAL_SETTINGS_API_PATH, input),
+  },
+  // Vidéos et liens (lot D) : écran /admin/videos, fiche robe, commande de création.
+  videos: {
+    create: (input: VideoFormInput) => postJson<{ id: string }>(ADMIN_VIDEOS_API_PATH, input),
+    update: (id: string, input: VideoUpdatePayload) => putJson<Record<string, never>>(`${ADMIN_VIDEOS_API_PATH}/${encodeURIComponent(id)}`, input),
+    move: (id: string, input: VideoMovePayload) => postJson<Record<string, never>>(`${ADMIN_VIDEOS_API_PATH}/${encodeURIComponent(id)}/move`, input),
+    remove: (id: string) => deleteJson<Record<string, never>>(`${ADMIN_VIDEOS_API_PATH}/${encodeURIComponent(id)}`),
+    /** Vérifie un lien collé (un lien court TikTok est suivi côté serveur : on laisse 10 s). */
+    checkLink: (url: string) => postJson<VideoLinkCheck>(ADMIN_VIDEO_LINK_API_PATH, { url }, { timeoutMs: 10_000 }),
+  },
+  // Newsletter (lot F) : campagnes, réservé à la propriétaire.
+  newsletter: {
+    create: (input: NewsletterCampaignFormInput) => postJson<{ id: string }>(ADMIN_NEWSLETTER_CAMPAIGNS_API_PATH, input),
+    update: (id: string, input: NewsletterCampaignFormInput) => putJson<Record<string, never>>(`${ADMIN_NEWSLETTER_CAMPAIGNS_API_PATH}/${encodeURIComponent(id)}`, input),
+    remove: (id: string) => deleteJson<Record<string, never>>(`${ADMIN_NEWSLETTER_CAMPAIGNS_API_PATH}/${encodeURIComponent(id)}`),
+    sendTest: (id: string) => postJson<{ sentTo: string }>(`${ADMIN_NEWSLETTER_CAMPAIGNS_API_PATH}/${encodeURIComponent(id)}/test`, {}, { timeoutMs: 20_000 }),
+    /** Lance la campagne au premier appel, puis envoie UN lot ; à rappeler tant que `done` est faux. */
+    send: (id: string) => postJson<CampaignProgress>(`${ADMIN_NEWSLETTER_CAMPAIGNS_API_PATH}/${encodeURIComponent(id)}/send`, {}, { timeoutMs: 60_000 }),
   },
   uploads: {
     sign: (kind: UploadKind = 'image') => postJson<UploadSignature>(`${BASE}/uploads/sign`, { kind }),

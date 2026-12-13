@@ -1,16 +1,16 @@
 import { EditorialSection } from '@/components/ui/EditorialSection';
 import { HOME_OCCASIONS } from '@/content/home';
+import { MomentsList } from './MomentsList';
 
-/** « Un modèle, votre événement » : les six occasions, en grand, sans lien (aucun filtre par occasion n'existe sur la collection). */
+/**
+ * « Un modèle, votre événement » : les six moments, en grand, avec une image au survol sur ordinateur (liste à image révélée) et une vignette par ligne
+ * sur téléphone. Aucun filtre par occasion n'existe sur la collection : les mots ne sont pas des liens.
+ */
 export function OccasionsBlock() {
   return (
     <EditorialSection id="moments" title={HOME_OCCASIONS.title} tag={HOME_OCCASIONS.tag} tone="dark">
       <p>{HOME_OCCASIONS.text}</p>
-      <ul className="occasions">
-        {HOME_OCCASIONS.items.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
+      <MomentsList items={HOME_OCCASIONS.items} images={HOME_OCCASIONS.images} />
     </EditorialSection>
   );
 }

@@ -3,6 +3,7 @@ import { recordAudit } from '@/server/services/audit.service';
 import { runRetentionJob } from '@/server/services/customer-data.service';
 import { expireStaleHolds } from '@/server/services/hold-expiry.service';
 import { collectMonitoring, purgeOldMonitoring } from '@/server/services/monitoring.service';
+import { runNewsletterDailyStep } from '@/server/services/newsletter-campaign.service';
 import { processOutbox } from '@/server/services/notifications.service';
 import { queueReservationReminders } from '@/server/services/reservation-emails.service';
 
@@ -12,13 +13,16 @@ import { queueReservationReminders } from '@/server/services/reservation-emails.
 // Ordre : (1) les demandes de réservation non payées dont le blocage est échu passent en « Expirée » (RM-70) ; (2) la collecte de
 // surveillance vient AVANT l'envoi des e-mails, pour qu'une alerte de seuil créée ce matin parte dans le même passage ; (3) les rappels de
 // la location (livraison avec le solde, retour : lot C) sont mis en file, eux aussi avant l'envoi ; (4) les e-mails ; (5) la rétention des
-// données. La newsletter (lot F) s'insérera après les e-mails.
+// données. (4 bis) La newsletter (lot F) vient juste après les e-mails : confirmations jamais parties, suite des campagnes en cours, purge des
+// inscriptions jamais confirmées.
 
 /** Temps accordé à l'envoi des e-mails : la collecte (≈ 21 s au pire) et la rétention doivent tenir avec lui dans les 60 s de la fonction. */
 const OUTBOX_TIME_BUDGET_MS = 20_000;
+/** Temps accordé à la newsletter : 21 s (collecte) + 20 s (e-mails) + 8 s laissent de la marge pour la rétention dans les 60 s de la fonction. */
+const NEWSLETTER_TIME_BUDGET_MS = 8_000;
 
 export type StepStatus = 'ok' | 'error';
-export type StepName = 'reservations' | 'monitoring' | 'reminders' | 'emails' | 'retention';
+export type StepName = 'reservations' | 'monitoring' | 'reminders' | 'emails' | 'newsletter' | 'retention';
 
 export interface DailyJobSummary {
   steps: Record<StepName, { status: StepStatus; detail: string }>;
@@ -31,6 +35,7 @@ interface DailyJobDeps {
   collect?: typeof collectMonitoring;
   reminders?: typeof queueReservationReminders;
   outbox?: typeof processOutbox;
+  newsletter?: typeof runNewsletterDailyStep;
   retention?: typeof runRetentionJob;
   purgeMonitoring?: typeof purgeOldMonitoring;
   audit?: typeof recordAudit;
@@ -52,6 +57,7 @@ export async function runDailyJob(deps: DailyJobDeps = {}): Promise<DailyJobSumm
   const collect = deps.collect ?? collectMonitoring;
   const reminders = deps.reminders ?? queueReservationReminders;
   const outbox = deps.outbox ?? processOutbox;
+  const newsletterRun = deps.newsletter ?? runNewsletterDailyStep;
   const retention = deps.retention ?? runRetentionJob;
   const purgeMonitoring = deps.purgeMonitoring ?? purgeOldMonitoring;
   const audit = deps.audit ?? recordAudit;
@@ -73,14 +79,18 @@ export async function runDailyJob(deps: DailyJobDeps = {}): Promise<DailyJobSumm
     const summary = await outbox({ timeBudgetMs: OUTBOX_TIME_BUDGET_MS });
     return `${summary.sent} envoyé(s), ${summary.retrying} à réessayer, ${summary.failed} abandonné(s)`;
   });
+  const newsletter = await step('newsletter', async () => {
+    const summary = await newsletterRun({ timeBudgetMs: NEWSLETTER_TIME_BUDGET_MS, now });
+    return `${summary.sent} e-mail(s) de campagne envoyé(s), ${summary.remaining} restant(s), ${summary.confirmationsSent} confirmation(s) renvoyée(s), ${summary.purged} inscription(s) non confirmée(s) effacée(s)`;
+  });
   const retentionStep = await step('retention', async () => {
     await retention({ purgeCustomers: deps.purgeCustomers ?? process.env.RETENTION_PURGE_ENABLED === '1', now });
     const purged = await purgeMonitoring(now);
     return `${purged.snapshots} relevé(s) et ${purged.alerts} alerte(s) de surveillance purgé(s)`;
   });
 
-  const steps = { reservations, monitoring, reminders: reminderStep, emails, retention: retentionStep };
-  const statuses = { reservations: reservations.status, monitoring: monitoring.status, reminders: reminderStep.status, emails: emails.status, retention: retentionStep.status };
+  const steps = { reservations, monitoring, reminders: reminderStep, emails, newsletter, retention: retentionStep };
+  const statuses = { reservations: reservations.status, monitoring: monitoring.status, reminders: reminderStep.status, emails: emails.status, newsletter: newsletter.status, retention: retentionStep.status };
   try {
     await audit({ action: 'DAILY_JOB_RUN', adminUserId: null, details: statuses });
   } catch (error) {

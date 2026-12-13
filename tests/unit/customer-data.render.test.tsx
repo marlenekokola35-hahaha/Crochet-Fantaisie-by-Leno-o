@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server';
+import { CUSTOMER_RETENTION_DAYS } from '@/lib/constants/retention';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const { requireAdminPage } = vi.hoisted(() => ({ requireAdminPage: vi.fn() }));
@@ -27,7 +28,7 @@ describe('page « Données clients » (back-office)', () => {
     expect(html).toContain('commande en cours');
     expect(html).toContain('type="checkbox"');
     expect(html).toContain('Cette action est définitive');
-    expect(html).toContain('36 mois'); // lue dans la constante, comme la politique de confidentialité
+    expect(html).toContain(`${CUSTOMER_RETENTION_DAYS} jours`); // lue dans la constante, comme la politique de confidentialité
   });
 
   it('autre compte : message de refus, aucun formulaire', async () => {

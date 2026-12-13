@@ -4,6 +4,7 @@ import { AnalyticsTracker } from '@/components/shop/AnalyticsTracker';
 import { ConsentGatedAnalytics } from '@/components/shop/ConsentGatedAnalytics';
 import { CookieBanner } from '@/components/shop/CookieBanner';
 import { FirstLoadLoader } from '@/components/shop/FirstLoadLoader';
+import { CartDrawer } from '@/components/shop/CartDrawer';
 import { Footer } from '@/components/shop/Footer';
 import { FooterLogoDock } from '@/components/shop/FooterLogoDock';
 import { Header } from '@/components/shop/Header';
@@ -11,6 +12,7 @@ import { MenuModal } from '@/components/shop/MenuModal';
 import { MobileMenu } from '@/components/shop/MobileMenu';
 import { ModalRouteSync } from '@/components/shop/ModalRouteSync';
 import { PageTransition } from '@/components/shop/PageTransition';
+import { PurchaseCartProvider } from '@/components/shop/PurchaseCartProvider';
 import { HOME_ANALYTICS_ENABLED, RESERVATION_ENABLED } from '@/lib/constants/features';
 import { COLLECTION_PATH } from '@/lib/constants/routes';
 import { hasContactSection } from '@/lib/shop/contact';
@@ -27,6 +29,9 @@ import '@/styles/editorial.css';
 import '@/styles/landing.css';
 import '@/styles/loader.css';
 import '@/styles/mobile-menu.css';
+// Vidéos (lot D) et inscription à la newsletter (lot F).
+import '@/styles/video.css';
+import '@/styles/newsletter.css';
 // En dernier : thème vert du site public (fonds verts, textes blancs, survol or, en-tête sans fond, marges de Meëra).
 import '@/styles/theme-vert.css';
 // Après le thème : bannière cookies en carte flottante, entête et sections des pages légales / Crédits.
@@ -35,6 +40,8 @@ import '@/styles/legal-consent.css';
 import '@/styles/hero-logo.css';
 // Logo de l'en-tête qui rejoint le logo du pied de page (v0.18, 12 déc. 2026) : chargé en dernier, après le thème et le héros.
 import '@/styles/footer-dock.css';
+// v0.21 (12 déc. 2026) : panier, collections, fiche robe, moments, process, pied de page. Chargé en tout dernier.
+import '@/styles/v21.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPublicSettings();
@@ -56,7 +63,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
   const headerLinks = buildHeaderLinks({ reservationEnabled: RESERVATION_ENABLED, showContact });
 
   return (
-    <>
+    <PurchaseCartProvider storeName={settings.storeName} whatsappNumber={settings.whatsappNumber}>
       <FirstLoadLoader storeName={settings.storeName} kicker="Robes événementielles à Bouaké" logoSrc="/brand/logo-crochet-640.webp" />
       <a className="skip-link" href="#contenu">
         Aller au contenu
@@ -70,12 +77,14 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <MenuModal storeName={settings.storeName} items={menuItems} socials={socials} />
       {/* Téléphone (< 700 px) : panneau plein écran (MobileMenu) ; de 700 px à 960 px, le menu à rideaux ci-dessus ; au-delà, les liens sont dans l'en-tête. */}
       <MobileMenu storeName={settings.storeName} items={menuItems} socials={socials} />
+      {/* Tiroir du panier d'achat (v0.21), ouvert par l'icône de l'en-tête ou par « Acheter ». */}
+      <CartDrawer />
       <ModalRouteSync />
       <FooterLogoDock />
       <PageTransition />
       <CookieBanner homeAnalytics={HOME_ANALYTICS_ENABLED} />
       <ConsentGatedAnalytics />
       {HOME_ANALYTICS_ENABLED && <AnalyticsTracker />}
-    </>
+    </PurchaseCartProvider>
   );
 }

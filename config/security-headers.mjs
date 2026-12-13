@@ -26,6 +26,7 @@ const CLOUDINARY_IMAGES = 'https://res.cloudinary.com';
 const CLOUDINARY_UPLOAD = 'https://api.cloudinary.com';
 const OSM_TILES = 'https://tile.openstreetmap.org';
 const VERCEL_ANALYTICS_DEBUG = 'https://va.vercel-scripts.com';
+const VIDEO_EMBED_ORIGINS = ['https://www.youtube-nocookie.com', 'https://www.tiktok.com', 'https://www.instagram.com'];
 
 /**
  * @param {{ isDev?: boolean, allowMapTiles?: boolean }} [options]
@@ -43,7 +44,7 @@ export function buildCsp({ isDev = false, allowMapTiles = false } = {}) {
     'connect-src': ["'self'", 'blob:', CLOUDINARY_UPLOAD, ...(isDev ? ['ws://localhost:*', 'http://localhost:*', VERCEL_ANALYTICS_DEBUG] : [])],
     'media-src': ["'self'", CLOUDINARY_IMAGES],
     'manifest-src': ["'self'"],
-    'frame-src': ["'none'"],
+    'frame-src': VIDEO_EMBED_ORIGINS,
     'object-src': ["'none'"],
     'base-uri': ["'self'"],
     'form-action': ["'self'"],

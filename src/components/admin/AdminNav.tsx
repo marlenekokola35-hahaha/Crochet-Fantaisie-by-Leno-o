@@ -100,6 +100,18 @@ const ICONS: Record<string, ReactNode> = {
       <path d="M12 3.5 14 9l5.5.4-4.2 3.6 1.4 5.5L12 15.5 7.3 18.5l1.4-5.5L4.5 9.4 10 9l2-5.5Z" />
     </svg>
   ),
+  videos: (
+    <svg {...ICON_PROPS}>
+      <rect x="3.5" y="5" width="17" height="14" rx="2.5" />
+      <path d="m10.2 9.2 4.6 2.8-4.6 2.8V9.2Z" />
+    </svg>
+  ),
+  newsletter: (
+    <svg {...ICON_PROPS}>
+      <rect x="3.5" y="5.5" width="17" height="13" rx="2.5" />
+      <path d="m4 7.5 8 5.8 8-5.8" />
+    </svg>
+  ),
   categories: (
     <svg {...ICON_PROPS}>
       <path d="m12 3.5 8.5 4.6-8.5 4.6-8.5-4.6L12 3.5Z" />
@@ -127,6 +139,10 @@ const ITEMS = [
   // Zones, frais, délais et paramètres : réglages de la boutique, réservés à la propriétaire.
   // Inscrites au teaser : numéros de téléphone, donc réservé à la propriétaire.
   { href: '/admin/liste-attente', label: 'Liste d’attente', short: 'Attente', exact: false, icon: 'customers', ownerOnly: true, salesOnly: false, group: 'Boutique' },
+  // Vidéos et liens (lot D) : accueil, fiches robes, commandes de création.
+  { href: '/admin/videos', label: 'Vidéos', short: 'Vidéos', exact: false, icon: 'videos', ownerOnly: false, salesOnly: false, group: 'Boutique' },
+  // Abonnées à la newsletter (lot F) : adresses e-mail, donc réservé à la propriétaire.
+  { href: '/admin/newsletter', label: 'Newsletter', short: 'Lettre', exact: false, icon: 'newsletter', ownerOnly: true, salesOnly: false, group: 'Boutique' },
   { href: '/admin/livraison', label: 'Livraison', short: 'Livraison', exact: false, icon: 'delivery', ownerOnly: true, salesOnly: false, group: 'Boutique' },
   { href: '/admin/parametres', label: 'Paramètres', short: 'Réglages', exact: false, icon: 'settings', ownerOnly: true, salesOnly: false, group: 'Boutique' },
   // Statistiques de visites : réservées à la propriétaire (cahier §7.6).

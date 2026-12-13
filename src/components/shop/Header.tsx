@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { MenuItem } from '@/lib/shop/menu';
 import { MODAL_HASHES, PUBLIC_ROUTES } from '@/lib/constants/routes';
+import { CartButton } from './CartButton';
 import { HeaderScrollState } from './HeaderScrollState';
 import { MobileMenuToggle } from './MobileMenuToggle';
 import { ModalLink } from './ModalLink';
@@ -17,7 +18,7 @@ function MenuIcon() {
  * En-tête (maquette de référence, 10 déc. 2026) : FIXE en haut et SANS FOND, en haut de la page comme après défilement (thème : theme-vert.css).
  * Un seul logo pour tout le site : le monogramme sans fond.
  * Ordinateur : liens de part et d'autre du logo (À propos, Collection | logo | Contact, « Réserver maintenant »), pas de « hamburger ».
- * Téléphone : menu (deux traits) à gauche, logo au centre, bouton « Réserver » à droite ; les liens sont dans le menu plein écran.
+ * Téléphone : menu (deux traits) à gauche, logo au centre, bouton « Réserver » et icône du panier à droite ; les liens sont dans le menu plein écran.
  * Les liens viennent de `buildHeaderLinks` : seules les pages qui existent sont proposées.
  */
 export function Header({ storeName, links, reservationHref }: { storeName: string; links: MenuItem[]; reservationHref: string | null }) {
@@ -59,6 +60,8 @@ export function Header({ storeName, links, reservationHref }: { storeName: strin
                 </span>
               </Link>
             ) : null}
+            {/* Panier d'achat (v0.21) : à côté de « Réserver », seulement quand la collection est ouverte. */}
+            {reservationHref ? <CartButton /> : null}
           </div>
         </nav>
       </div>

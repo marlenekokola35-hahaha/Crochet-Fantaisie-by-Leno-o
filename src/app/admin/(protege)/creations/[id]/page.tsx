@@ -2,12 +2,15 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { CreationActions } from '@/components/admin/CreationActions';
+import { VideoManager } from '@/components/admin/VideoManager';
+import { creationVideoMessage, creationVideoWhatsappHref } from '@/lib/creation-video-message';
 import { ADMIN_CREATIONS_PATH } from '@/lib/constants/reservation-admin';
 import { formatFcfa } from '@/lib/money';
 import { dateTime, shortDateTime } from '@/lib/rental/desk/display';
 import { CREATION_STATUS_BADGES, CREATION_STATUS_LABELS, type CreationStatusValue } from '@/lib/rental/desk/creation';
 import { requireAdminPage } from '@/server/auth/guards';
 import { getCreationOrder } from '@/server/services/creations.service';
+import { listAdminVideos } from '@/server/services/videos.service';
 
 export const metadata: Metadata = { title: 'Commande de création' };
 export const dynamic = 'force-dynamic';
@@ -18,6 +21,9 @@ export default async function CreationPage({ params }: { params: { id: string } 
   if (!order) notFound();
   const status = order.status as CreationStatusValue;
   const phoneDigits = order.customer.phone.replace(/\D/g, '');
+  const videos = await listAdminVideos({ slot: 'CREATION', creationOrderId: order.id });
+  const firstVideo = videos.find((video) => video.preview);
+  const videoWhatsappHref = firstVideo ? creationVideoWhatsappHref(order.customer.phone, creationVideoMessage({ customerName: order.customer.fullName, creationTitle: order.title, videoUrl: firstVideo.shareUrl })) : null;
 
   return (
     <main>
@@ -78,6 +84,19 @@ export default async function CreationPage({ params }: { params: { id: string } 
       </section>
 
       <CreationActions order={order} />
+
+      <section className="card stack" aria-labelledby="video-tenue">
+        <h2 id="video-tenue">Vidéo de la tenue</h2>
+        <p className="help-text">La vidéo de la tenue terminée, à montrer à la cliente avant le solde. Elle n’apparaît jamais sur le site : vous l’envoyez vous-même par WhatsApp. Un fichier de votre téléphone ou un lien (TikTok, YouTube…).</p>
+        <VideoManager videos={videos} slots={['CREATION']} fixedCreationOrderId={order.id} defaultTitle={`Tenue : ${order.title}`} />
+        {videoWhatsappHref && (
+          <p>
+            <a className="btn" href={videoWhatsappHref} target="_blank" rel="noopener noreferrer">
+              Envoyer la vidéo par WhatsApp
+            </a>
+          </p>
+        )}
+      </section>
 
       <section className="card" aria-labelledby="historique-creation">
         <h2 id="historique-creation">Historique</h2>

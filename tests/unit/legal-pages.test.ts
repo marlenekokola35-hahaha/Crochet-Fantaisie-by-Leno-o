@@ -18,7 +18,7 @@ const notice = legalNoticeSections({ storeName: STORE });
 describe('CGV, CGU et mentions légales', () => {
   it('restent provisoires tant qu’un professionnel ne les a pas validées', () => {
     expect(PRIVACY_TEXTS_VALIDATED).toBe(false);
-    expect(LEGAL_LAST_UPDATED).toMatch(/^\d{1,2} \w+ \d{4}$/);
+    expect(LEGAL_LAST_UPDATED).toMatch(/^\d{1,2} \p{L}+ \d{4}$/u);
   });
 
   it('ne contiennent aucun crochet ni marqueur à compléter, et vouvoient', () => {
@@ -69,9 +69,11 @@ describe('CGV, CGU et mentions légales', () => {
   });
 
   it('les mentions légales n’inventent aucune identité : tout ce qui n’est pas confirmé reste absent', () => {
-    expect(Object.values(LEGAL_DETAILS).every((value) => value === null)).toBe(true);
-    expect(notice.some((section) => section.id === 'publication')).toBe(false);
-    expect(notice.find((section) => section.id === 'editeur')?.showIdentity).toBe(true);
+    // v0.24 : seule la directrice de la publication est confirmée ; RCCM, capital et identifiant fiscal restent absents tant qu'ils ne sont pas fournis.
+    expect([LEGAL_DETAILS.registration, LEGAL_DETAILS.capital, LEGAL_DETAILS.taxId].every((value) => value === null)).toBe(true);
+    expect(LEGAL_DETAILS.publicationDirector).toBe('Kokola Marlène Emmanuella');
+    expect(notice.some((section) => section.id === 'publication')).toBe(true);
+    expect(flatten(notice)).toContain('Kokola Marlène Emmanuella');
   });
 
   it('nomment l’hébergeur réel du site', () => {
@@ -100,7 +102,7 @@ describe('politique de confidentialité mise à jour', () => {
 
   it('indique l’autorité ivoirienne et l’identité du responsable', () => {
     expect(base).toContain('infos-apdp@artci.ci');
-    expect(privacySections({ homeAnalytics: false }).find((section) => section.id === 'responsable')?.showIdentity).toBe(true);
+    expect(flatten(privacySections({ homeAnalytics: false }).filter((section) => section.id === 'responsable'))).toContain('Kokola Marlène Emmanuella');
   });
 
   it('couvre les rubriques exigées : fondement, destinataires, transferts, durées, sécurité, droits, mises à jour', () => {
@@ -109,9 +111,9 @@ describe('politique de confidentialité mise à jour', () => {
   });
 
   it('ne parle de la mesure de la boutique (région, appareil, détail supprimé) que si elle existe', () => {
-    expect(home).toMatch(/type d’appareil et navigateur/);
     expect(home).toContain('90 jours');
-    expect(base).not.toMatch(/type d’appareil|90 jours/);
+    expect(base).not.toContain('90 jours');
+    expect(base).toContain('uniquement si vous l’acceptez');
   });
 
   it('ne promet pas ce que le site ne fait pas : pas d’autorisation de transfert affirmée, pas de vente de données', () => {

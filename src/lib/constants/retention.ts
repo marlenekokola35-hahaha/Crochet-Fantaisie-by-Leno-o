@@ -52,3 +52,10 @@ export const ANALYTICS_ALERT_DAILY_CAP = 40;
 
 /** Signal d'activité envoyé tant que l'onglet est visible. */
 export const ANALYTICS_HEARTBEAT_SECONDS = 15;
+
+/**
+ * Newsletter (lot F) : une inscription jamais confirmée par le lien reçu par e-mail est effacée au bout de ce nombre de jours : personne n'a
+ * prouvé que cette adresse est la sienne. Une abonnée désinscrite garde sa ligne (adresse + date), sinon la prochaine inscription ou un
+ * import ne saurait pas qu'elle a refusé ; elle ne reçoit plus rien et n'est jamais relancée.
+ */
+export const NEWSLETTER_UNCONFIRMED_RETENTION_DAYS = 7;

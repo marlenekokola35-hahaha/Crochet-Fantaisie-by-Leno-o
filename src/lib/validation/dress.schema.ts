@@ -82,6 +82,22 @@ export const dressInputSchema = z
     depositAmount: optionalAmount('la caution'),
     /** Valeur de remplacement, due en cas de perte (D-33). Jamais publique. */
     replacementValue: optionalAmount('la valeur de remplacement'),
+    /** Prix d'achat (bouton « Acheter », v0.21). Vide = « sur demande » : Leno'o confirme le prix sur WhatsApp. */
+    purchasePrice: optionalAmount('le prix d’achat'),
+    /** Pastille de couleur (#RRGGBB), facultative. */
+    colorHex: z
+      .string()
+      .trim()
+      .regex(/^#[0-9a-fA-F]{6}$/, 'La couleur s’écrit #RRGGBB (exemple : #2E7D32).')
+      .nullish()
+      .transform((value) => (value ? value.toUpperCase() : null)),
+    /** Collection (catégorie) de la robe, facultative. */
+    categoryId: z
+      .string()
+      .trim()
+      .max(64)
+      .nullish()
+      .transform((value) => (value ? value : null)),
 
     status: z.enum(PRODUCT_STATUSES, { required_error: 'Choisis un statut.' }),
     sortOrder: z.number().int().min(0).max(10_000).default(0),

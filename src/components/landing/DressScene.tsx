@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, type ReactNode } from 'react';
+import { SwashText } from '@/components/shop/SwashText';
 
 /** Taille de la robe : hauteur de la robe ÷ hauteur de l'écran (plus grand = robe plus grande, plus rognée). */
 const DRESS_HEIGHT_VS_SCREEN = 1.75;
@@ -116,7 +117,9 @@ export function DressScene({ children }: { children?: ReactNode }) {
       <div className="intro3d__content">
         <div className="intro3d__hero">
           <h2 id="intro3d-title" className="intro3d__title">
-            L’élégance prend forme, <em>maille après</em> maille
+            {/* Deux lettres en calligraphie (13 déc. 2026), comme les autres titres du site : le « a » d'élégance et le « l » de maille. */}
+            <SwashText text="L’élég{a}nce prend forme, " />
+            <em>maille après</em> <SwashText text="mai{l}le" />
           </h2>
         </div>
         {children}

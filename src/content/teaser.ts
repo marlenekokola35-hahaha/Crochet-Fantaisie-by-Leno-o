@@ -1,5 +1,8 @@
 // Textes de l'accueil quand la réservation est fermée (valeur `0` de l'interrupteur). Le teaser avec liste d'attente est abandonné
 // (décision du 6 déc. 2026). Propositions à valider avec Leno'o (CDC §17.2, P-14 : accroche).
+/** Slogan de la marque (13 déc. 2026) : titre de la robe 3D de l'accueil et signature du pied de page. */
+export const BRAND_SLOGAN = 'L’élégance prend forme, maille après maille.';
+
 export const TEASER = {
   kicker: 'Crochet Fantaisie',
   tagline: 'Tissées avec passion, portées avec élégance.',
@@ -12,9 +15,9 @@ export const TEASER = {
   heroImage: null as string | null,
 } as const;
 
-/** Numéro WhatsApp de la marque et de l'assistance (CDC D-42). L'e-mail, lui, vient des Réglages du back-office. */
+/** Numéro WhatsApp de la marque (CDC D-42). L'e-mail, lui, vient des Réglages du back-office. */
 export const BRAND_CONTACT = {
-  label: 'Contact & assistance :',
+  label: 'Contact :',
   phone: '+2250709062550',
 } as const;
 
@@ -28,8 +31,8 @@ export const OPEN_HOME = {
   title: 'Robe événementielle à Bouaké',
   /** Titre du héros façon maquette : une lettre entre accolades est rendue en calligraphie (SwashText). */
   heroTitle: 'Robe événe{m}entielle à Bou{a}ké',
-  lead: 'Choisissez la vôtre, vérifiez ses dates libres et envoyez votre demande : la robe est livrée chez vous, à Bouaké.',
-  collectionLabel: 'Découvrir la collection',
+  lead: 'Choisissez la vôtre, vérifiez ses dates libres et envoyez votre demande : la robe est livrée chez vous.',
+  collectionLabel: 'Voir notre collection',
 } as const;
 
 export const WAITLIST = {

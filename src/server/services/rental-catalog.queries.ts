@@ -1,3 +1,5 @@
+import { type Occupation } from '@/lib/rental/availability';
+import { type DressAvailability, dressAvailability } from '@/lib/rental/current-availability';
 import { DEFAULT_RENTAL_SETTINGS, type RentalSettings } from '@/lib/rental/rules';
 import { prisma } from '@/server/db';
 
@@ -14,20 +16,109 @@ export interface DressCardData {
   reference: string | null;
   price24h: number | null;
   image: { url: string; alt: string } | null;
+  /** Prix d'achat (bouton « Acheter ») ; null = sur demande. */
+  purchasePrice: number | null;
+  /** Pastille de couleur (#RRGGBB), facultative. */
+  colorHex: string | null;
+  /** Collection de la robe (Soirée, Au crochet…). */
+  category: { slug: string; name: string } | null;
+  /** Réservée maintenant ? Sinon, quand redevient-elle libre ? */
+  availability: DressAvailability;
 }
 
-export async function listPublicDresses(): Promise<DressCardData[]> {
+/** Une carte de collection (accueil et page /collection) : nom, image, nombre de robes publiées. */
+export interface CollectionCardData {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  imageUrl: string | null;
+  count: number;
+}
+
+const OCCUPATION_SELECT = { startsAt: true, blockedUntil: true, reservationItem: { select: { reservation: { select: { status: true, holdUntil: true } } } } } as const;
+
+/** Champs d'une carte de robe : les occupations en cours servent à calculer « Réservé » sans autre requête. */
+const cardSelect = (now: Date) =>
+  ({
+    id: true, slug: true, name: true, reference: true, price24h: true, purchasePrice: true, colorHex: true,
+    category: { select: { slug: true, name: true } },
+    images: { orderBy: { position: 'asc' }, take: 1, select: { url: true, alt: true } },
+    variants: { where: { isActive: true }, select: { occupations: { where: { releasedAt: null, blockedUntil: { gt: now } }, select: OCCUPATION_SELECT } } },
+  }) as const;
+
+interface OccupationRow {
+  startsAt: Date;
+  blockedUntil: Date;
+  reservationItem: { reservation: { status: string; holdUntil: Date | null } } | null;
+}
+
+interface CardRow {
+  id: string;
+  slug: string;
+  name: string;
+  reference: string | null;
+  price24h: number | null;
+  purchasePrice: number | null;
+  colorHex: string | null;
+  category: { slug: string; name: string } | null;
+  images: Array<{ url: string; alt: string }>;
+  variants: Array<{ occupations: OccupationRow[] }>;
+}
+
+/** Seule une demande non confirmée expire (RM-13) ; une réservation confirmée ou un blocage n'a pas de fin anticipée. */
+function toOccupation(row: OccupationRow): Occupation {
+  const reservation = row.reservationItem?.reservation;
+  const holdUntil = reservation && reservation.status === 'REQUESTED' && reservation.holdUntil ? reservation.holdUntil : null;
+  return { startsAt: row.startsAt, endsAt: row.blockedUntil, holdUntil };
+}
+
+function toCard(row: CardRow, now: Date): DressCardData {
+  return {
+    id: row.id, slug: row.slug, name: row.name, reference: row.reference, price24h: row.price24h, image: row.images[0] ?? null,
+    purchasePrice: row.purchasePrice, colorHex: row.colorHex, category: row.category,
+    availability: dressAvailability(row.variants.map((variant) => variant.occupations.map(toOccupation)), now),
+  };
+}
+
+/** Robes publiées de la collection, dans l'ordre choisi par Leno'o. `collectionSlug` : seulement celles de cette collection. */
+export async function listPublicDresses(collectionSlug?: string, now: Date = new Date()): Promise<DressCardData[]> {
   if (skipDatabase()) return [];
   const rows = await prisma.product.findMany({
-    where: RENTABLE,
+    where: { ...RENTABLE, ...(collectionSlug ? { category: { slug: collectionSlug, isArchived: false } } : {}) },
     orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }],
-    select: { id: true, slug: true, name: true, reference: true, price24h: true, images: { orderBy: { position: 'asc' }, take: 1, select: { url: true, alt: true } } },
+    select: cardSelect(now),
   });
-  return rows.map((row) => ({ id: row.id, slug: row.slug, name: row.name, reference: row.reference, price24h: row.price24h, image: row.images[0] ?? null }));
+  return rows.map((row) => toCard(row, now));
 }
 
-const HOME_CARD_SELECT = { id: true, slug: true, name: true, reference: true, price24h: true, images: { orderBy: { position: 'asc' }, take: 1, select: { url: true, alt: true } } } as const;
-const HOME_ORDER = [{ sortOrder: 'asc' }, { createdAt: 'asc' }] as const;
+/**
+ * Collections visibles : les catégories actives qui contiennent au moins une robe publiée. L'image est celle choisie dans /admin/categories,
+ * sinon la première photo d'une de leurs robes. Sans base ou en cas d'erreur : liste vide (l'accueil affiche alors les cartes par défaut).
+ */
+export async function listPublicCollections(): Promise<CollectionCardData[]> {
+  if (skipDatabase()) return [];
+  try {
+    const rows = await prisma.category.findMany({
+      where: { isArchived: false, products: { some: RENTABLE } },
+      orderBy: [{ position: 'asc' }, { name: 'asc' }],
+      select: {
+        id: true, slug: true, name: true, description: true, imageUrl: true,
+        _count: { select: { products: { where: RENTABLE } } },
+        products: { where: RENTABLE, orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }], take: 1, select: { images: { orderBy: { position: 'asc' }, take: 1, select: { url: true } } } },
+      },
+    });
+    return rows.map((row) => ({ id: row.id, slug: row.slug, name: row.name, description: row.description, imageUrl: row.imageUrl ?? row.products[0]?.images[0]?.url ?? null, count: row._count.products }));
+  } catch {
+    return [];
+  }
+}
+
+/** Une collection par son lien (null si elle n'existe pas ou est archivée). */
+export async function getPublicCollection(slug: string): Promise<{ slug: string; name: string; description: string | null } | null> {
+  if (skipDatabase()) return null;
+  return prisma.category.findFirst({ where: { slug, isArchived: false }, select: { slug: true, name: true, description: true } });
+}
 
 /**
  * Robes du bloc « collection » de l'accueil (CDC §17.2). Priorité aux robes que Leno'o a marquées « mises en avant » (`featured: true`,
@@ -36,14 +127,13 @@ const HOME_ORDER = [{ sortOrder: 'asc' }, { createdAt: 'asc' }] as const;
  */
 export async function listHomeDresses(limit = 6): Promise<{ dresses: DressCardData[]; featured: boolean }> {
   if (skipDatabase()) return { dresses: [], featured: false };
-  const toCard = (row: { id: string; slug: string; name: string; reference: string | null; price24h: number | null; images: Array<{ url: string; alt: string }> }): DressCardData => ({
-    id: row.id, slug: row.slug, name: row.name, reference: row.reference, price24h: row.price24h, image: row.images[0] ?? null,
-  });
+  const now = new Date();
+  const order = [{ sortOrder: 'asc' }, { createdAt: 'asc' }] as const;
   try {
-    const featuredRows = await prisma.product.findMany({ where: { ...RENTABLE, isFeatured: true }, orderBy: [...HOME_ORDER], take: limit, select: HOME_CARD_SELECT });
-    if (featuredRows.length > 0) return { dresses: featuredRows.map(toCard), featured: true };
-    const rows = await prisma.product.findMany({ where: RENTABLE, orderBy: [...HOME_ORDER], take: limit, select: HOME_CARD_SELECT });
-    return { dresses: rows.map(toCard), featured: false };
+    const featuredRows = await prisma.product.findMany({ where: { ...RENTABLE, isFeatured: true }, orderBy: [...order], take: limit, select: cardSelect(now) });
+    if (featuredRows.length > 0) return { dresses: featuredRows.map((row) => toCard(row, now)), featured: true };
+    const rows = await prisma.product.findMany({ where: RENTABLE, orderBy: [...order], take: limit, select: cardSelect(now) });
+    return { dresses: rows.map((row) => toCard(row, now)), featured: false };
   } catch {
     return { dresses: [], featured: false };
   }
@@ -94,7 +184,7 @@ export async function getPublicDress(slug: string, now: Date = new Date(), horiz
   const row = await prisma.product.findFirst({
     where: { slug, ...RENTABLE },
     select: {
-      id: true, slug: true, name: true, reference: true, price24h: true, description: true, careInstructions: true, occasions: true,
+      id: true, slug: true, name: true, reference: true, price24h: true, purchasePrice: true, colorHex: true, category: { select: { slug: true, name: true } }, description: true, careInstructions: true, occasions: true,
       pricePerExtraDay: true, pricePhotoShoot: true, pricePhotoHalfDay: true, pricePhotoExtraHour: true, depositAmount: true, seoTitle: true, metaDescription: true,
       images: { orderBy: { position: 'asc' }, select: { url: true, alt: true } },
       variants: {
@@ -112,20 +202,26 @@ export async function getPublicDress(slug: string, now: Date = new Date(), horiz
     },
   });
   if (!row) return null;
+  const sizes: DressSize[] = row.variants.map((variant) => ({
+    id: variant.id, label: variant.label, size: variant.size, isAdjustable: variant.isAdjustable, bufferHours: variant.bufferHours, measurements: toMeasurements(variant.measurements),
+    occupations: variant.occupations.map((occupation) => {
+      const reservation = occupation.reservationItem?.reservation;
+      // Seule une demande non confirmée expire (RM-13) ; une réservation confirmée ou un blocage n'a pas de fin anticipée.
+      const holdUntil = reservation && reservation.status === 'REQUESTED' && reservation.holdUntil ? reservation.holdUntil.toISOString() : null;
+      return { startsAt: occupation.startsAt.toISOString(), endsAt: occupation.blockedUntil.toISOString(), holdUntil };
+    }),
+  }));
+  const availability = dressAvailability(
+    sizes.map((size) => size.occupations.map((occupation): Occupation => ({ startsAt: new Date(occupation.startsAt), endsAt: new Date(occupation.endsAt), holdUntil: occupation.holdUntil ? new Date(occupation.holdUntil) : null }))),
+    now,
+  );
   return {
     id: row.id, slug: row.slug, name: row.name, reference: row.reference, price24h: row.price24h, image: row.images[0] ?? null,
+    purchasePrice: row.purchasePrice, colorHex: row.colorHex, category: row.category, availability,
     description: row.description, careInstructions: row.careInstructions, occasions: row.occasions,
     pricePerExtraDay: row.pricePerExtraDay, pricePhotoShoot: row.pricePhotoShoot, pricePhotoHalfDay: row.pricePhotoHalfDay, pricePhotoExtraHour: row.pricePhotoExtraHour,
     depositAmount: row.depositAmount, images: row.images, seoTitle: row.seoTitle, metaDescription: row.metaDescription,
-    sizes: row.variants.map((variant) => ({
-      id: variant.id, label: variant.label, size: variant.size, isAdjustable: variant.isAdjustable, bufferHours: variant.bufferHours, measurements: toMeasurements(variant.measurements),
-      occupations: variant.occupations.map((occupation) => {
-        const reservation = occupation.reservationItem?.reservation;
-        // Seule une demande non confirmée expire (RM-13) ; une réservation confirmée ou un blocage n'a pas de fin anticipée.
-        const holdUntil = reservation && reservation.status === 'REQUESTED' && reservation.holdUntil ? reservation.holdUntil.toISOString() : null;
-        return { startsAt: occupation.startsAt.toISOString(), endsAt: occupation.blockedUntil.toISOString(), holdUntil };
-      }),
-    })),
+    sizes,
   };
 }
 

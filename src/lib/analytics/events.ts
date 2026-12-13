@@ -48,6 +48,12 @@ export const TRACK_TARGETS = [
   'reserve_request',
   'footer_link',
   'social_link',
+  'video_play',
+  'newsletter_submit',
+  'header_cart',
+  'cart_checkout',
+  'dress_buy',
+  'dress_rent',
 ] as const;
 export type TrackTarget = (typeof TRACK_TARGETS)[number];
 
@@ -69,7 +75,7 @@ export const TARGET_LABELS: Record<TrackTarget, string> = {
   header_menu: 'Menu (en-tête)',
   header_reserve: 'Bouton « Réserver maintenant » (en-tête)',
   menu_link: 'Lien du menu',
-  hero_collection: 'Bouton « Découvrir la collection » (accueil)',
+  hero_collection: 'Bouton « Voir notre collection » (accueil)',
   hero_whatsapp: 'Bouton WhatsApp (accueil)',
   collection_link: 'Lien « Voir toute la collection »',
   dress_card: 'Carte d’une robe',
@@ -86,6 +92,12 @@ export const TARGET_LABELS: Record<TrackTarget, string> = {
   whatsapp_reservation: 'WhatsApp après la demande de réservation',
   footer_link: 'Lien du pied de page',
   social_link: 'Réseau social',
+  video_play: 'Lecture d’une vidéo (TikTok, YouTube, Instagram)',
+  newsletter_submit: 'Inscription à la newsletter (pied de page)',
+  header_cart: 'Icône du panier (en-tête)',
+  cart_checkout: 'Bouton « Commander » du panier',
+  dress_buy: 'Bouton « Acheter » (fiche robe)',
+  dress_rent: 'Bouton « Louer » (fiche robe)',
 };
 
 export const SCENE_LABELS: Record<SceneTarget, string> = {

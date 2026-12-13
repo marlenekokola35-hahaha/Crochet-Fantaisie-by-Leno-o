@@ -22,13 +22,28 @@ describe('réseaux de la marque', () => {
     expect(buildSocialLinks(base)).toEqual([]);
   });
 
-  it('pied de page : les quatre réseaux sont écrits en lettres sous le logo, dans la zone de marque (plus d’icônes)', () => {
+  it('pied de page : les quatre réseaux sont écrits en lettres, un lien par réseau, sous le logo et le slogan (plus d’icônes)', () => {
     const html = renderToStaticMarkup(<Footer settings={all} reservationEnabled />);
-    const brand = html.slice(html.indexOf('class="footer-brand"'), html.indexOf('footer-col-info'));
-    expect(brand).toContain('class="footer-socials"');
+    const brand = html.slice(html.indexOf('class="ft-brand"'), html.indexOf('footer-info-title'));
+    expect(brand).toContain('class="ft-socials"');
     for (const label of ['WhatsApp', 'Instagram', 'TikTok', 'Facebook']) expect(brand).toContain(`>${label}</a>`);
     expect(brand).not.toContain('<svg');
-    expect(brand.indexOf('<img')).toBeLessThan(brand.indexOf('footer-socials'));
+    expect(brand.indexOf('<img')).toBeLessThan(brand.indexOf('ft-slogan'));
+    expect(brand.indexOf('ft-slogan')).toBeLessThan(brand.indexOf('ft-socials'));
+    // Un <li> par réseau : ils ne peuvent plus se coller les uns aux autres (« WHATSAPPINSTAGRAM… »).
+    expect(brand.match(/<li>/g)?.length).toBe(4);
+  });
+
+  it('pied de page : filigrane « By Leno’o », pages légales en bas, « Crédits » vers /credits, lien « Créé » vers AKATech', () => {
+    const html = renderToStaticMarkup(<Footer settings={all} reservationEnabled />);
+    expect(html).toContain('class="ft-watermark" aria-hidden="true">By Leno’o</p>');
+    expect(html).not.toContain('CROCHET FANTAISIE');
+    const legal = html.slice(html.indexOf('class="ft-legal"'));
+    for (const href of ['/mentions-legales', '/politique-de-confidentialite', '/cookies', '/credits']) expect(legal).toContain(`href="${href}"`);
+    expect(legal).toContain('>Crédits</a>');
+    expect(legal).not.toContain('Créé par');
+    expect(html).toContain('footer-logo'); // emplacement où se pose le logo de l’en-tête (FooterLogoDock)
+    expect(html.indexOf('footer-info-title')).toBeLessThan(html.indexOf('footer-nav-title'));
   });
 
   it('filigrane du pied de page : écrit dans la police du logo (variable --font-logo)', async () => {

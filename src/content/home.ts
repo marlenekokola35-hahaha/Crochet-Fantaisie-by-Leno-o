@@ -54,6 +54,8 @@ export const HOME_OCCASIONS = {
   tag: '(Un modèle, votre événement)',
   text: 'Chaque robe est pensée pour un moment qui compte.',
   items: ['Mariage', 'Anniversaire', 'Gala', 'Cérémonie', 'Soirée', 'Shooting'],
+  /** Images de chaque moment, dans l'ordre. EN ATTENDANT les vraies photos, ce sont celles du loader (public/loader/), reprises en boucle. */
+  images: ['/loader/modele-1.webp', '/loader/modele-2.webp', '/loader/modele-3.webp'],
 } as const;
 
 export const HOME_PHOTOGRAPHERS = {
@@ -72,6 +74,9 @@ export const HOME_CUSTOM = {
 /** Photos réelles des créations et des matières. TANT QUE LA LISTE EST VIDE, le bloc « Galerie » n'est pas affiché : pas d'image générique (CDC §17.2). */
 export const HOME_GALLERY: ReadonlyArray<{ src: string; alt: string }> = [];
 export const HOME_GALLERY_BLOCK = { title: 'Galerie', tag: '(Matières et détails)' } as const;
+
+/** Bloc « Vidéos » (lot D) : alimenté depuis le back-office (/admin/videos) ; retiré tant qu'aucune vidéo n'est publiée. */
+export const HOME_VIDEOS_BLOCK = { title: 'Vidéos', tag: '(Nos créations en mouvement)' } as const;
 
 export const HOME_FAQ = {
   title: 'FAQ',

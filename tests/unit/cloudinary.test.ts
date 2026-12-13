@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { cloudinaryThumbnail, cloudinaryTransform } from '@/lib/cloudinary-url';
+import { cloudinaryThumbnail, cloudinaryTransform, cloudinaryVideoPoster, cloudinaryVideoUrl } from '@/lib/cloudinary-url';
 
 process.env.DATABASE_URL = 'postgresql://u:p@localhost:5432/db';
 process.env.CLOUDINARY_CLOUD_NAME = 'demo';
@@ -74,6 +74,45 @@ describe('isOwnCloudinaryImage', () => {
     expect(cloudinary.isOwnCloudinaryImage({ ...good, publicId: 'autre-dossier/abc123' }, 'demo')).toBe(false);
     expect(cloudinary.isOwnCloudinaryImage({ ...good, publicId: 'boutique/products/../secret' }, 'demo')).toBe(false);
     expect(cloudinary.isOwnCloudinaryImage({ ...good, publicId: 'boutique/products/autre' }, 'demo')).toBe(false);
+  });
+});
+
+describe('isOwnCloudinaryVideo (lot D)', () => {
+  const good = { url: 'https://res.cloudinary.com/demo/video/upload/v1700000000/boutique/videos/abc123.mp4', publicId: 'boutique/videos/abc123' };
+
+  it('accepte une vidéo de notre compte et de notre dossier de vidéos', () => {
+    expect(cloudinary.isOwnCloudinaryVideo(good, 'demo')).toBe(true);
+  });
+  it('refuse le compte d’un autre, une URL externe, http, avec paramètres ou déguisée', () => {
+    expect(cloudinary.isOwnCloudinaryVideo({ ...good, url: good.url.replace('/demo/', '/autre/') }, 'demo')).toBe(false);
+    expect(cloudinary.isOwnCloudinaryVideo({ ...good, url: 'https://pirate.example/demo/video/upload/boutique/videos/abc123.mp4' }, 'demo')).toBe(false);
+    expect(cloudinary.isOwnCloudinaryVideo({ ...good, url: good.url.replace('https', 'http') }, 'demo')).toBe(false);
+    expect(cloudinary.isOwnCloudinaryVideo({ ...good, url: good.url + '?x=1' }, 'demo')).toBe(false);
+    expect(cloudinary.isOwnCloudinaryVideo({ ...good, url: 'https://res.cloudinary.com.pirate.example/demo/video/upload/boutique/videos/abc123.mp4' }, 'demo')).toBe(false);
+  });
+  it('refuse une IMAGE présentée comme une vidéo, et le dossier des photos', () => {
+    expect(cloudinary.isOwnCloudinaryVideo({ ...good, url: good.url.replace('/video/', '/image/') }, 'demo')).toBe(false);
+    expect(cloudinary.isOwnCloudinaryVideo({ url: good.url.replace('boutique/videos', 'boutique/products'), publicId: 'boutique/products/abc123' }, 'demo')).toBe(false);
+  });
+  it('refuse un identifiant hors de notre dossier ou qui ne correspond pas à l’URL', () => {
+    expect(cloudinary.isOwnCloudinaryVideo({ ...good, publicId: 'autre-dossier/abc123' }, 'demo')).toBe(false);
+    expect(cloudinary.isOwnCloudinaryVideo({ ...good, publicId: 'boutique/videos/../secret' }, 'demo')).toBe(false);
+    expect(cloudinary.isOwnCloudinaryVideo({ ...good, publicId: 'boutique/videos/autre' }, 'demo')).toBe(false);
+  });
+});
+
+describe('cloudinaryVideoUrl et cloudinaryVideoPoster (lot D)', () => {
+  const url = 'https://res.cloudinary.com/demo/video/upload/v1/boutique/videos/robe.mp4';
+  it('allège la livraison sans toucher au fichier d’origine', () => {
+    expect(cloudinaryVideoUrl(url)).toBe('https://res.cloudinary.com/demo/video/upload/c_limit,w_960,q_auto/v1/boutique/videos/robe.mp4');
+    expect(cloudinaryVideoUrl(url, 1280)).toContain('w_1280');
+  });
+  it('l’affiche est la première image, en JPEG', () => {
+    expect(cloudinaryVideoPoster(url)).toBe('https://res.cloudinary.com/demo/video/upload/so_0,c_limit,w_960,f_jpg,q_auto/v1/boutique/videos/robe.jpg');
+  });
+  it('laisse intacte une adresse qui n’est pas une vidéo Cloudinary', () => {
+    expect(cloudinaryVideoUrl('https://exemple.com/a.mp4')).toBe('https://exemple.com/a.mp4');
+    expect(cloudinaryVideoPoster('https://exemple.com/a.mp4')).toBe('https://exemple.com/a.mp4');
   });
 });
 

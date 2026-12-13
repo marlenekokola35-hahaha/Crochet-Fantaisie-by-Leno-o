@@ -11,7 +11,7 @@ vi.mock('@/server/services/catalog.queries', () => ({
   listActiveCategories: vi.fn(async () => []),
   listShopProducts: vi.fn(async () => []),
 }));
-vi.mock('@/server/services/rental-catalog.queries', () => ({ listPublicDresses: vi.fn().mockResolvedValue([]) }));
+vi.mock('@/server/services/rental-catalog.queries', () => ({ listPublicDresses: vi.fn().mockResolvedValue([]), listPublicCollections: vi.fn().mockResolvedValue([]) }));
 vi.mock('@/server/auth/session', () => ({ getCurrentAdmin: vi.fn() }));
 vi.mock('next/navigation', () => ({ redirect: vi.fn(), usePathname: () => '/', useRouter: () => ({ push: vi.fn(), replace: vi.fn(), refresh: vi.fn() }) }));
 vi.mock('next/link', () => ({ default: ({ children }: { children: React.ReactNode }) => children }));
@@ -85,10 +85,10 @@ describe('sitemap.xml', () => {
 });
 
 describe('robots.txt', () => {
-  it('bloque le back-office, l’API et les confirmations ; annonce le sitemap', () => {
+  it('bloque le back-office, l’API, les confirmations et les pages de la newsletter (leur adresse contient un jeton) ; annonce le sitemap', () => {
     vi.stubEnv('NEXT_PUBLIC_SITE_URL', 'https://boutique.ci');
     const result = robots();
-    expect(result.rules).toEqual([{ userAgent: '*', allow: '/', disallow: ['/admin', '/api/', '/commande/', '/reservation/'] }]);
+    expect(result.rules).toEqual([{ userAgent: '*', allow: '/', disallow: ['/admin', '/api/', '/commande/', '/reservation/', '/newsletter/'] }]);
     expect(result.sitemap).toBe('https://boutique.ci/sitemap.xml');
   });
 

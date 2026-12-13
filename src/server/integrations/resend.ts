@@ -34,6 +34,8 @@ export interface OutgoingEmail {
   replyTo?: string;
   /** `content` : fichier encodé en base64 (jamais une URL `data:`). */
   attachments?: { filename: string; content: string }[];
+  /** En-têtes ajoutés au message (newsletter : `List-Unsubscribe`, qui fait apparaître « Se désabonner » dans la messagerie). */
+  headers?: Record<string, string>;
   idempotencyKey: string;
 }
 
@@ -77,6 +79,7 @@ export function createResendTransport(apiKey: string, fetchImpl: typeof fetch = 
         text: email.text,
         ...(email.replyTo ? { reply_to: email.replyTo } : {}),
         ...(email.attachments && email.attachments.length > 0 ? { attachments: email.attachments } : {}),
+        ...(email.headers && Object.keys(email.headers).length > 0 ? { headers: email.headers } : {}),
       };
 
       let response: Response;

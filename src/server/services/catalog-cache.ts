@@ -31,3 +31,9 @@ export function revalidateDresses(slugs: MaybeSlug[] = []): void {
 export function revalidateDelivery(): void {
   revalidatePath('/', 'layout');
 }
+
+/** Rafraîchit l'accueil (héros et vidéos) et, si la vidéo est celle d'une robe, sa fiche. */
+export function revalidateVideos(dressSlugs: MaybeSlug[] = []): void {
+  revalidatePath(PUBLIC_ROUTES.home);
+  for (const slug of new Set(dressSlugs)) if (slug) revalidatePath(dressPath(slug));
+}

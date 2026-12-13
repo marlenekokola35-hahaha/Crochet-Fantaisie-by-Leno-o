@@ -612,3 +612,13 @@
 }
 .admin-root .table-scroll td[data-label='Dernière activité'], .admin-root .table-scroll td[data-label='Durée'], .admin-root .table-scroll td[data-label='Actions'] { white-space: nowrap; }
 @media (max-width: 47.9375rem) { .admin-root .table-scroll td[data-label] { white-space: normal; } }
+
+/* Vidéos et liens (lot D) */
+.admin-root .video-group { display: grid; gap: var(--space-3); }
+.admin-root .video-group__title { margin: 0; font-size: 1rem; }
+.admin-root .video-row { display: grid; gap: var(--space-3); }
+.admin-root .video-row__head { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.admin-root .video-row__thumb { width: 6rem; height: 3.375rem; object-fit: cover; border-radius: 0.5rem; background: #efdcc6; flex: none; }
+.admin-root .video-row__thumb--text { display: grid; place-items: center; font-size: 0.8125rem; font-weight: 700; color: var(--a-muted); text-align: center; padding: 0.25rem; }
+.admin-root .video-row__badges { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.admin-root .video-new { display: grid; gap: var(--space-4); }

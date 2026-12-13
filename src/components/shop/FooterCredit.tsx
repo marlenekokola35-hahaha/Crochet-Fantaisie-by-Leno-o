@@ -39,11 +39,11 @@ function aim(card: HTMLElement, follow: Follow, clientX: number, clientY: number
 }
 
 /**
- * Crédit du pied de page (« Créé par AKATech Studio »), repris de Mon E-Carnet. Au survol (souris) ou pendant qu'on y
+ * Crédit du pied de page (lien « Créé », qui mène à AKATech Studio), repris de Mon E-Carnet. `label` : le texte affiché (le nom complet reste le nom accessible). Au survol (souris) ou pendant qu'on y
  * pose le doigt, le logo apparaît près du pointeur et le suit ; au clavier, il apparaît au-dessus du nom. Le visuel est
  * décoratif : le nom reste un vrai lien (nouvel onglet). Si le fichier du logo manque, la carte affiche le nom écrit.
  */
-export function FooterCredit() {
+export function FooterCredit({ label = AKATECH_NAME }: { label?: string } = {}) {
   const cardRef = useRef<HTMLSpanElement>(null);
   const follow = useRef<Follow>({ x: 0, y: 0, tx: 0, ty: 0, raf: 0, placed: false });
   const hideTimer = useRef<number | undefined>(undefined);
@@ -124,7 +124,7 @@ export function FooterCredit() {
   return (
     <span className="credit-reveal">
       <a className="credit-reveal__link" href={AKATECH_URL} target="_blank" rel="noopener noreferrer" aria-label={`${AKATECH_NAME}, site web (s’ouvre dans un nouvel onglet)`} {...triggerProps}>
-        {AKATECH_NAME}
+        {label}
       </a>
       <span ref={cardRef} className="credit-reveal__card" data-open={open ? 'true' : 'false'} aria-hidden="true">
         <span className="credit-reveal__frame">

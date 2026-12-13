@@ -7,6 +7,10 @@ const dress = (over: Partial<DressCardData> & { slug: string }): DressCardData =
   name: over.name ?? `Robe ${over.slug}`,
   reference: null,
   price24h: 25000,
+  purchasePrice: null,
+  colorHex: null,
+  category: null,
+  availability: { reserved: false, availableAtIso: null },
   image: { url: `https://res.cloudinary.com/demo/image/upload/v1/${over.slug}.jpg`, alt: `Photo ${over.slug}` },
   ...over,
 });

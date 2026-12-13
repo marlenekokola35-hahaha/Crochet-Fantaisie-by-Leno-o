@@ -1,0 +1,18 @@
+crochet-fantaisie v0.26 (13 déc. 2026)
+=====================================
+Base : v0_20 + lots D et F (v0.17) + diff v0_24 + diff v0_25, puis les demandes du 12 et du 13 décembre. Voir docs/ETAT-DU-PROJET.md (section v0.21).
+
+À FAIRE AVANT DE METTRE EN LIGNE
+1. npm install   (la v0_24 ajoute three et @types/three)
+2. npx prisma migrate deploy   (nouvelles migrations : videos, newsletter, purchase_color)
+   Si Prisma se plaint de l'ordre des migrations (les lots D et F datent du 11 déc., brand_whatsapp du 12), renommer les deux dossiers
+   des lots D et F avec une date postérieure au 20261212120000 avant le premier déploiement.
+3. npx prisma db seed   (crée les collections « Soirée » et « Au crochet » si elles n'existent pas)
+4. Dans /admin : ranger chaque robe dans une collection, choisir une couleur et un prix d'achat (vide = « sur demande », prix confirmé sur WhatsApp).
+5. /admin/categories : image de chaque collection (sinon la première photo d'une de ses robes, puis une image du loader).
+6. Variables d'environnement des lots D et F : voir MANIFESTE-v0.17-lot-D-lot-F-videos-newsletter.txt.
+
+À SAVOIR
+- « Acheter » ajoute au panier ; « Commander » ouvre WhatsApp. Aucune commande n'est enregistrée sur le serveur.
+- Une robe est « Réservée » seulement si toutes ses tailles sont occupées maintenant ; la page collection se recalcule au plus toutes les 60 s.
+- Boutons du tiroir du panier : panneau blanc, donc bouton principal blanc avec contour vert (même survol or, texte vert).

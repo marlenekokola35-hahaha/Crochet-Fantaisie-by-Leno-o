@@ -49,8 +49,13 @@ describe('structure commune des six pages', () => {
 describe('Comment ça marche', () => {
   const html = flat(views[0]?.[1]() ?? '');
 
-  it('huit étapes numérotées, six règles à connaître', () => {
+  it('deux parcours animés de six étapes (achat, location), la création personnalisée, puis huit étapes de la location et six règles à connaître', () => {
+    expect(count(html, 'class="pr-card"')).toBe(2);
+    expect(count(html, 'class="pr-step"')).toBe(12);
     expect(count(html, '<li><span class="cf-steps__n"')).toBe(8);
+    expect(html).toContain('Process achat — Création');
+    expect(html).toContain('Process location — Robe');
+    expect(html).toContain('Process création personnalisée');
     expect(count(html, /<article>/g)).toBe(6);
   });
 

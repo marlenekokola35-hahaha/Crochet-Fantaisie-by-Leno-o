@@ -253,11 +253,16 @@ model Product {
   replacementValue    Int? // valeur de remplacement (D-33)
   careInstructions    String? @db.Text
   occasions           String[]
+  // Achat (v0.21) : prix d'achat de la création, en FCFA. null = « sur demande » (prix confirmé par Leno'o sur WhatsApp).
+  purchasePrice       Int?
+  // Couleur de la robe (#RRGGBB) : pastille sur les cartes de la collection et sur la fiche.
+  colorHex            String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   reservationItems ReservationItem[]
+  videos           SiteVideo[]
   images     ProductImage[]
   variants   ProductVariant[]
   orderItems OrderItem[]
@@ -985,6 +990,7 @@ model CreationOrder {
 
   payments CreationPayment[]
   history  CreationStatusHistory[]
+  videos   SiteVideo[]
 
   @@index([status, createdAt])
   @@index([customerId])
@@ -1019,6 +1025,152 @@ model CreationStatusHistory {
   createdAt       DateTime             @default(now())
 
   @@index([creationOrderId, createdAt])
+}
+
+// ---------------------------------------------------------------------------
+// Vidéos et liens (lot D) : un fichier envoyé chez Cloudinary OU un lien (YouTube, TikTok, Instagram, autre), orchestré depuis le back-office.
+// Une ligne = une vidéo à un endroit : héros de l'accueil, galerie de l'accueil, fiche d'une robe, commande de création.
+// ---------------------------------------------------------------------------
+
+enum VideoSlot {
+  HOME_HERO    // fond du héros de l'accueil : fichier seulement (lecture automatique muette) ; la première de la liste est affichée
+  HOME_GALLERY // bloc « Vidéos » de l'accueil (fichiers et liens)
+  DRESS        // fiche d'une robe (« robe portée ») : productId obligatoire
+  CREATION     // vidéo de la tenue terminée d'une commande de création : creationOrderId obligatoire, jamais publique
+}
+
+enum VideoSource {
+  UPLOAD // fichier envoyé chez Cloudinary
+  LINK   // lien collé depuis le téléphone
+}
+
+enum VideoProvider {
+  CLOUDINARY
+  YOUTUBE
+  TIKTOK
+  INSTAGRAM
+  OTHER // lien ouvert dans un nouvel onglet, jamais intégré (la politique de sécurité ne nomme que trois lecteurs)
+}
+
+model SiteVideo {
+  id         String        @id @default(cuid())
+  slot       VideoSlot
+  source     VideoSource
+  provider   VideoProvider
+  // Titre : légende visible et nom accessible du lecteur.
+  title      String
+  // UPLOAD : adresse https Cloudinary ; LINK : adresse canonique (sans suivi ni paramètres inutiles).
+  url        String
+  // Fichier Cloudinary (suppression, vérification de l'origine).
+  publicId   String?
+  // Identifiant du lecteur : « dQw4w9WgXcQ » (YouTube), « 7234567890123456789 » (TikTok), « reel/Cxyz123 » (Instagram).
+  externalId String?
+
+  productId       String?
+  product         Product?       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  creationOrderId String?
+  creationOrder   CreationOrder? @relation(fields: [creationOrderId], references: [id], onDelete: Cascade)
+
+  position    Int      @default(0)
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([slot, isPublished, position])
+  @@index([productId, isPublished, position])
+  @@index([creationOrderId])
+}
+
+// ---------------------------------------------------------------------------
+// Newsletter (lot F) : inscription par e-mail avec consentement et confirmation (double adhésion), désabonnement en un clic,
+// campagnes envoyées par lots. Remplace la liste d'attente (dormante), qui ne contient pas d'e-mail.
+// ---------------------------------------------------------------------------
+
+enum NewsletterStatus {
+  PENDING      // case cochée, adresse pas encore confirmée : rien ne lui est envoyé hormis le message de confirmation
+  CONFIRMED    // a cliqué sur le lien reçu par e-mail : reçoit les campagnes
+  UNSUBSCRIBED // s'est désabonnée : l'adresse est GARDÉE (et marquée) pour ne jamais la relancer par erreur
+}
+
+model NewsletterSubscriber {
+  id    String @id @default(cuid())
+  // En minuscules, sans espaces : une adresse = une ligne.
+  email String @unique
+
+  status NewsletterStatus @default(PENDING)
+
+  // Preuve du consentement : quand, avec quelle phrase exacte (celle de la case cochée à ce moment-là), et d'où.
+  consentAt     DateTime
+  consentText   String
+  consentSource String   @default("footer")
+
+  // Double adhésion : seul le CONDENSAT du jeton est gardé ; le jeton lui-même n'existe que dans l'e-mail envoyé.
+  confirmTokenHash   String?   @unique
+  confirmationSentAt DateTime?
+  confirmedAt        DateTime?
+
+  // Désabonnement : jeton propre à l'abonnée, présent dans chaque e-mail. Il ne permet QUE de se désabonner.
+  unsubscribeToken String    @unique
+  unsubscribedAt   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  deliveries NewsletterDelivery[]
+
+  @@index([status, createdAt])
+}
+
+enum NewsletterCampaignStatus {
+  DRAFT   // en préparation : modifiable, supprimable
+  SENDING // lancée : la liste des destinataires est figée, l'envoi se poursuit par lots
+  SENT    // tous les envois sont faits (ou abandonnés)
+}
+
+model NewsletterCampaign {
+  id        String  @id @default(cuid())
+  subject   String
+  // Début de l'e-mail visible dans l'aperçu de la boîte de réception.
+  preheader String?
+  // Texte simple : une ligne vide sépare deux paragraphes. Jamais du HTML saisi (tout est échappé à l'envoi).
+  body      String
+  ctaLabel  String?
+  ctaUrl    String?
+
+  status         NewsletterCampaignStatus @default(DRAFT)
+  recipientCount Int                      @default(0)
+  startedAt      DateTime?
+  finishedAt     DateTime?
+
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  deliveries NewsletterDelivery[]
+
+  @@index([status, createdAt])
+}
+
+enum NewsletterDeliveryStatus {
+  PENDING
+  SENT
+  FAILED // abandonné : adresse refusée par le fournisseur d'e-mails, ou trop d'essais
+}
+
+model NewsletterDelivery {
+  id           String                   @id @default(cuid())
+  campaignId   String
+  campaign     NewsletterCampaign       @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  subscriberId String
+  subscriber   NewsletterSubscriber     @relation(fields: [subscriberId], references: [id], onDelete: Cascade)
+  status       NewsletterDeliveryStatus @default(PENDING)
+  attempts     Int                      @default(0)
+  sentAt       DateTime?
+  lastError    String?
+
+  // Une abonnée ne reçoit une campagne qu'une seule fois, même si l'envoi est relancé.
+  @@unique([campaignId, subscriberId])
+  @@index([campaignId, status])
 }
 
 // ---------------------------------------------------------------------------

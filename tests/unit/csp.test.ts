@@ -1,6 +1,7 @@
 import { createRequire } from 'node:module';
 import { describe, expect, it } from 'vitest';
 import { baseSecurityHeaders, buildCsp, buildHeaderRules } from '../../config/security-headers.mjs';
+import { VIDEO_EMBED_ORIGINS } from '@/lib/video-link';
 
 // Le même moteur de motifs que Next.js applique à `headers()` : on teste le vrai comportement, pas une copie.
 const { pathToRegexp } = createRequire(import.meta.url)('next/dist/compiled/path-to-regexp') as {
@@ -59,10 +60,16 @@ describe('Content-Security-Policy (production)', () => {
 
   it('verrouille objets, cadres, <base> et formulaires', () => {
     expect(csp['object-src']).toEqual(["'none'"]);
-    expect(csp['frame-src']).toEqual(["'none'"]);
+    // Seuls les trois lecteurs vidéo nommés (lot D) peuvent être mis en cadre ; jamais de joker ni de « * ».
+    expect(csp['frame-src']).toEqual([...VIDEO_EMBED_ORIGINS]);
     expect(csp['frame-ancestors']).toEqual(["'none'"]);
     expect(csp['base-uri']).toEqual(["'self'"]);
     expect(csp['form-action']).toEqual(["'self'"]);
+  });
+
+  it('ne laisse en cadre que YouTube (sans cookie), TikTok et Instagram, en https', () => {
+    expect(csp['frame-src']).toEqual(['https://www.youtube-nocookie.com', 'https://www.tiktok.com', 'https://www.instagram.com']);
+    for (const origin of csp['frame-src'] ?? []) expect(origin.startsWith('https://')).toBe(true);
   });
 
   it('n’autorise jamais eval en production et ne contient aucun joker', () => {

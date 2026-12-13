@@ -5,7 +5,7 @@ import { siteBaseUrl } from '@/lib/shop/seo';
 export default function robots(): MetadataRoute.Robots {
   const base = siteBaseUrl();
   return {
-    rules: [{ userAgent: '*', allow: '/', disallow: ['/admin', '/api/', '/commande/', '/reservation/'] }],
+    rules: [{ userAgent: '*', allow: '/', disallow: ['/admin', '/api/', '/commande/', '/reservation/', '/newsletter/'] }],
     ...(base ? { sitemap: `${base}/sitemap.xml` } : {}),
   };
 }

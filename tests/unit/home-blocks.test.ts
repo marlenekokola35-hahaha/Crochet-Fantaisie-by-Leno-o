@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { ABOUT } from '@/content/about';
-import { HOME_ABOUT, HOME_COLLECTION, HOME_CUSTOM, HOME_FAQ, HOME_FINAL, HOME_GALLERY, HOME_GALLERY_BLOCK, HOME_OCCASIONS, HOME_PHOTOGRAPHERS, HOME_STATS } from '@/content/home';
+import { HOME_ABOUT, HOME_COLLECTION, HOME_CUSTOM, HOME_FAQ, HOME_FINAL, HOME_GALLERY, HOME_GALLERY_BLOCK, HOME_OCCASIONS, HOME_PHOTOGRAPHERS, HOME_STATS, HOME_VIDEOS_BLOCK } from '@/content/home';
 import { rentalFaqItems } from '@/content/rental-faq';
 import { siteRulesFrom } from '@/content/site-rules';
 import { RENTAL_SETTINGS_DEFAULTS } from '@/lib/rental/desk/settings';
@@ -18,6 +18,7 @@ describe('titres éditoriaux (CDC §21.5)', () => {
     HOME_PHOTOGRAPHERS.title,
     HOME_CUSTOM.title,
     HOME_GALLERY_BLOCK.title,
+    HOME_VIDEOS_BLOCK.title,
     HOME_FAQ.title,
     HOME_FINAL.title,
     ABOUT.pageTitle,

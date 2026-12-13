@@ -4,7 +4,7 @@ import { gsap } from 'gsap';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useSyncExternalStore } from 'react';
-import type { MenuItem } from '@/lib/shop/menu';
+import { splitMenuItems, type MenuItem } from '@/lib/shop/menu';
 import { MOBILE_MENU_MAX_WIDTH, isMobileMenuOpen, menuNumber, setMobileMenu, subscribeToMobileMenu } from '@/lib/shop/mobile-menu-state';
 import { prefersReducedMotion } from '@/lib/shop/motion';
 import type { SocialLink } from '@/lib/shop/socials';
@@ -34,6 +34,7 @@ export function MobileMenu({ storeName, items, socials }: MobileMenuProps) {
   const rootRef = useRef<HTMLElement>(null);
   const timeline = useRef<gsap.core.Timeline | null>(null);
   const reduced = useRef(false);
+  const { major, minor } = splitMenuItems(items);
 
   // Construction de la timeline une fois (équivalent de `menuTimeline` du fichier d'origine).
   useEffect(() => {
@@ -134,7 +135,7 @@ export function MobileMenu({ storeName, items, socials }: MobileMenuProps) {
 
       <div className="mm-body">
         <ul className="mm-links">
-          {items.map((item, index) => {
+          {major.map((item, index) => {
             const current = item.href === pathname;
             return (
               <li key={item.href} className="mm-mask">
@@ -142,6 +143,17 @@ export function MobileMenu({ storeName, items, socials }: MobileMenuProps) {
                   <span className="mm-num" aria-hidden="true">
                     {menuNumber(index)}
                   </span>
+                  {item.label}
+                </Link>
+              </li>
+            );
+          })}
+          {/* Pages secondaires (Comment ça marche, Sur mesure, FAQ) : en petit, sous la navigation principale. */}
+          {minor.map((item) => {
+            const current = item.href === pathname;
+            return (
+              <li key={item.href} className="mm-mask mm-mask--small">
+                <Link className="mm-link mm-link--small mm-item" href={item.href} data-mm-close="" data-track="menu_link" {...(current ? { 'aria-current': 'page' as const } : {})}>
                   {item.label}
                 </Link>
               </li>

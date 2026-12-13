@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { CLOUDINARY_UPLOAD_FOLDER, UPLOAD_SETTINGS, type UploadKind } from '@/lib/constants/images';
+import { CLOUDINARY_UPLOAD_FOLDER, CLOUDINARY_VIDEO_FOLDER, UPLOAD_SETTINGS, type UploadKind } from '@/lib/constants/images';
 import { getServerEnv } from '@/lib/env';
 import { HttpError } from '@/server/http';
 import { logError } from '@/server/logger';
@@ -65,8 +65,26 @@ export function isOwnCloudinaryImage(image: { url: string; publicId: string }, c
   return parsed.pathname.includes(`/${image.publicId}.`) || parsed.pathname.endsWith(`/${image.publicId}`);
 }
 
-/** Supprime des images chez Cloudinary. Au mieux : une panne ici ne doit jamais faire échouer l'enregistrement. */
-export async function deleteCloudinaryAssets(publicIds: string[]): Promise<void> {
+/**
+ * Une vidéo n'est acceptée que si elle vient de NOTRE compte Cloudinary et du dossier des vidéos du back-office (même principe que pour les
+ * images : sans cette vérification, on pourrait enregistrer n'importe quelle adresse externe comme « fichier envoyé »).
+ */
+export function isOwnCloudinaryVideo(video: { url: string; publicId: string }, cloudName: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(video.url);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== 'https:' || parsed.search !== '' || parsed.hash !== '') return false;
+  if (parsed.hostname !== 'res.cloudinary.com') return false;
+  if (!parsed.pathname.startsWith(`/${cloudName}/video/upload/`)) return false;
+  if (!video.publicId.startsWith(`${CLOUDINARY_VIDEO_FOLDER}/`) || video.publicId.includes('..')) return false;
+  return parsed.pathname.includes(`/${video.publicId}.`) || parsed.pathname.endsWith(`/${video.publicId}`);
+}
+
+/** Supprime des fichiers chez Cloudinary (images par défaut, vidéos avec `resourceType: 'video'`). Au mieux : une panne ici ne doit jamais faire échouer l'enregistrement. */
+export async function deleteCloudinaryAssets(publicIds: string[], resourceType: 'image' | 'video' = 'image'): Promise<void> {
   if (publicIds.length === 0) return;
   let config: ReturnType<typeof getCloudinaryConfig>;
   try {
@@ -85,7 +103,7 @@ export async function deleteCloudinaryAssets(publicIds: string[]): Promise<void>
         api_key: config.apiKey,
         signature: signCloudinaryParams({ invalidate: 'true', public_id: publicId, timestamp }, config.apiSecret),
       });
-      const response = await fetch(`https://api.cloudinary.com/v1_1/${config.cloudName}/image/destroy`, {
+      const response = await fetch(`https://api.cloudinary.com/v1_1/${config.cloudName}/${resourceType}/destroy`, {
         method: 'POST',
         body,
         signal: AbortSignal.timeout(8000),

@@ -7,6 +7,7 @@ import { HomeIntro } from '@/components/landing/HomeIntro';
 import '@/styles/contact-minimal.css';
 import { AboutTeaser } from '@/components/landing/AboutTeaser';
 import { CollectionBlock } from '@/components/landing/CollectionBlock';
+import { CollectionsBlock } from '@/components/landing/CollectionsBlock';
 import { FaqExtract } from '@/components/landing/FaqExtract';
 import { FinalCta } from '@/components/landing/FinalCta';
 import { GalleryBlock } from '@/components/landing/GalleryBlock';
@@ -16,12 +17,16 @@ import { SmoothScroll } from '@/components/landing/SmoothScroll';
 import { CustomTeaser, PhotographersTeaser } from '@/components/landing/StudioTeasers';
 import { ScrollVideo } from '@/components/landing/ScrollVideo';
 import { StatsBand } from '@/components/landing/StatsBand';
+import { VideosBlock } from '@/components/landing/VideosBlock';
 import { Teaser } from '@/components/shop/Teaser';
 import { HOME_SCROLL, STATS_CONFIG } from '@/content/home';
 import { visibleStats } from '@/lib/home-stats';
 import { getHomeStatsCounts } from '@/server/services/home-stats.service';
-import { listHomeDresses } from '@/server/services/rental-catalog.queries';
+import { listHomeDresses, listPublicCollections } from '@/server/services/rental-catalog.queries';
 import { getSiteInfo } from '@/server/services/site-info.service';
+import { getHomeVideos } from '@/server/services/videos.service';
+import { PROCESS } from '@/content/process';
+import { whatsappLink } from '@/lib/shop/whatsapp';
 import { SEO } from '@/content/seo';
 import { RESERVATION_ENABLED } from '@/lib/constants/features';
 import { absoluteUrl } from '@/lib/shop/seo';
@@ -34,17 +39,25 @@ export const metadata: Metadata = { title: { absolute: SEO.home.title }, descrip
 
 /**
  * Accueil complet (CDC §17.2, 13 blocs, étape 8), dans l'ordre : héros, chiffres, scène vidéo « atelier », aperçu À propos, collection, étapes,
- * moments, shooting, sur mesure, galerie (seulement avec de vraies photos), FAQ, appel final ; le pied de page vient de la mise en page.
+ * comment ça marche (deux parcours animés), collections (v0.21), moments (liste à image au survol), shooting, sur mesure, galerie (seulement avec de vraies photos),
+ * vidéos (seulement avec de vraies vidéos publiées depuis /admin/videos), FAQ, appel final ; le pied de page vient de la mise en page.
  * Réservation fermée (`NEXT_PUBLIC_RESERVATION_ENABLED=0`) : héros sans bouton vers la collection, chiffres, vidéo, À propos et appel final.
  */
 export default async function HomePage() {
-  const [settings, counts, info, home] = await Promise.all([getPublicSettings(), getHomeStatsCounts(), getSiteInfo(), RESERVATION_ENABLED ? listHomeDresses() : Promise.resolve({ dresses: [], featured: false })]);
+  const [settings, counts, info, home, videos, collections] = await Promise.all([
+    getPublicSettings(),
+    getHomeStatsCounts(),
+    getSiteInfo(),
+    RESERVATION_ENABLED ? listHomeDresses() : Promise.resolve({ dresses: [], featured: false }),
+    getHomeVideos(),
+    RESERVATION_ENABLED ? listPublicCollections() : Promise.resolve([]),
+  ]);
   const siteUrl = absoluteUrl('/');
   const sameAs = [settings.instagramUrl, settings.tiktokUrl, settings.facebookUrl].filter(Boolean);
 
   return (
     <>
-      <Teaser contactEmail={settings.contactEmail} reservationOpen={RESERVATION_ENABLED} />
+      <Teaser contactEmail={settings.contactEmail} reservationOpen={RESERVATION_ENABLED} heroVideo={videos.hero} />
       <DressScene>
         <HomeIntro contactEmail={settings.contactEmail} reservationOpen={RESERVATION_ENABLED} />
       </DressScene>
@@ -54,14 +67,18 @@ export default async function HomePage() {
       {RESERVATION_ENABLED ? (
         <>
           <CollectionBlock dresses={home.dresses} featured={home.featured} />
-          <HowItWorksBlock rules={info.rules} />
+          <HowItWorksBlock customHref={whatsappLink(settings.whatsappNumber, PROCESS.custom.whatsappMessage)} />
+          <CollectionsBlock collections={collections} />
           <OccasionsBlock />
           <PhotographersTeaser />
           <CustomTeaser />
           <GalleryBlock />
+          <VideosBlock videos={videos.gallery} />
           <FaqExtract rules={info.rules} />
         </>
-      ) : null}
+      ) : (
+        <VideosBlock videos={videos.gallery} />
+      )}
       <FinalCta whatsappHref={settings.whatsappLink} reservationOpen={RESERVATION_ENABLED} />
       <SmoothScroll />
       <JsonLd

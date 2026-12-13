@@ -94,6 +94,7 @@ export function cookiesSections(options: { homeAnalytics: boolean }): LegalSecti
           ]
         : []),
       'Vercel Web Analytics ne dépose pas de cookie tiers : il reconnaît un visiteur par une empreinte calculée à partir de sa requête, supprimée automatiquement au bout de 24 heures.',
+      'Vidéos YouTube, TikTok ou Instagram : le lecteur n’est chargé qu’après votre appui sur « Lire la vidéo ». À ce moment, le service concerné peut déposer ses propres cookies, selon ses conditions ; votre choix sur la mesure d’audience ne s’applique pas à ces services. Tant que vous n’appuyez pas, rien n’est chargé depuis eux.',
     ],
   };
 

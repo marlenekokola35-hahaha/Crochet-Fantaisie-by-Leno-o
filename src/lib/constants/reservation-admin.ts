@@ -76,5 +76,8 @@ export const RENTAL_AUDIT_ACTIONS = [
   'hold.expire',
   'reservation.online-payment',
   'reservation.online-payment.review',
+  'video.added', // lot D : vidéo ou lien ajouté (emplacement, source, fournisseur)
+  'video.removed', // lot D : vidéo ou lien retiré
+  'newsletter.campaign', // lot F : campagne lancée (identifiant, nombre de destinataires)
 ] as const;
 export type RentalAuditAction = (typeof RENTAL_AUDIT_ACTIONS)[number];

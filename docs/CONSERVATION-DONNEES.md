@@ -55,3 +55,14 @@ Vercel (offre Hobby) : la tâche s'exécute une fois par jour, avec une précisi
 ## 4. À faire valider (professionnel)
 
 Durée de conservation ; base juridique et obligations comptables locales sur les pièces de vente ; déclaration éventuelle auprès de l'autorité de protection des données ; texte de la politique de confidentialité (`src/content/privacy.ts`, marquée « provisoire » tant que `PRIVACY_TEXTS_VALIDATED` vaut `false` dans `src/content/legal-status.ts`).
+
+## Newsletter (lot F)
+| Donnée | Durée | Qui l'efface |
+|---|---|---|
+| Inscription jamais confirmée par le lien reçu par e-mail | 7 jours (`NEWSLETTER_UNCONFIRMED_RETENTION_DAYS`) | Étape `newsletter` de la tâche quotidienne |
+| Abonnée confirmée (adresse, phrase du consentement, date, origine) | Jusqu'au désabonnement | Elle-même (lien de chaque e-mail) |
+| Abonnée désabonnée | L'adresse est GARDÉE, marquée « désabonnée », pour ne jamais être relancée par erreur | Effacement complet sur demande (droit à l'effacement), à faire depuis la base |
+| Lignes d'envoi des campagnes | Avec la campagne | Suppression d'une campagne ou d'une abonnée (cascade) |
+
+Les abonnées à la newsletter ne sont pas des clientes : la purge d'anonymisation des clientes ne les touche pas.
+

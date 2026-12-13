@@ -26,7 +26,7 @@ export function MenuModal({ storeName, items, socials }: MenuModalProps) {
         <ul className="menu-list">
           {items.map((item) => (
             <li key={item.href} className="menu-item-wrap">
-              <Link className="menu-item" href={item.href} onClick={close} data-track="menu_link">
+              <Link className={item.minor ? 'menu-item menu-item--small' : 'menu-item'} href={item.href} onClick={close} data-track="menu_link">
                 <span className="menu-item-label">{item.label}</span>
               </Link>
             </li>

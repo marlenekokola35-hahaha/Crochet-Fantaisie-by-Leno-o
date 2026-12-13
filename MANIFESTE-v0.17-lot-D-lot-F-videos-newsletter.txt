@@ -1,0 +1,27 @@
+CROCHET FANTAISIE — v0.17 (12 décembre 2026) : lot D (vidéos et liens) + lot F (newsletter)
+Base : crochet-fantaisie-3.zip. Ce zip contient TOUS les fichiers nouveaux ou modifiés par rapport à cette base : il se copie à la racine du
+projet, en écrasant. Le lot E (promotions datées) n'est PAS touché.
+
+APRÈS LA COPIE
+1. npx prisma migrate deploy  (deux migrations : 20261211120000_videos et 20261211130000_newsletter, additives), puis npx prisma generate
+2. npm test
+3. Vercel : vérifier RESEND_API_KEY, EMAIL_FROM (domaine vérifié chez Resend) et NEXT_PUBLIC_SITE_URL. Sans eux, les liens de confirmation
+   et de désabonnement ne peuvent pas être créés (/admin/newsletter affiche un avertissement).
+4. Recette rapide :
+   - /admin/videos : envoyer un fichier, coller un lien TikTok court (depuis le téléphone), un lien YouTube, un lien Instagram ; vérifier l'accueil
+     (fond, bloc « Vidéos ») et une fiche robe ; la lecture ne démarre qu'après le clic ;
+   - pied de page : s'inscrire avec sa propre adresse (case cochée), confirmer par le lien reçu, envoyer un essai depuis /admin/newsletter,
+     lancer une campagne, se désabonner (bouton de la page, puis bouton natif de Gmail).
+
+CONTENU
+- Lot D : prisma (SiteVideo), migration videos, src/lib/video-link.ts, video-view.ts, cloudinary-url.ts (vidéos), constants/video.ts,
+  validation/video.schema.ts, server/integrations/video-link.ts (liens courts TikTok) et cloudinary.ts (origine et suppression des vidéos),
+  server/services/videos.service.ts, catalog-cache.ts, routes /api/v1/admin/videos et /admin/video-link, écran /admin/videos, fiche robe et
+  commande de création (admin), accueil (héros, bloc « Vidéos »), fiche robe publique, config/security-headers.mjs (frame-src), styles/video.css,
+  messages WhatsApp de la vidéo de tenue, textes Cookies et Confidentialité.
+- Lot F : prisma (NewsletterSubscriber, NewsletterCampaign, NewsletterDelivery), migration newsletter, constants/newsletter.ts, content/newsletter.ts,
+  validation/newsletter.schema.ts, server/services/newsletter*.ts (abonnées, campagnes, gabarits), resend.ts (en-têtes), routes /api/v1/newsletter,
+  /newsletter/unsubscribe et /api/v1/admin/newsletter/**, pages /newsletter/confirmation et /newsletter/desabonnement, formulaire du pied de page,
+  écran /admin/newsletter, étape « newsletter » de la tâche quotidienne, retention.ts, robots.txt, textes de confidentialité.
+- Tests : voir docs/ETAT-DU-PROJET.md (section « Vérifié / non vérifié »).
+- Docs : docs/ETAT-DU-PROJET.md, docs/CONSERVATION-DONNEES.md.

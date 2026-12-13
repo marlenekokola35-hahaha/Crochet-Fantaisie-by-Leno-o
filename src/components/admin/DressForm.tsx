@@ -22,13 +22,15 @@ const STATUS_HELP: Record<ProductStatusValue, string> = {
 
 interface DressFormProps {
   initial?: DressFormInitial;
+  /** Collections proposées dans la liste « Collection » (catégories actives). */
+  categories?: ReadonlyArray<{ id: string; name: string }>;
 }
 
 /**
  * Saisie d'une robe et de ses exemplaires (CDC §7.1). Un exemplaire = une pièce physique, une taille, son propre calendrier. Un exemplaire
  * déjà réservé ne se supprime pas : on le désactive (il disparaît du site, l'historique reste).
  */
-export function DressForm({ initial }: DressFormProps) {
+export function DressForm({ initial, categories = [] }: DressFormProps) {
   const router = useRouter();
   const formId = useId();
   const isEdit = initial !== undefined;
@@ -104,7 +106,7 @@ export function DressForm({ initial }: DressFormProps) {
       </p>
     ) : null;
 
-  const amountField = (name: 'price24h' | 'pricePerExtraDay' | 'depositAmount' | 'replacementValue' | 'pricePhotoShoot' | 'pricePhotoHalfDay' | 'pricePhotoExtraHour', label: string, help?: string) => (
+  const amountField = (name: 'price24h' | 'pricePerExtraDay' | 'depositAmount' | 'replacementValue' | 'purchasePrice' | 'pricePhotoShoot' | 'pricePhotoHalfDay' | 'pricePhotoExtraHour', label: string, help?: string) => (
     <div className="field">
       <label htmlFor={`${formId}-${name}`}>{label}</label>
       <input id={`${formId}-${name}`} inputMode="numeric" autoComplete="off" value={values[name]} onChange={(event) => setValue(name, event.target.value)} {...errorProps(name)} />
@@ -144,6 +146,34 @@ export function DressForm({ initial }: DressFormProps) {
             />
             <p className="help-text">Visible sur la fiche et dans les messages : R001, R002…</p>
             {renderError('reference')}
+          </div>
+
+          <div className="field">
+            <label htmlFor={`${formId}-category`}>Collection (facultatif)</label>
+            <select id={`${formId}-category`} value={values.categoryId} onChange={(event) => setValue('categoryId', event.target.value)} {...errorProps('categoryId')}>
+              <option value="">Aucune</option>
+              {categories.map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+            </select>
+            <p className="help-text">La robe apparaît dans la page de cette collection (Soirée, Au crochet…). Les collections se gèrent dans « Catégories ».</p>
+            {renderError('categoryId')}
+          </div>
+
+          <div className="field">
+            <label htmlFor={`${formId}-color`}>Couleur de la pastille (facultatif)</label>
+            <input id={`${formId}-color`} type="color" value={values.colorHex || '#1f6f43'} onChange={(event) => setValue('colorHex', event.target.value.toUpperCase())} aria-describedby={`${formId}-color-help`} />
+            {values.colorHex && (
+              <button type="button" className="btn btn-quiet" onClick={() => setValue('colorHex', '')}>
+                Retirer la couleur
+              </button>
+            )}
+            <p id={`${formId}-color-help`} className="help-text">
+              Petite pastille affichée à côté du nom, comme sur les cartes de la collection.
+            </p>
+            {renderError('colorHex')}
           </div>
 
           <div className="field">
@@ -192,6 +222,7 @@ export function DressForm({ initial }: DressFormProps) {
           <p className="help-text">Montants en FCFA. Un champ laissé vide s’affiche « à confirmer » : il n’est jamais compté comme 0.</p>
           {amountField('price24h', 'Prix pour 24 h', 'Location pour un événement, par tranche de 24 h.')}
           {amountField('pricePerExtraDay', 'Prix par 24 h supplémentaire (facultatif)', 'Sans ce prix, seules les locations de 24 h se réservent en ligne.')}
+          {amountField('purchasePrice', 'Prix d’achat (facultatif)', 'Pour le bouton « Acheter ». Vide : « sur demande », Leno’o confirme le prix sur WhatsApp.')}
           {amountField('depositAmount', 'Caution', 'En général entre 30 000 et 50 000 FCFA selon la valeur de la robe. Tape 0 si elle n’en a pas.')}
           {amountField('replacementValue', 'Valeur de remplacement (facultatif)', 'Due en cas de perte. Jamais affichée sur le site.')}
           <h3>Photographes (facultatif)</h3>

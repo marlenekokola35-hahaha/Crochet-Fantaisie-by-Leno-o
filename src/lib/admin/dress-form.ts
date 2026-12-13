@@ -37,6 +37,9 @@ export interface DressFormValues {
   pricePhotoExtraHour: string;
   depositAmount: string;
   replacementValue: string;
+  purchasePrice: string;
+  colorHex: string;
+  categoryId: string;
   status: ProductStatusValue;
   sortOrder: string;
   seoTitle: string;
@@ -61,6 +64,9 @@ export interface DressFormInitial {
   pricePhotoExtraHour: number | null;
   depositAmount: number | null;
   replacementValue: number | null;
+  purchasePrice?: number | null;
+  colorHex?: string | null;
+  categoryId?: string | null;
   status: ProductStatusValue;
   sortOrder: number;
   seoTitle: string | null;
@@ -136,6 +142,9 @@ export function toDressFormValues(initial?: DressFormInitial): DressFormValues {
     pricePhotoExtraHour: amountText(initial?.pricePhotoExtraHour),
     depositAmount: amountText(initial?.depositAmount),
     replacementValue: amountText(initial?.replacementValue),
+    purchasePrice: amountText(initial?.purchasePrice),
+    colorHex: initial?.colorHex ?? '',
+    categoryId: initial?.categoryId ?? '',
     status: initial?.status ?? 'DRAFT',
     sortOrder: String(initial?.sortOrder ?? 0),
     seoTitle: initial?.seoTitle ?? '',
@@ -156,7 +165,7 @@ export function toDressFormValues(initial?: DressFormInitial): DressFormValues {
   };
 }
 
-const AMOUNT_FIELDS = ['price24h', 'pricePerExtraDay', 'pricePhotoShoot', 'pricePhotoHalfDay', 'pricePhotoExtraHour', 'depositAmount', 'replacementValue'] as const;
+const AMOUNT_FIELDS = ['price24h', 'pricePerExtraDay', 'pricePhotoShoot', 'pricePhotoHalfDay', 'pricePhotoExtraHour', 'depositAmount', 'replacementValue', 'purchasePrice'] as const;
 export type AmountField = (typeof AMOUNT_FIELDS)[number];
 
 const AMOUNT_ERRORS: Record<AmountField, string> = {
@@ -167,6 +176,7 @@ const AMOUNT_ERRORS: Record<AmountField, string> = {
   pricePhotoExtraHour: 'Indique le prix en FCFA (chiffres), ou laisse vide.',
   depositAmount: 'Indique la caution en FCFA (chiffres). 0 si la robe n’en a pas.',
   replacementValue: 'Indique la valeur en FCFA (chiffres), ou laisse vide.',
+  purchasePrice: 'Indique le prix d’achat en FCFA (chiffres), ou laisse vide (sur demande).',
 };
 
 export type DressFieldErrors = Record<string, string[]>;
@@ -220,6 +230,9 @@ export function buildDressPayload(values: DressFormValues): { payload: DressForm
     pricePhotoExtraHour: amounts.pricePhotoExtraHour,
     depositAmount: amounts.depositAmount,
     replacementValue: amounts.replacementValue,
+    purchasePrice: amounts.purchasePrice,
+    colorHex: values.colorHex.trim() || null,
+    categoryId: values.categoryId.trim() || null,
     status: values.status,
     sortOrder: sortOrder ?? 0,
     seoTitle: values.seoTitle.trim() || null,

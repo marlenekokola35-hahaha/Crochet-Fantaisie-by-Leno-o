@@ -133,7 +133,8 @@ describe('rien d’inventé (CDC §20.1)', () => {
   });
 
   it('seuls les pourcentages des réglages apparaissent', () => {
-    const allowed = new Set([RULES.downPaymentPercent, RULES.cancelRefundPercent, RULES.latePenaltyPercent, RULES.creationAdvancePercent, creationBalancePercent(RULES)]);
+    // 80 % remboursés / 20 % retenus après paiement intégral (délai d'annulation de 72 h) : règle décidée le 12 déc. 2026 (v0.24), écrite dans les conditions.
+    const allowed = new Set([RULES.downPaymentPercent, RULES.cancelRefundPercent, RULES.latePenaltyPercent, RULES.creationAdvancePercent, creationBalancePercent(RULES), 80, 20]);
     for (const match of text.matchAll(/(\d+) %/g)) expect(allowed.has(Number(match[1]))).toBe(true);
   });
 

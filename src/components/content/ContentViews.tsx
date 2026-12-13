@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { CONDITIONS_UNDER_REVIEW, rentalConditions } from '@/content/rental-conditions';
 import type { RentalFaqItem } from '@/content/rental-faq';
 import { howItWorksSteps, rulesToKnow } from '@/content/how-it-works';
+import { ProcessBlock } from '@/components/landing/ProcessBlock';
 import type { SiteRules } from '@/content/site-rules';
 import { CONTACT, PHOTOGRAPHERS, customParcours } from '@/content/studio-pages';
 import { contentPage } from '@/lib/seo/content-pages';
@@ -15,8 +16,13 @@ const crumbOf = (path: Parameters<typeof contentPage>[0]) => ({ name: contentPag
 
 export function HowItWorksView({ rules, whatsappHref }: { rules: SiteRules; whatsappHref: string | null }) {
   return (
-    <ContentPage title="Comment ça marche" lead="De votre choix de robe à la restitution de la caution, huit étapes simples. Leno’o vous accompagne à chacune." crumb={crumbOf('/comment-ca-marche')}>
-      <ContentSection title="Les étapes">
+    <ContentPage title="Comment ça marche" lead="Deux façons de vivre l’élégance du crochet : acheter une création ou louer une robe. Leno’o vous accompagne à chaque étape." crumb={crumbOf('/comment-ca-marche')}>
+      {/* 12 déc. 2026 : les deux parcours de Leno'o (achat, location), animés, ouvrent la page (ProcessBlock). Les huit étapes de la location restent
+          dessous : elles portent les règles tirées des réglages (délai d'option, remboursement…), jamais écrites en dur. */}
+      <ContentSection title="Les parcours">
+        <ProcessBlock embedded customHref={whatsappHref} />
+      </ContentSection>
+      <ContentSection title="La location en détail">
         <StepList steps={howItWorksSteps(rules)} />
       </ContentSection>
       <ContentSection title="Les règles à connaître">

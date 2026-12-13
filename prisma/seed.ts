@@ -145,10 +145,27 @@ async function seedCatalog() {
   console.info(CATALOG_DRESSES.length === 0 ? 'Catalogue : aucune robe dans prisma/seed-data/dresses.ts (rien à créer).' : `Catalogue : ${created} robe(s) créée(s), ${CATALOG_DRESSES.length - created} déjà présente(s).`);
 }
 
+/**
+ * Collections de départ (v0.21) : « Soirée » et « Au crochet ». Créées seulement si leur lien n'existe pas encore ; jamais modifiées ensuite
+ * (nom, image et ordre se changent dans /admin/categories).
+ */
+const STARTER_COLLECTIONS = [
+  { name: 'Soirée', slug: 'soiree', position: 1, description: 'Robes pour vos soirées, galas et cérémonies.' },
+  { name: 'Au crochet', slug: 'au-crochet', position: 2, description: 'Créations entièrement crochetées à la main par Leno’o.' },
+] as const;
+
+async function seedCollections() {
+  for (const collection of STARTER_COLLECTIONS) {
+    await prisma.category.upsert({ where: { slug: collection.slug }, update: {}, create: { ...collection } });
+  }
+  console.info(`Collections : ${STARTER_COLLECTIONS.map((collection) => collection.name).join(', ')} (créées si absentes).`);
+}
+
 async function main() {
   const adminEmail = await seedAdmin();
   await seedSettings(adminEmail);
   await seedZones();
+  await seedCollections();
   await seedCatalog();
   console.info('Seed terminé.');
 }

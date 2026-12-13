@@ -7,23 +7,30 @@ const HOME_CONTACT_PATH = CONTACT_ANCHOR;
 export interface MenuItem {
   label: string;
   href: string;
+  /** Lien secondaire : affiché en petit sous la navigation principale (menu du téléphone et menu à rideaux). */
+  minor?: boolean;
 }
 
 /**
- * Liens du menu plein écran (CDC §17.1). Seules les pages qui EXISTENT sont proposées : un lien vers une page absente mènerait à une 404.
- * Réservation ouverte (défaut) : Accueil, La collection, Comment ça marche, Sur mesure, À propos et Contact (section de l'accueil).
- * Réservation fermée : Accueil, À propos et, si un moyen de contact est confirmé, Contact (ancre de l'accueil).
+ * Liens du menu plein écran (12 déc. 2026), dans le même ordre que sur ordinateur : Accueil, À propos, Collection, Contact en grand ;
+ * puis, en petit, Comment ça marche, Sur mesure et FAQ. Seules les pages qui EXISTENT sont proposées : un lien vers une page absente mènerait à une 404.
+ * Réservation fermée : Accueil, À propos et, si un moyen de contact est confirmé, Contact (ancre de l'accueil), sans lien secondaire.
  */
 export function buildMenuItems({ reservationEnabled, showContact }: { reservationEnabled: boolean; showContact: boolean }): MenuItem[] {
-  const items: MenuItem[] = [{ label: 'Accueil', href: PUBLIC_ROUTES.home }];
-  if (reservationEnabled) {
-    items.push({ label: 'La collection', href: COLLECTION_PATH });
-    items.push({ label: 'Comment ça marche', href: '/comment-ca-marche' });
-    items.push({ label: 'Sur mesure', href: '/sur-mesure' });
-  }
-  items.push({ label: 'À propos', href: PUBLIC_ROUTES.about });
+  const items: MenuItem[] = [{ label: 'Accueil', href: PUBLIC_ROUTES.home }, { label: 'À propos', href: PUBLIC_ROUTES.about }];
+  if (reservationEnabled) items.push({ label: 'Collection', href: COLLECTION_PATH });
   if (reservationEnabled || showContact) items.push({ label: 'Contact', href: HOME_CONTACT_PATH });
+  if (reservationEnabled) {
+    items.push({ label: 'Comment ça marche', href: '/comment-ca-marche', minor: true });
+    items.push({ label: 'Sur mesure', href: '/sur-mesure', minor: true });
+    items.push({ label: 'FAQ', href: '/faq', minor: true });
+  }
   return items;
+}
+
+/** Les liens en grand et les liens en petit d'un même menu. */
+export function splitMenuItems(items: readonly MenuItem[]): { major: MenuItem[]; minor: MenuItem[] } {
+  return { major: items.filter((item) => !item.minor), minor: items.filter((item) => item.minor) };
 }
 
 /**

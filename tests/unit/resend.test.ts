@@ -57,6 +57,18 @@ describe('transport Resend — requête', () => {
     expect(body).not.toHaveProperty('reply_to');
   });
 
+  it('ajoute les en-têtes demandés (newsletter : List-Unsubscribe) et n’en envoie aucun sinon', async () => {
+    const fetchMock = vi.fn().mockImplementation(async () => reply(200, { id: 'msg_1' }));
+    const transport = createResendTransport('re_k', fetchMock as unknown as typeof fetch);
+    await transport.send(email({ headers: { 'List-Unsubscribe': '<https://boutique.ci/newsletter/desabonnement?t=x>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' } }));
+    expect(JSON.parse((fetchMock.mock.calls[0]![1] as RequestInit).body as string).headers).toEqual({ 'List-Unsubscribe': '<https://boutique.ci/newsletter/desabonnement?t=x>', 'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click' });
+
+    await transport.send(email({ headers: {} }));
+    await transport.send(email());
+    expect(JSON.parse((fetchMock.mock.calls[1]![1] as RequestInit).body as string)).not.toHaveProperty('headers');
+    expect(JSON.parse((fetchMock.mock.calls[2]![1] as RequestInit).body as string)).not.toHaveProperty('headers');
+  });
+
   it('borne l’attente (délai d’abandon) quand le navigateur de Node sait le faire', async () => {
     const fetchMock = vi.fn().mockResolvedValue(reply(200, { id: 'msg_1' }));
     await createResendTransport('re_k', fetchMock as unknown as typeof fetch).send(email(), { timeoutMs: 4000 });
