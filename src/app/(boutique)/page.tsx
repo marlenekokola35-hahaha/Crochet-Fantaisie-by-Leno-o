@@ -45,8 +45,9 @@ export default async function HomePage() {
   return (
     <>
       <Teaser contactEmail={settings.contactEmail} reservationOpen={RESERVATION_ENABLED} />
-      <DressScene />
-      <HomeIntro contactEmail={settings.contactEmail} reservationOpen={RESERVATION_ENABLED} />
+      <DressScene>
+        <HomeIntro contactEmail={settings.contactEmail} reservationOpen={RESERVATION_ENABLED} />
+      </DressScene>
       <StatsBand stats={visibleStats(counts, STATS_CONFIG)} />
       <ScrollVideo label={HOME_SCROLL.label} posters={HOME_SCROLL.poster} frames={HOME_SCROLL.frames} beats={HOME_SCROLL.beats} lengthVh={HOME_SCROLL.lengthVh} />
       <AboutTeaser />

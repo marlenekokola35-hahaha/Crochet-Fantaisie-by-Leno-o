@@ -1,9 +1,19 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 
-/** Grand titre + robe 3D épinglée : elle fait un tour complet pendant le défilement (fluidifié par Lenis sur ordinateur). */
-export function DressScene() {
+/** Taille de la robe : hauteur de la robe ÷ hauteur de l'écran (plus grand = robe plus grande, plus rognée). */
+const DRESS_HEIGHT_VS_SCREEN = 1.75;
+/** Largeur de monde visible sur un écran étroit : ≈ la largeur de la robe vue de face, donc elle remplit la largeur d'un téléphone. */
+const DRESS_WIDTH_ON_PHONE = 0.62;
+
+/**
+ * Robe 3D épinglée en arrière-plan : elle tourne derrière le grand titre, puis derrière le texte d'introduction (les enfants),
+ * pendant tout le défilement de la section. Même rendu sur ordinateur et sur téléphone : la robe est plus grande que l'écran
+ * (elle remplit la largeur d'un téléphone) et la caméra descend le long de la robe en défilant, comme sur la vidéo de référence.
+ * Animation réduite : robe entière et immobile. Le défilement est fluidifié par Lenis sur ordinateur.
+ */
+export function DressScene({ children }: { children?: ReactNode }) {
   const sectionRef = useRef<HTMLElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -34,31 +44,47 @@ export function DressScene() {
       gltf.scene.position.sub(box.getCenter(new THREE.Vector3()));
       const pivot = new THREE.Group();
       pivot.add(gltf.scene);
-      pivot.scale.setScalar(2 / size.y);
+      pivot.scale.setScalar(2 / size.y); // la robe mesure 2 unités de haut, de y = -1 (franges) à y = +1 (tête du mannequin)
       scene.add(pivot);
       const widest = (2 * Math.hypot(size.x, size.z)) / size.y;
+
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const half = Math.tan((15 * Math.PI) / 180);
+      const view = { yStart: 0, yEnd: 0 };
 
       const resize = () => {
         const { clientWidth, clientHeight } = canvas;
         renderer.setSize(clientWidth, clientHeight, false);
-        camera.aspect = clientWidth / Math.max(clientHeight, 1);
-        const half = Math.tan((15 * Math.PI) / 180);
-        camera.position.z = Math.max(1 / half, widest / 2 / (half * camera.aspect)) * 1.1;
+        const aspect = clientWidth / Math.max(clientHeight, 1);
+        camera.aspect = aspect;
+        // Hauteur du monde visible à l'écran. Animation réduite : la robe tient en entier, même en largeur pendant qu'elle tourne.
+        const visible = reduced
+          ? Math.max(2.5, (widest * 1.08) / aspect)
+          : Math.max(2 / DRESS_HEIGHT_VS_SCREEN, DRESS_WIDTH_ON_PHONE / aspect);
+        camera.position.z = visible / (2 * half);
+        if (reduced) {
+          view.yStart = 0.05 * visible; // robe entière, un peu plus basse que le centre
+          view.yEnd = view.yStart;
+        } else {
+          view.yStart = 1 - 0.38 * visible; // haut de la robe à 12 % sous le bord haut de l'écran
+          view.yEnd = -1 + 0.44 * visible; // bas des franges à 6 % au-dessus du bord bas
+        }
         camera.updateProjectionMatrix();
       };
       const sizes = new ResizeObserver(resize);
       sizes.observe(canvas);
       resize();
 
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let shown = 0;
       let frame = 0;
       const loop = () => {
         frame = window.requestAnimationFrame(loop);
         const rect = section.getBoundingClientRect();
         if (rect.bottom < 0 || rect.top > window.innerHeight) return;
         const progress = Math.min(Math.max(-rect.top / Math.max(rect.height - window.innerHeight, 1), 0), 1);
-        const target = reduced ? 0 : progress * Math.PI * 2;
-        pivot.rotation.y += (target - pivot.rotation.y) * 0.12;
+        shown += ((reduced ? 0 : progress) - shown) * 0.12;
+        pivot.rotation.y = shown * Math.PI * 2; // un tour complet sur toute la section (titre + texte)
+        camera.position.y = view.yStart + (view.yEnd - view.yStart) * shown;
         renderer.render(scene, camera);
       };
       loop();
@@ -85,10 +111,15 @@ export function DressScene() {
   return (
     <section ref={sectionRef} className="intro3d" aria-labelledby="intro3d-title">
       <div className="intro3d__stage">
-        <h2 id="intro3d-title" className="intro3d__title">
-          L’élégance prend forme, <em>maille après</em> maille
-        </h2>
         <canvas ref={canvasRef} className="intro3d__canvas" role="img" aria-label="Robe verte en crochet, en 3D" />
+      </div>
+      <div className="intro3d__content">
+        <div className="intro3d__hero">
+          <h2 id="intro3d-title" className="intro3d__title">
+            L’élégance prend forme, <em>maille après</em> maille
+          </h2>
+        </div>
+        {children}
       </div>
     </section>
   );
