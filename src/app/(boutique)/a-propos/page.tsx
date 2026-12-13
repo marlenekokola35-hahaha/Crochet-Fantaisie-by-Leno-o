@@ -37,7 +37,10 @@ export default async function AboutPage() {
 
       <section id="robes" aria-labelledby="robes-title">
         <h2 id="robes-title"><SwashTitle text={ABOUT.closing.title} /></h2>
-        <p>{ABOUT.closing.signature}</p>
+        {ABOUT.closing.paragraphs.map((paragraph) => (
+          <p key={paragraph}>{paragraph}</p>
+        ))}
+        <p><em>{ABOUT.closing.signature}</em></p>
         <p>
           <Link href={RESERVATION_ENABLED ? '/collection' : PUBLIC_ROUTES.home}>
             {RESERVATION_ENABLED ? ABOUT.closing.ctaOpen : ABOUT.closing.ctaClosed}

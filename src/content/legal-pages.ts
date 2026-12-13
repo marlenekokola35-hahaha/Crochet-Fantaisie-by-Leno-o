@@ -194,8 +194,7 @@ export function legalNoticeSections({ storeName }: { storeName: string }): Legal
     {
       id: 'editeur',
       title: 'Éditeur du site',
-      paragraphs: [`Le site ${storeName} est édité par le vendeur dont l’identité figure ci-dessous.`],
-      showIdentity: true,
+      paragraphs: [`Le site ${storeName} est édité par Kokola Marlène Emmanuella, dite Leno’o, créatrice à Bouaké (Côte d’Ivoire). Activité : location de robes événementielles et créations en crochet.`],
     },
     ...(publicationDirector
       ? [{ id: 'publication', title: 'Directeur de la publication', paragraphs: [publicationDirector] } satisfies LegalSection]
@@ -203,7 +202,7 @@ export function legalNoticeSections({ storeName }: { storeName: string }): Legal
     {
       id: 'contact',
       title: 'Contact',
-      paragraphs: [],
+      paragraphs: ['WhatsApp et assistance : +225 07 09 06 25 50.'],
       showContact: true,
     },
     {

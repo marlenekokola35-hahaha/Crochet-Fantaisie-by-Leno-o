@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AnonymizeCustomerForm } from '@/components/admin/AnonymizeCustomerForm';
 import { ADMIN_HOME_PATH } from '@/lib/constants/auth';
-import { CUSTOMER_RETENTION_MONTHS } from '@/lib/constants/retention';
+import { CUSTOMER_RETENTION_DAYS } from '@/lib/constants/retention';
 import { requireAdminPage } from '@/server/auth/guards';
 
 export const metadata: Metadata = { title: 'Données clients' };
@@ -41,7 +41,7 @@ export default async function AdminCustomerDataPage() {
         <AnonymizeCustomerForm />
       </div>
       <p className="help-text" style={{ marginTop: 'var(--space-4)', maxWidth: '40rem' }}>
-        Sans demande, les données d’un client sont conservées {CUSTOMER_RETENTION_MONTHS} mois après sa dernière commande
+        Sans demande, les données d’un client sont conservées {CUSTOMER_RETENTION_DAYS} jours après sa dernière réservation ou commande
         (durée proposée, en cours de validation). L’effacement automatique n’est actif que si vous l’avez activé.
       </p>
     </main>

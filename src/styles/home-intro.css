@@ -1,0 +1,26 @@
+.teaser-photo.has-video { opacity: 1; overflow: hidden; }
+.teaser-photo.has-video .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.teaser-photo.has-video::after { content: ''; position: absolute; inset: 0; background: rgb(12 32 20 / 0.45); }
+.intro3d { height: 300vh; }
+.intro3d__stage { position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; flex-direction: column; padding: calc(var(--header-h, 72px) + 1rem) var(--gutter) 1rem; }
+html:has(.site-header) main#contenu .intro3d__title { margin: 0 auto; max-width: 16ch; text-align: center; font-family: var(--font-title); font-weight: 400; font-size: var(--section-title); line-height: 1.05; text-transform: uppercase; color: #fff; }
+html:has(.site-header) main#contenu .intro3d__title em { font-style: italic; text-transform: none; }
+.intro3d__canvas { flex: 1; min-height: 0; width: 100%; }
+.home-intro { display: grid; justify-items: center; gap: 1.5rem; padding: clamp(3rem, 8vw, 6rem) var(--gutter); text-align: center; font-size: 1.125rem; line-height: 1.5; color: #f2f5f3; }
+.home-intro p { margin: 0; max-width: 40rem; }
+.home-intro .home-intro__lead { font-size: clamp(1.5rem, 3vw, 2.25rem); line-height: 1.25; }
+.home-intro .hero-contact { justify-self: end; }
+.home-intro__cta { display: inline-flex; align-items: center; min-height: 3.25rem; padding: 0 2rem; border-radius: 999px; background: #f8f5ef; color: #0c2014; font-size: 0.875rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; text-decoration: none; }
+.home-intro__cta:hover { background: #c5a15b; }
+.founder { display: grid; gap: 2rem; padding: clamp(3rem, 8vw, 6rem) var(--gutter); }
+.founder__photo { width: 100%; max-width: 30rem; height: auto; aspect-ratio: 4 / 5; object-fit: cover; filter: grayscale(1); margin-inline: auto; }
+.founder__text { display: grid; gap: 1.25rem; align-content: center; justify-items: start; font-size: 1.125rem; line-height: 1.5; color: #f2f5f3; }
+.founder__text p { margin: 0; max-width: 38rem; }
+html:has(.site-header) main#contenu .founder__name { margin: 0; font-size: var(--section-title); }
+.founder__text .founder__role { color: #c9d2cc; }
+.founder__text .founder__lead { font-size: 1.5rem; }
+@media (min-width: 48rem) { .founder { grid-template-columns: 2fr 3fr; align-items: center; gap: 5rem; } }
+
+/* Même taille de description que les pages légales */
+html:has(.site-header) .ed__body, html:has(.site-header) .steps__text, html:has(.site-header) [class*='scrollvideo'] p { font-size: 1.125rem; line-height: 1.5; }
+html:has(.site-header) .ed__body p.ed__quiet { font-size: 1rem; }

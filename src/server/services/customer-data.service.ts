@@ -1,12 +1,12 @@
 import { Prisma } from '@prisma/client';
 import {
   ANONYMIZED_ADDRESS,
-  CUSTOMER_RETENTION_MONTHS,
+  CUSTOMER_RETENTION_DAYS,
   FINAL_DELIVERY_STATUSES,
   RETENTION_BATCH_SIZE,
 } from '@/lib/constants/retention';
 import { RESERVATION_CUSTOMER_EMAIL_TYPES } from '@/lib/rental/reservation-emails';
-import { anonymizeReceiptData, anonymizedCustomerFields, retentionCutoff } from '@/lib/retention';
+import { anonymizeReceiptData, anonymizedCustomerFields } from '@/lib/retention';
 import { DEFAULT_DIAL_CODE, normalizePhone } from '@/lib/shop/phone';
 import { prisma } from '@/server/db';
 import { HttpError } from '@/server/http';
@@ -37,7 +37,7 @@ export interface AnonymizeResult {
 async function anonymizeCustomerInTransaction(tx: Prisma.TransactionClient, customerId: string, now: Date): Promise<AnonymizeResult> {
   const customer = await tx.customer.findUnique({
     where: { id: customerId },
-    select: { id: true, anonymizedAt: true, orders: { select: { id: true, deliveryStatus: true } } },
+    select: { id: true, anonymizedAt: true, orders: { select: { id: true, deliveryStatus: true } }, reservations: { select: { status: true } } },
   });
   if (!customer) throw new HttpError(404, 'NOT_FOUND', 'Client introuvable.');
 
@@ -51,6 +51,19 @@ async function anonymizeCustomerInTransaction(tx: Prisma.TransactionClient, cust
       'CONFLICT',
       `Ce client a ${open} commande${open > 1 ? 's' : ''} en cours (ni livrée ni annulée). Termine ou annule ${open > 1 ? 'ces commandes' : 'cette commande'} d’abord.`,
     );
+  }
+
+  const reservations = customer.reservations ?? [];
+  if (reservations.some((reservation) => !['CLOSED', 'EXPIRED', 'CANCELLED'].includes(reservation.status))) {
+    throw new HttpError(409, 'CONFLICT', 'Cette cliente a une réservation en cours. Termine ou annule-la d’abord.');
+  }
+  if (reservations.length > 0) {
+    await tx.reservation.updateMany({
+      where: { customerId },
+      data: { deliveryAddress: ANONYMIZED_ADDRESS, deliveryCommune: null, deliveryLatitude: null, deliveryLongitude: null, customerNote: null, internalNote: null, contractData: Prisma.DbNull },
+    });
+    await tx.reservationPayment.updateMany({ where: { reservation: { customerId } }, data: { note: null } });
+    await tx.reservationStatusHistory.updateMany({ where: { reservation: { customerId } }, data: { note: null } });
   }
 
   // Adresse, message du client et notes de la vendeuse : texte libre, donc susceptible de contenir n'importe quoi.
@@ -113,7 +126,7 @@ export async function anonymizeCustomerByPhone(input: { dialCode?: string; phone
 
 export interface PurgeSummary {
   cutoff: string;
-  retentionMonths: number;
+  retentionDays: number;
   anonymized: number;
   /** Clients devenus non effaçables entre la sélection et le traitement (une commande s'est rouverte). */
   skipped: number;
@@ -130,16 +143,17 @@ function expiredCustomersWhere(cutoff: Date): Prisma.CustomerWhereInput {
   return {
     anonymizedAt: null,
     createdAt: { lt: cutoff },
+    reservations: { none: { OR: [{ createdAt: { gte: cutoff } }, { returnAt: { gte: cutoff } }, { status: { notIn: ['CLOSED', 'EXPIRED', 'CANCELLED'] } }] } },
     orders: { none: { OR: [{ createdAt: { gte: cutoff } }, { deliveryStatus: { notIn: [...FINAL_DELIVERY_STATUSES] } }] } },
   };
 }
 
 /** Fin de conservation : un passage de la tâche planifiée (un lot de clients). */
-export async function purgeExpiredCustomers(options: { now?: Date; months?: number; batchSize?: number } = {}): Promise<PurgeSummary> {
+export async function purgeExpiredCustomers(options: { now?: Date; days?: number; batchSize?: number } = {}): Promise<PurgeSummary> {
   const now = options.now ?? new Date();
-  const months = options.months ?? CUSTOMER_RETENTION_MONTHS;
+  const days = options.days ?? CUSTOMER_RETENTION_DAYS;
   const batchSize = options.batchSize ?? RETENTION_BATCH_SIZE;
-  const cutoff = retentionCutoff(now, months);
+  const cutoff = new Date(now.getTime() - days * 86_400_000);
   const where = expiredCustomersWhere(cutoff);
 
   const batch = await prisma.customer.findMany({ where, select: { id: true }, orderBy: { createdAt: 'asc' }, take: batchSize });
@@ -163,9 +177,9 @@ export async function purgeExpiredCustomers(options: { now?: Date; months?: numb
 
   const remaining = await prisma.customer.count({ where });
   if (anonymized > 0 || failed > 0) {
-    await recordAudit({ action: 'RETENTION_PURGE', adminUserId: null, details: { anonymized, skipped, failed, retentionMonths: months } });
+    await recordAudit({ action: 'RETENTION_PURGE', adminUserId: null, details: { anonymized, skipped, failed, retentionDays: days } });
   }
-  const summary: PurgeSummary = { cutoff: cutoff.toISOString(), retentionMonths: months, anonymized, skipped, failed, remaining };
+  const summary: PurgeSummary = { cutoff: cutoff.toISOString(), retentionDays: days, anonymized, skipped, failed, remaining };
   logInfo('retention.purge', { ...summary });
   return summary;
 }

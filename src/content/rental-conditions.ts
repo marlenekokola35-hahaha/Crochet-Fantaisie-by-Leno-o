@@ -25,6 +25,7 @@ export function rentalConditions(rules: SiteRules): ConditionSection[] {
       title: 'Réservation et acompte',
       paragraphs: [
         `Votre demande bloque la robe pendant ${hours(rules.holdHours)}. Elle est confirmée par Leno’o à la réception de l’acompte de ${percent(rules.downPaymentPercent)} du prix de location, qui bloque les dates.`,
+        'La durée minimale de location est d’une journée. Il est conseillé de réserver au moins un mois à l’avance.',
         'La location standard dure 24 heures. Au moins 24 heures séparent le retour d’une robe de sa remise en location suivante.',
       ],
     },
@@ -44,13 +45,14 @@ export function rentalConditions(rules: SiteRules): ConditionSection[] {
     {
       title: 'Remise de la robe',
       paragraphs: [
-        'À la livraison, Leno’o vérifie votre pièce d’identité en main propre (le type de pièce est noté, sans copie ni numéro) et vous fait signer le contrat avant de vous remettre la robe. Des photos sont prises au départ et au retour pour constater l’état de la robe.',
+        'Si la robe essayée ne vous convient pas, une autre robe vous est proposée, ou une nouvelle robe est confectionnée selon le modèle souhaité.',
+        'À la livraison, Leno’o vérifie votre pièce d’identité en main propre (le type de pièce est noté, sans copie ni numéro) et vous fait signer le contrat avant de vous remettre la robe. Des photos peuvent être prises au départ et au retour pour constater l’état de la robe.',
       ],
     },
     {
       title: 'Retour et retard',
       paragraphs: [
-        'La robe est rendue à la date et à l’heure indiquées.',
+        'La robe est rendue à la date et à l’heure indiquées. Le retour est à votre charge. Aucun retard n’est toléré.',
         `En cas de retard, ${percent(rules.latePenaltyPercent)} de la caution sont dus par jour de retard (${fcfa(lateFeePerDay(rules))} par jour pour une caution de ${fcfa(LATE_EXAMPLE_DEPOSIT)}). Pénalités et retenues sont prises d’abord sur la caution.`,
       ],
     },
@@ -69,12 +71,13 @@ export function rentalConditions(rules: SiteRules): ConditionSection[] {
     },
     {
       title: 'Restitution de la caution',
-      paragraphs: [`La caution est rendue au plus tard ${hours(rules.depositRefundHours)} après le retour, une fois la robe contrôlée, sous réserve des retenues justifiées ci-dessus.`],
+      paragraphs: [`La caution est rendue au plus tard ${hours(rules.depositRefundHours)} après le retour, une fois la robe contrôlée, sous réserve des retenues justifiées ci-dessus. En général, elle est rendue quelques heures après la vérification.`],
     },
     {
       title: 'Annulation',
       paragraphs: [
         `Pour une robe disponible, la caution et ${percent(rules.cancelRefundPercent)} de l’acompte sont restitués. Pour une robe à confectionner, la caution seule est restituée.`,
+        'Le délai d’annulation est de 72 heures après la réservation. Après le paiement intégral, 80 % de la somme est remboursée et 20 % sont retenus.',
       ],
     },
   ];

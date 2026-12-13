@@ -1,6 +1,5 @@
-import { BRAND_CONTACT, OPEN_HOME, TEASER } from '@/content/teaser';
-import { formatPhoneDisplay } from '@/lib/shop/phone';
-import { whatsappLink } from '@/lib/shop/whatsapp';
+import { HeroVideo } from '@/components/landing/HeroVideo';
+import { OPEN_HOME, TEASER } from '@/content/teaser';
 import { HeroLogoDock } from './HeroLogoDock';
 import { plainSwash } from './SwashText';
 
@@ -17,12 +16,14 @@ interface TeaserProps {
  * Dessous, le bloc d'introduction : texte court, puis les coordonnées (WhatsApp/assistance et e-mail) alignées à droite.
  * La classe `hero-bleed` fait passer la page sous l'en-tête.
  */
-export function Teaser({ contactEmail, reservationOpen = false }: TeaserProps) {
+export function Teaser({ reservationOpen = false }: TeaserProps) {
   const content = reservationOpen ? OPEN_HOME : TEASER;
   return (
     <>
       <section className="teaser hero-bleed" aria-labelledby="teaser-title">
-        <div className="teaser-photo" aria-hidden="true" style={TEASER.heroImage ? { backgroundImage: `url(${TEASER.heroImage})` } : undefined} />
+        <div className="teaser-photo has-video" aria-hidden="true">
+          <HeroVideo />
+        </div>
         <h1 id="teaser-title" className="visually-hidden">
           {plainSwash(content.heroTitle)}
         </h1>
@@ -33,16 +34,6 @@ export function Teaser({ contactEmail, reservationOpen = false }: TeaserProps) {
         <HeroLogoDock />
       </section>
 
-      <section className="hero-intro" aria-label="Présentation">
-        <p className="hero-intro__lead">{content.lead}</p>
-        <address className="hero-contact">
-          <span>{BRAND_CONTACT.label}</span>
-          <a href={whatsappLink(BRAND_CONTACT.phone) ?? undefined} target="_blank" rel="noopener noreferrer" data-track="hero_whatsapp">
-            {formatPhoneDisplay(BRAND_CONTACT.phone)}
-          </a>
-          {contactEmail && <a href={`mailto:${contactEmail}`}>{contactEmail}</a>}
-        </address>
-      </section>
     </>
   );
 }

@@ -70,5 +70,35 @@
     "publicId": "crochet-fantaisie/public/brand/logo-crochet-640",
     "resourceType": "image",
     "updatedAt": "2026-12-12T07:55:35.995Z"
+  },
+  "brand/akatech-logo.webp": {
+    "hash": "753a214b095e7dc62b2b66090374a2ebc07ea7ea8a13e9dce447d6c8dd4868bb",
+    "publicId": "crochet-fantaisie/public/brand/akatech-logo",
+    "resourceType": "image",
+    "updatedAt": "2026-12-13T01:25:55.566Z"
+  },
+  "brand/lenoo-portrait.webp": {
+    "hash": "60b45049b09ee1e541e6d90efaefc27c96a129275af536535989a5e3f42c86f4",
+    "publicId": "crochet-fantaisie/public/brand/lenoo-portrait",
+    "resourceType": "image",
+    "updatedAt": "2026-12-13T01:25:57.206Z"
+  },
+  "models/robe-verte.glb": {
+    "hash": "f2538a1d0681e60dae9b61a8e905cee654af2d95fdfefb1b42edf6c9e63a0413",
+    "publicId": "crochet-fantaisie/public/models/robe-verte.glb",
+    "resourceType": "raw",
+    "updatedAt": "2026-12-13T01:26:17.696Z"
+  },
+  "video/hero-mobile.webm": {
+    "hash": "5a70e30bd3b01bdf13823ff268cd6b0c44ad4a22a29d64d51f19dc0477efc4a0",
+    "publicId": "crochet-fantaisie/public/video/hero-mobile",
+    "resourceType": "video",
+    "updatedAt": "2026-12-13T01:26:32.440Z"
+  },
+  "video/hero-pc.webm": {
+    "hash": "fcd9a7538994e70534c115abb84bda33019183d05d22795c0eda9ead43c9a318",
+    "publicId": "crochet-fantaisie/public/video/hero-pc",
+    "resourceType": "video",
+    "updatedAt": "2026-12-13T01:26:48.290Z"
   }
 }

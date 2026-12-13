@@ -28,7 +28,7 @@ export const OPEN_HOME = {
   title: 'Robe événementielle à Bouaké',
   /** Titre du héros façon maquette : une lettre entre accolades est rendue en calligraphie (SwashText). */
   heroTitle: 'Robe événe{m}entielle à Bou{a}ké',
-  lead: 'Des robes confectionnées par Leno’o, à louer pour vos plus beaux moments. Choisissez la vôtre, vérifiez ses dates libres et envoyez votre demande : la robe est livrée chez vous, à Bouaké.',
+  lead: 'Choisissez la vôtre, vérifiez ses dates libres et envoyez votre demande : la robe est livrée chez vous, à Bouaké.',
   collectionLabel: 'Découvrir la collection',
 } as const;
 

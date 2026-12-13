@@ -19,7 +19,7 @@ export const LEGAL_DETAILS: LegalDetails = {
   registration: null,
   capital: null,
   taxId: null,
-  publicationDirector: null,
+  publicationDirector: 'Kokola Marlène Emmanuella',
 };
 
 /**

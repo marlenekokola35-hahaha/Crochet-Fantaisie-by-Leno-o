@@ -3,7 +3,7 @@ import { bannerText, cookiesSections, CHOICE_STATUS, type LegalSection } from '@
 import { PRIVACY_TEXTS_VALIDATED } from '@/content/legal-status';
 import { privacyIntro, privacySections } from '@/content/privacy';
 import { CONSENT_COOKIE_DAYS, CONSENT_COOKIE_NAME } from '@/lib/consent';
-import { ANALYTICS_DETAIL_RETENTION_DAYS, CUSTOMER_RETENTION_MONTHS } from '@/lib/constants/retention';
+import { ANALYTICS_DETAIL_RETENTION_DAYS, CUSTOMER_RETENTION_DAYS } from '@/lib/constants/retention';
 import { CART_STORAGE_KEY } from '@/lib/shop/cart';
 
 const flatten = (sections: LegalSection[]) =>
@@ -52,7 +52,7 @@ describe('textes de confidentialité', () => {
 
   it('lisent la durée de conservation dans la constante du code, pas dans un texte figé', () => {
     for (const { privacy } of variants) {
-      expect(privacy).toContain(`${CUSTOMER_RETENTION_MONTHS} mois après votre dernière commande`);
+      expect(privacy).toContain(`${CUSTOMER_RETENTION_DAYS} jours après votre dernière réservation ou commande`);
     }
   });
 

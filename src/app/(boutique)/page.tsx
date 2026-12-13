@@ -1,6 +1,9 @@
 import type { Metadata } from 'next';
 import { JsonLd } from '@/components/shop/JsonLd';
 import '@/styles/scroll-video.css';
+import '@/styles/home-intro.css';
+import { DressScene } from '@/components/landing/DressScene';
+import { HomeIntro } from '@/components/landing/HomeIntro';
 import '@/styles/contact-minimal.css';
 import { AboutTeaser } from '@/components/landing/AboutTeaser';
 import { CollectionBlock } from '@/components/landing/CollectionBlock';
@@ -42,6 +45,8 @@ export default async function HomePage() {
   return (
     <>
       <Teaser contactEmail={settings.contactEmail} reservationOpen={RESERVATION_ENABLED} />
+      <DressScene />
+      <HomeIntro contactEmail={settings.contactEmail} reservationOpen={RESERVATION_ENABLED} />
       <StatsBand stats={visibleStats(counts, STATS_CONFIG)} />
       <ScrollVideo label={HOME_SCROLL.label} posters={HOME_SCROLL.poster} frames={HOME_SCROLL.frames} beats={HOME_SCROLL.beats} lengthVh={HOME_SCROLL.lengthVh} />
       <AboutTeaser />

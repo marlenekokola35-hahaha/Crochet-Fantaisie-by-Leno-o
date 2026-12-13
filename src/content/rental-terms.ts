@@ -23,6 +23,7 @@ export function contractClauses(data: ContractData): string[] {
     'Perte ou robe irréparable : la locataire doit la valeur de remplacement de la robe ; le prix de location et la caution déjà versés s’imputent sur cette valeur, et seule la différence éventuelle reste à payer.',
     `Restitution : la caution est rendue au plus tard ${rules.depositRefundHours} h après le retour, une fois la robe contrôlée.`,
     `Annulation : pour une robe disponible, la caution et ${rules.cancelRefundPercent} % de l’acompte sont restitués ; pour une robe à confectionner, la caution seule.`,
-    'État de la robe : des photos sont prises au départ et au retour pour constater son état.',
+    'Annulation : délai de 72 heures après la réservation ; après le paiement intégral, 80 % remboursés et 20 % retenus. Aucun retard de retour n’est toléré ; le retour est à la charge de la locataire.',
+    'État de la robe : des photos peuvent être prises au départ et au retour pour constater son état.',
   ];
 }

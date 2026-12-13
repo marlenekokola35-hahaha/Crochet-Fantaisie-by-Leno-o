@@ -3,10 +3,9 @@
 // lisent cette valeur, donc le texte publié et le comportement ne peuvent pas diverger.
 
 /**
- * Durée de conservation des données d'un client, comptée depuis sa DERNIÈRE commande, avant anonymisation. 🟡
- * Valeur PROPOSÉE (pas une règle juridique) : à faire valider par la cliente et un professionnel (cahier §14.2).
+ * Durée de conservation des données d'un client, comptée depuis sa DERNIÈRE réservation ou commande, avant anonymisation (80 jours, décidé le 12 déc. 2026).
  */
-export const CUSTOMER_RETENTION_MONTHS = 36;
+export const CUSTOMER_RETENTION_DAYS = 80;
 
 /** Nombre de clients traités par passage de la purge automatique (borne le temps d'exécution et les transactions). */
 export const RETENTION_BATCH_SIZE = 50;
