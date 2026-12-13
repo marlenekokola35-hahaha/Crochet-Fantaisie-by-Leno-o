@@ -19,9 +19,9 @@
   --color-brown-deep: var(--color-green); --color-gold-orange: var(--color-gold); --color-terracotta: var(--color-reserved); --color-peach: #EFE6D2;
 
   --font-body: var(--font-manrope), system-ui, sans-serif;
-  --font-brand: var(--font-cormorant), Georgia, serif;
-  --font-logo: var(--font-cinzel), Georgia, serif;
-  --font-title: var(--font-cormorant), Georgia, serif;
+  --font-brand: var(--font-bodoni), Georgia, serif;
+  --font-logo: var(--font-bodoni), Georgia, serif;
+  --font-title: var(--font-bodoni), Georgia, serif;
 
   /* Échelle typographique mobile (CDC §4.8) : titres de section ≈ 40 px en majuscules, textes ≈ 17 px à interligne serré. */
   --text-hero: clamp(3.5rem, 22vw, 6.5rem);

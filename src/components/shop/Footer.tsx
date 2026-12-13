@@ -25,7 +25,7 @@ export function Footer({ settings, reservationEnabled }: { settings: PublicSetti
   const { storeName } = settings;
   const contacts: FooterContact[] = [
     ...buildSocialLinks(settings),
-    ...(settings.contactEmail ? [{ name: 'mail' as const, label: 'E-mail', href: `mailto:${settings.contactEmail}` }] : []),
+    ...(settings.contactEmail ? [{ name: 'mail' as const, label: settings.contactEmail, href: `mailto:${settings.contactEmail}` }] : []),
   ];
   const showContact = hasContactChannels(settings);
 

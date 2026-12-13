@@ -24,7 +24,7 @@ describe('réseaux de la marque', () => {
 
   it('pied de page : un lien par réseau, filigrane, « Crédits » après « Cookies » avec le logo AKATech, plus de « Créé »', () => {
     const html = renderToStaticMarkup(<Footer settings={all} reservationEnabled />);
-    for (const label of ['WhatsApp', 'Instagram', 'TikTok', 'Facebook']) expect(html).toContain(`>${label}</a>`);
+    for (const label of ['+225 07 00 00 00 00', 'Instagram', 'TikTok', 'Facebook']) expect(html).toContain(`>${label}</a>`);
     expect(html).toContain('class="fz-mark"');
     expect(html.indexOf('href="/cookies"')).toBeLessThan(html.indexOf('href="/credits"'));
     expect(html).toContain('/brand/akatech-logo.webp');
@@ -40,10 +40,10 @@ describe('réseaux de la marque', () => {
 
   it('menu du téléphone : seulement WhatsApp et e-mail ; à défaut de numéro dans les Réglages, celui de la marque ; l’e-mail seulement s’il est renseigné', () => {
     expect(buildMenuContacts({ ...all, contactEmail: 'contact@exemple.test' })).toEqual([
-      { name: 'whatsapp', label: 'WhatsApp', href: 'https://wa.me/2250700000000' },
-      { name: 'mail', label: 'E-mail', href: 'mailto:contact@exemple.test' },
+      { name: 'whatsapp', label: '+225 07 00 00 00 00', href: 'https://wa.me/2250700000000' },
+      { name: 'mail', label: 'contact@exemple.test', href: 'mailto:contact@exemple.test' },
     ]);
-    expect(buildMenuContacts(base)).toEqual([{ name: 'whatsapp', label: 'WhatsApp', href: 'https://wa.me/2250709062550' }]);
+    expect(buildMenuContacts(base)).toEqual([{ name: 'whatsapp', label: '+225 07 09 06 25 50', href: 'https://wa.me/2250709062550' }]);
   });
 
 });

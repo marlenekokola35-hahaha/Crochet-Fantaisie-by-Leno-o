@@ -6,6 +6,7 @@ import { howItWorksSteps, rulesToKnow } from '@/content/how-it-works';
 import { PROCESS } from '@/content/process';
 import type { SiteRules } from '@/content/site-rules';
 import { CONTACT, CUSTOM_ORDERS, PHOTOGRAPHERS, customParcours } from '@/content/studio-pages';
+import { LIVRAISON } from '@/content/help-delivery';
 import { contentPage } from '@/lib/seo/content-pages';
 import { ContentPage, ContentSection, FaqList, LinkButton, Notice, WhatsAppButton } from './ContentParts';
 
@@ -195,6 +196,33 @@ export function ContactView({ links, form }: { links: ContactLinks; form?: React
         <p>{CONTACT.zone}</p>
         <p>{CONTACT.privacy}</p>
       </ContentSection>
+    </ContentPage>
+  );
+}
+
+export function DeliveryView({ whatsappHref }: { whatsappHref: string | null }) {
+  const groups = [
+    { title: 'Location', points: LIVRAISON.points.slice(0, 3) },
+    { title: 'Création à acheter', points: LIVRAISON.points.slice(3) },
+  ];
+  return (
+    <ContentPage title={LIVRAISON.title} lead={LIVRAISON.lead} crumb={crumbOf('/livraison')}>
+      {groups.map((group) => (
+        <ContentSection key={group.title} title={group.title}>
+          <ul className="cf-list">
+            {group.points.map((point) => (
+              <li key={point}>{point}</li>
+            ))}
+          </ul>
+        </ContentSection>
+      ))}
+      <p>{LIVRAISON.returnNote}</p>
+      <div className="cf-actions">
+        <WhatsAppButton href={whatsappHref}>{LIVRAISON.cta}</WhatsAppButton>
+        <LinkButton href="/conditions-de-location" ghost>
+          Voir les conditions
+        </LinkButton>
+      </div>
     </ContentPage>
   );
 }

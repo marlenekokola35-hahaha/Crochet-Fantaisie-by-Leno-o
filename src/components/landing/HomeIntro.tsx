@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { BRAND_CONTACT, OPEN_HOME, TEASER } from '@/content/teaser';
+import { BRAND_CONTACT, } from '@/content/teaser';
 import { formatPhoneDisplay } from '@/lib/shop/phone';
 import { whatsappLink } from '@/lib/shop/whatsapp';
 
@@ -20,7 +20,6 @@ export function HomeIntro({ contactEmail, reservationOpen }: { contactEmail: str
         <p>
           <strong>Une création. Une occasion. Une histoire à vivre.</strong>
         </p>
-        <p>{reservationOpen ? OPEN_HOME.lead : TEASER.lead}</p>
         <address className="hero-contact">
           <span>{BRAND_CONTACT.label}</span>
           <a href={whatsapp} target="_blank" rel="noopener noreferrer" data-track="hero_whatsapp">

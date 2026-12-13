@@ -1,0 +1,48 @@
+/* Règles communes. Polices : --font-title (Bodoni Moda), --font-script (Pinyon), --font-body (Manrope). */
+html:has(.site-header) { --txt-desc: clamp(1.5rem, 3vw, 2.25rem); --btn-h: 3.25rem; }
+
+/* Textes et titres de section */
+html:has(.site-header) main#contenu :is(section, article) :is(p, li):not([class]),
+html:has(.site-header) main#contenu :is(.ed__body, .ed__body p, .steps__text, .pr-card__lead, .founder__text p, .home-intro__block p, [class*='scrollvideo'] p) { font-size: var(--txt-desc); line-height: 1.35; }
+html:has(.site-header) main#contenu :is(section, article, header) > h2:not([class*='card']), html:has(.site-header) main#contenu h1 { font-family: var(--font-title); font-size: var(--section-title); line-height: 1.05; }
+
+/* Boutons : 1 principal (plein), 2 secondaire (contour), 3 tertiaire (lien) */
+html:has(.site-header) :is(.btn, .home-intro__cta, .cf-btn, .cd-btn, .fz-news .newsletter__row button) { display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: var(--btn-h); padding: 0 1.75rem; border-radius: 999px; font-family: var(--font-body); font-size: .875rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; text-decoration: none; }
+html:has(.site-header) .btn-link { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0; border: 0; background: none; color: inherit; font: 600 .875rem var(--font-body); text-decoration: underline; text-decoration-color: #c5a15b; text-underline-offset: .35em; }
+html:has(.site-header) :is(.btn, .btn-link, .home-intro__cta, .cf-btn, .cd-btn):focus-visible { outline: 2px solid #c5a15b; outline-offset: 3px; }
+html:has(.site-header) :is(.btn, .btn-link, .cf-btn, .cd-btn):disabled { opacity: .5; cursor: not-allowed; }
+
+/* Principal : blanc, texte vert ; survol or champagne */
+html:has(.site-header) :is(.btn, .home-intro__cta, .cf-btn, .cd-btn):not(#_):not(#__) { background: #fff; color: #0c2014; border: 0; text-shadow: none; }
+html:has(.site-header) :is(.btn, .home-intro__cta, .cf-btn, .cd-btn):not(#_):not(#__):hover:not(:disabled) { background: #c5a15b; color: #0c2014; }
+/* Secondaire : pilule or sans contour ; survol transparent */
+html:has(.site-header) :is(.btn-ghost, .btn-outline, .btn-quiet, .cd-btn:not(.cd-btn--solid), .cf-btn--ghost, .fz-news .newsletter__row button):not(#_):not(#__):not(#_):not(#__) { background: #c5a15b; color: #0c2014; border: 0; }
+html:has(.site-header) :is(.btn-ghost, .btn-outline, .btn-quiet, .cd-btn:not(.cd-btn--solid), .cf-btn--ghost, .fz-news .newsletter__row button):not(#_):not(#__):not(#_):not(#__):hover:not(:disabled) { background: transparent; color: inherit; }
+html:has(.site-header) .btn-danger:not(#_):not(#__):not(#_):not(#__) { color: var(--color-reserved); }
+
+/* Champs : comme le formulaire de contact (filet dessous) */
+html:has(.site-header) body :is(input:not([type='checkbox'], [type='radio'], [type='file'], [type='hidden'], [type='range']), select, textarea) { width: 100%; min-height: 2.75rem; padding: .5rem 0; border: 0; border-bottom: 1px solid rgb(197 161 91 / .75); border-radius: 0; background-color: transparent; color: inherit; font-family: var(--font-body); font-size: 1rem; }
+html:has(.site-header) body :is(input, select, textarea):focus-visible { outline: none; box-shadow: 0 1px 0 0 #c5a15b; }
+html:has(.site-header) select option { color: #0c2014; }
+
+/* Panier : même croix que le menu */
+html:has(.site-header) .cd-close { position: relative; width: 2.75rem; height: 2.75rem; color: #c5a15b; }
+.cd-close svg { display: none; }
+.cd-close::before, .cd-close::after { content: ''; position: absolute; top: calc(50% - 1px); left: calc(50% - .875rem); width: 1.75rem; height: 2px; border-radius: 2px; background: currentColor; transform: rotate(45deg); }
+.cd-close::after { transform: rotate(-45deg); }
+
+/* Menu mobile centré */
+.mm-links, .mm-foot { text-align: center; justify-items: center; }
+.mm-links > li { width: 100%; }
+.mm-link { justify-content: center; }
+.mm-socials { justify-content: center; }
+html .mm-social, html .fz-socials a { text-transform: none; letter-spacing: 0; font-size: 1rem; overflow-wrap: anywhere; }
+
+/* Pied de page blanc, grande signature verte */
+html .site-footer.fz { --fz-champagne: #fff; }
+html .fz-mark { display: flex; justify-content: center; align-items: baseline; margin: 0; overflow: hidden; white-space: nowrap; color: #0c2014; font-family: var(--font-title); font-size: 16vw; line-height: 1.25; }
+.fz-mark__script { font-family: var(--font-script); font-size: 1.35em; }
+html .fz-band em { color: #c5a15b; }
+
+/* Puces or */
+html:has(.site-header) .cf-list li::marker { color: #c5a15b; }

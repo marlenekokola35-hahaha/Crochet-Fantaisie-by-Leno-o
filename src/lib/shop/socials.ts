@@ -14,9 +14,15 @@ export interface SocialLink {
  * Réseaux de la marque, dans l'ordre d'affichage (WhatsApp, Instagram, TikTok, Facebook). Un réseau sans lien configuré
  * n'apparaît pas : aucun lien n'est fabriqué. Source unique du pied de page et du pied du menu.
  */
+function phoneLabel(link: string): string {
+  const n = /(?:wa\.me\/|phone=)\+?(\d{8,15})/.exec(link)?.[1];
+  if (!n) return 'WhatsApp';
+  return n.startsWith('225') ? `+225 ${(n.slice(3).match(/\d{1,2}/g) ?? []).join(' ')}` : `+${n}`;
+}
+
 export function buildSocialLinks(settings: Pick<PublicSettings, 'whatsappLink' | 'instagramUrl' | 'tiktokUrl' | 'facebookUrl'>): SocialLink[] {
   const links: Array<SocialLink | null> = [
-    settings.whatsappLink ? { name: 'whatsapp', label: 'WhatsApp', href: settings.whatsappLink } : null,
+    settings.whatsappLink ? { name: 'whatsapp', label: phoneLabel(settings.whatsappLink), href: settings.whatsappLink } : null,
     settings.instagramUrl ? { name: 'instagram', label: 'Instagram', href: settings.instagramUrl } : null,
     settings.tiktokUrl ? { name: 'tiktok', label: 'TikTok', href: settings.tiktokUrl } : null,
     settings.facebookUrl ? { name: 'facebook', label: 'Facebook', href: settings.facebookUrl } : null,
@@ -37,8 +43,8 @@ export interface MenuContact {
 export function buildMenuContacts(settings: Pick<PublicSettings, 'whatsappLink' | 'contactEmail'>): MenuContact[] {
   const whatsapp = settings.whatsappLink ?? whatsappLink(BRAND_CONTACT.phone);
   const contacts: Array<MenuContact | null> = [
-    whatsapp ? { name: 'whatsapp', label: 'WhatsApp', href: whatsapp } : null,
-    settings.contactEmail ? { name: 'mail', label: 'E-mail', href: `mailto:${settings.contactEmail}` } : null,
+    whatsapp ? { name: 'whatsapp', label: phoneLabel(whatsapp), href: whatsapp } : null,
+    settings.contactEmail ? { name: 'mail', label: settings.contactEmail, href: `mailto:${settings.contactEmail}` } : null,
   ];
   return contacts.filter((contact): contact is MenuContact => contact !== null);
 }

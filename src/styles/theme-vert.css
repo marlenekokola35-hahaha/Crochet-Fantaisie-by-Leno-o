@@ -337,7 +337,7 @@ html:has(.site-header) .hero-intro { display: grid; justify-items: center; gap: 
 html:has(.site-header) .hero-intro__mark { width: 4.5rem; height: auto; }
 html:has(.site-header) .hero-intro__tagline { margin: 0; font-family: var(--font-title); font-style: italic; font-weight: 400; font-size: clamp(1.5rem, 3.4vw, 2.25rem); line-height: 1.2; }
 html:has(.site-header) .hero-intro__lead { margin: 0; max-width: 34rem; font-size: 0.8125rem; line-height: 1.75; letter-spacing: 0.08em; text-transform: uppercase; color: #FFFFFF; }
-html:has(.site-header) .hero-contact { justify-self: end; display: grid; justify-items: end; max-width: 100%; margin-top: clamp(1.5rem, 4vw, 3rem); font-family: var(--font-cormorant), Georgia, serif; font-style: normal; font-size: clamp(1.375rem, 2.2vw, 2rem); line-height: 1.25; text-align: right; }
+html:has(.site-header) .hero-contact { justify-self: end; display: grid; justify-items: end; max-width: 100%; margin-top: clamp(1.5rem, 4vw, 3rem); font-family: var(--font-bodoni), Georgia, serif; font-style: normal; font-size: clamp(1.375rem, 2.2vw, 2rem); line-height: 1.25; text-align: right; }
 html:has(.site-header) .hero-contact a { color: #FFFFFF; text-decoration: none; overflow-wrap: anywhere; }
 html:has(.site-header) .hero-contact a:hover { color: #C5A15B; }
 

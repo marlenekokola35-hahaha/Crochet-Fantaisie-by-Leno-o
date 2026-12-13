@@ -5,15 +5,6 @@ import '@/styles/globals.css';
 import { SEO } from '@/content/seo';
 
 // Polices de la charte (CDC §4.3), hébergées dans le projet pour que le build ne dépende pas de Google Fonts.
-const cormorant = localFont({
-  src: [
-    { path: './fonts/cormorant-garamond-latin.woff2', weight: '300 600', style: 'normal' },
-    { path: './fonts/cormorant-garamond-italic-latin.woff2', weight: '300 600', style: 'italic' },
-  ],
-  variable: '--font-cormorant',
-  display: 'swap',
-});
-const cinzel = localFont({ src: './fonts/cinzel-medium-latin.woff2', weight: '500', variable: '--font-cinzel', display: 'swap' });
 const manrope = localFont({ src: './fonts/manrope-latin.woff2', weight: '400 700', variable: '--font-manrope', display: 'swap' });
 // Polices de la maquette de référence (10 déc. 2026) : didone des titres et calligraphie des lettres ornées. Téléchargées par Next au
 // moment du build puis servies par le site lui-même (aucune requête vers Google côté visiteuse).
@@ -35,7 +26,7 @@ export const viewport: Viewport = { width: 'device-width', initialScale: 1, them
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${cormorant.variable} ${cinzel.variable} ${manrope.variable} ${bodoni.variable} ${pinyon.variable}`}>
+    <html lang="fr" className={`${manrope.variable} ${bodoni.variable} ${pinyon.variable}`}>
       <body>{children}</body>
     </html>
   );

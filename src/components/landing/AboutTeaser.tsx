@@ -1,3 +1,4 @@
+import { cld } from '@/lib/cloudinary-static';
 import Link from 'next/link';
 import { SwashTitle } from '@/components/shop/SwashText';
 import { PUBLIC_ROUTES } from '@/lib/constants/routes';
@@ -6,7 +7,7 @@ import { PUBLIC_ROUTES } from '@/lib/constants/routes';
 export function AboutTeaser() {
   return (
     <section id="home-about" className="founder" aria-labelledby="home-about-title">
-      <img className="founder__photo" src="/brand/lenoo-portrait.webp" alt="Portrait de Leno’o" width={720} height={1280} loading="lazy" />
+      <img className="founder__photo" src={cld('/brand/lenoo-portrait.webp', { width: 960 })} alt="Portrait de Leno’o" width={720} height={1280} loading="lazy" />
       <div className="founder__text">
         <h2 id="home-about-title" className="founder__name"><SwashTitle text="Leno’o" /></h2>
         <p className="founder__role">Fondatrice &amp; Directrice créative</p>
