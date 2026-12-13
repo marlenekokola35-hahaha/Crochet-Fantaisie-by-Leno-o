@@ -1,3 +1,4 @@
+import { CountUp } from './CountUp';
 import { EditorialSection } from '@/components/ui/EditorialSection';
 import { HOME_STATS } from '@/content/home';
 import type { VisibleStats } from '@/lib/home-stats';
@@ -15,7 +16,7 @@ export function StatsBand({ stats }: { stats: VisibleStats }) {
       <ul className="ed__stats">
         {items.map((item) => (
           <li key={item.key} className="ed__stat">
-            <strong className="ed__stat-value">{item.value}</strong>
+            <strong className="ed__stat-value"><CountUp value={String(item.value)} /></strong>
             <span className="ed__stat-label">{item.label}</span>
           </li>
         ))}

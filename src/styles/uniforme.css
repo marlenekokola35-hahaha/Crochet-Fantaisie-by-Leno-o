@@ -38,10 +38,12 @@ html:has(.site-header) .cd-close { position: relative; width: 2.75rem; height: 2
 .mm-socials { justify-content: center; }
 html .mm-social, html .fz-socials a { text-transform: none; letter-spacing: 0; font-size: 1rem; overflow-wrap: anywhere; }
 
-/* Pied de page blanc, grande signature verte */
+/* Pied de page blanc ; signature géante blanche posée dessus, sur le vert */
 html .site-footer.fz { --fz-champagne: #fff; }
-html .fz-mark { display: flex; justify-content: center; align-items: baseline; margin: 0; overflow: hidden; white-space: nowrap; color: #0c2014; font-family: var(--font-title); font-size: 16vw; line-height: 1.25; }
-.fz-mark__script { font-family: var(--font-script); font-size: 1.35em; }
+html .site-footer.fz .fz-top { background: #0c2014; padding-bottom: 0; }
+.fz-mark g:nth-child(5) path { stroke: currentColor; color: #fff; stroke-width: 18; }
+/* Newsletter : le champ reste dans sa pilule, sans filet */
+html:has(.site-header) body .fz-news .newsletter__row input { min-height: 3.5rem; padding: 0 1rem; border: 0; }
 html .fz-band em { color: #c5a15b; }
 
 /* Puces or */
