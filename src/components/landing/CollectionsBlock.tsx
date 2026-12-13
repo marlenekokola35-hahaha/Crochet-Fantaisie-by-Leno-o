@@ -30,7 +30,7 @@ export function CollectionsBlock({ collections }: { collections: readonly Collec
     : COLLECTIONS_SECTION.fallback.map((card) => ({ key: card.name, href: COLLECTION_PATH, name: card.name, count: '', src: card.image }));
 
   return (
-    <EditorialSection id="collections" title={COLLECTIONS_SECTION.title}>
+    <EditorialSection id="collections" title={COLLECTIONS_SECTION.title} stacked>
       <Link className="ed__link" href={COLLECTION_PATH} data-track="collection_link" aria-label={COLLECTIONS_SECTION.allAria}>
         {COLLECTIONS_SECTION.all}
       </Link>

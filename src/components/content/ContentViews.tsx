@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { CONDITIONS_UNDER_REVIEW, rentalConditions } from '@/content/rental-conditions';
 import type { RentalFaqItem } from '@/content/rental-faq';
 import { howItWorksSteps, rulesToKnow } from '@/content/how-it-works';
-import { ProcessBlock } from '@/components/landing/ProcessBlock';
+import { ProcessJourney } from './ProcessJourney';
 import type { SiteRules } from '@/content/site-rules';
 import { CONTACT, PHOTOGRAPHERS, customParcours } from '@/content/studio-pages';
 import { contentPage } from '@/lib/seo/content-pages';
@@ -20,7 +20,7 @@ export function HowItWorksView({ rules, whatsappHref }: { rules: SiteRules; what
       {/* 12 déc. 2026 : les deux parcours de Leno'o (achat, location), animés, ouvrent la page (ProcessBlock). Les huit étapes de la location restent
           dessous : elles portent les règles tirées des réglages (délai d'option, remboursement…), jamais écrites en dur. */}
       <ContentSection title="Les parcours">
-        <ProcessBlock embedded customHref={whatsappHref} />
+        <ProcessJourney whatsappHref={whatsappHref} />
       </ContentSection>
       <ContentSection title="La location en détail">
         <StepList steps={howItWorksSteps(rules)} />

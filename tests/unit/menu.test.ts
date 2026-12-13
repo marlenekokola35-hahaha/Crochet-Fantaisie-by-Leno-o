@@ -30,7 +30,7 @@ describe('menu plein écran (CDC §17.1)', () => {
   it('même navigation que sur ordinateur : les liens principaux sont ceux de l’en-tête (plus Accueil, via le logo)', () => {
     const { major, minor } = splitMenuItems(buildMenuItems({ reservationEnabled: true, showContact: true }));
     const header = buildHeaderLinks({ reservationEnabled: true, showContact: true }).map((link) => link.label);
-    expect(major.map((item) => item.label)).toEqual(['Accueil', ...header]);
+    expect(major.map((item) => item.label)).toEqual(['Accueil', ...header.filter((label) => label !== 'Comment ça marche')]);
     expect(minor.map((item) => item.label)).toEqual(['Comment ça marche', 'Sur mesure', 'FAQ']);
     expect(minor.every((item) => item.minor)).toBe(true);
   });
@@ -43,6 +43,7 @@ describe('menu plein écran (CDC §17.1)', () => {
     expect(buildHeaderLinks({ reservationEnabled: true, showContact: false })).toEqual([
       { label: 'À propos', href: '/a-propos' },
       { label: 'Collection', href: '/collection' },
+      { label: 'Comment ça marche', href: '/comment-ca-marche' },
       { label: 'Contact', href: '/#contact' },
     ]);
   });

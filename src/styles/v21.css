@@ -297,3 +297,42 @@ html:has(.site-header) .pd-btn { border-radius: 999px; }
 /* v0.28 — Collections dans la mise en page commune : cartes dans la colonne de droite. */
 .ed__body .cs__track { padding: 0; min-width: 0; }
 .ed__body .cs__item { flex-basis: min(80%, 22rem); }
+
+/* v0.30 — Panier vert : deux panneaux qui se déploient comme le menu du téléphone, puis le contenu monte. */
+.cd-root { transition-delay: 0.6s; }
+.cd-root[data-open='true'] { transition-delay: 0s; }
+.cd-root .cd-panel { transform: none; transition: none; background: transparent; box-shadow: none; color: #F8F5EF; overflow: hidden; isolation: isolate; }
+.cd-panel::before, .cd-panel::after { content: ''; position: absolute; left: 0; width: 100%; height: 50.5%; z-index: -1; background: #0C2014; transform: scaleY(0); transition: transform 0.5s cubic-bezier(0.76, 0, 0.24, 1) 0.1s; }
+.cd-panel::before { top: 0; transform-origin: top; border-bottom: 1px solid rgb(197 161 91 / 0.18); }
+.cd-panel::after { bottom: 0; transform-origin: bottom; }
+.cd-root[data-open='true'] .cd-panel::before, .cd-root[data-open='true'] .cd-panel::after { transform: scaleY(1); transition: transform 0.85s cubic-bezier(0.76, 0, 0.24, 1); }
+.cd-panel > * { opacity: 0; translate: 0 2.5rem; transition: opacity 0.2s, translate 0.2s; }
+.cd-root[data-open='true'] .cd-panel > * { opacity: 1; translate: 0 0; transition: opacity 0.6s ease 0.65s, translate 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.65s; }
+.cd-root :is(.cd-title, .cd-close, .cd-name a, .cd-note, .cd-remove, .cd-qty button, .cd-empty, .cd-subtotal, .cd-subtotal span, .cd-partial, .cd-foot-note) { color: #F8F5EF; }
+.cd-root :is(.cd-size, .cd-price) { color: #C9D2CC; }
+.cd-root :is(.cd-line, .cd-qty) { border-color: rgb(197 161 91 / 0.4); }
+.cd-root .cd-foot { background: rgb(255 255 255 / 0.06); }
+.cd-root .cd-btn { border-color: #F8F5EF; color: #F8F5EF; }
+.cd-root .cd-btn--solid { background: #F8F5EF; color: #0C2014; }
+.cd-root .cd-btn:hover { border-color: #C5A15B; background: #C5A15B; color: #0C2014; }
+.cd-root :focus-visible { outline-color: #C5A15B; }
+@media (prefers-reduced-motion: reduce) { .cd-panel::before, .cd-panel::after, .cd-panel > * { transition: none !important; } }
+
+/* v0.30 — Page « Comment ça marche » : onglets et frise. */
+.hj { display: grid; gap: 2.5rem; min-width: 0; }
+.hj-tabs { position: sticky; top: calc(var(--header-h, 72px) + 0.5rem); z-index: 2; display: flex; gap: 0.35rem; padding: 0.35rem; border-radius: 999px; background: #14301F; }
+.hj-tabs button { flex: 1; min-height: 3rem; border: 0; border-radius: 999px; background: none; color: #F8F5EF; font: 600 0.875rem var(--font-body); cursor: pointer; }
+.hj-tabs button[aria-pressed='true'] { background: #C5A15B; color: #0C2014; }
+.hj h3 { margin: 0 0 1.5rem; font-family: var(--font-title); font-weight: 400; font-size: clamp(1.5rem, 3vw, 2.25rem); text-transform: uppercase; color: #FFFFFF; }
+.hj ol { margin: 0; padding: 0; list-style: none; }
+.hj-step { position: relative; padding: 0 0 2.25rem 4.25rem; animation: hj-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.hj-step:nth-child(2) { animation-delay: 0.07s; } .hj-step:nth-child(3) { animation-delay: 0.14s; } .hj-step:nth-child(4) { animation-delay: 0.21s; } .hj-step:nth-child(5) { animation-delay: 0.28s; } .hj-step:nth-child(6) { animation-delay: 0.35s; }
+.hj-step > span { position: absolute; left: 0; top: -0.25rem; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border: 1px solid #C5A15B; border-radius: 50%; color: #C5A15B; font-family: var(--font-title); font-size: 1.25rem; }
+.hj-step:not(:last-child)::before { content: ''; position: absolute; left: 1.375rem; top: 2.5rem; bottom: 0.25rem; width: 1px; background: rgb(197 161 91 / 0.45); }
+.hj .hj-step h4 { margin: 0 0 0.35rem; font: 700 1.0625rem var(--font-body); color: #FFFFFF; }
+.hj .hj-step p { margin: 0; text-align: left; line-height: 1.65; color: #E9E2D2; }
+.hj-custom { display: grid; justify-items: start; gap: 0.75rem; padding: clamp(1.5rem, 4vw, 2.5rem); border: 1px solid rgb(197 161 91 / 0.45); border-radius: 1.5rem; }
+.hj-custom h3, .hj-custom p { margin: 0; }
+.hj-custom a { display: inline-flex; align-items: center; min-height: 2.75rem; color: #C5A15B; }
+@keyframes hj-in { from { opacity: 0; translate: 0 1.25rem; } }
+@media (prefers-reduced-motion: reduce) { .hj-step { animation: none; } }

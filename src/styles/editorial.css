@@ -118,3 +118,8 @@ html.lenis, html.lenis body { height: auto; }
   .ed__head:has(~ .ed__wide) { grid-row: 1 / span 2; }
   .ed__body, .ed__wide { grid-column: 2; }
 }
+
+.ed--stacked .ed__grid { grid-template-columns: minmax(0, 1fr); row-gap: 1.5rem; }
+.ed--stacked .ed__head { position: static; }
+.ed--stacked .ed__body { grid-column: 1; }
+.ed--stacked .cs__item { flex-basis: clamp(16rem, 31vw, 30rem); }

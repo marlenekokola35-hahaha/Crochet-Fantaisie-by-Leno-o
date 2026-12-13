@@ -22,39 +22,16 @@ describe('réseaux de la marque', () => {
     expect(buildSocialLinks(base)).toEqual([]);
   });
 
-  it('pied de page : les quatre réseaux sont écrits en lettres, un lien par réseau, sous le logo et le slogan (plus d’icônes)', () => {
+  it('pied de page : un lien par réseau, filigrane, « Crédits » après « Cookies » avec le logo AKATech, plus de « Créé »', () => {
     const html = renderToStaticMarkup(<Footer settings={all} reservationEnabled />);
-    const brand = html.slice(html.indexOf('class="ft-brand"'), html.indexOf('footer-info-title'));
-    expect(brand).toContain('class="ft-socials"');
-    for (const label of ['WhatsApp', 'Instagram', 'TikTok', 'Facebook']) expect(brand).toContain(`>${label}</a>`);
-    expect(brand).not.toContain('<svg');
-    expect(brand.indexOf('<img')).toBeLessThan(brand.indexOf('ft-slogan'));
-    expect(brand.indexOf('ft-slogan')).toBeLessThan(brand.indexOf('ft-socials'));
-    // Un <li> par réseau : ils ne peuvent plus se coller les uns aux autres (« WHATSAPPINSTAGRAM… »).
-    expect(brand.match(/<li>/g)?.length).toBe(4);
+    for (const label of ['WhatsApp', 'Instagram', 'TikTok', 'Facebook']) expect(html).toContain(`>${label}</a>`);
+    expect(html).toContain('class="fz-mark"');
+    expect(html.indexOf('href="/cookies"')).toBeLessThan(html.indexOf('href="/credits"'));
+    expect(html).toContain('/brand/akatech-logo.webp');
+    expect(html).not.toContain('>Créé<');
+    expect(html).toContain('footer-logo');
   });
 
-  it('pied de page : filigrane « By Leno’o », pages légales en bas, « Crédits » vers /credits, lien « Créé » vers AKATech', () => {
-    const html = renderToStaticMarkup(<Footer settings={all} reservationEnabled />);
-    expect(html).toContain('class="ft-watermark" aria-hidden="true">By Leno’o</p>');
-    expect(html).not.toContain('CROCHET FANTAISIE');
-    const legal = html.slice(html.indexOf('class="ft-legal"'));
-    for (const href of ['/mentions-legales', '/politique-de-confidentialite', '/cookies', '/credits']) expect(legal).toContain(`href="${href}"`);
-    expect(legal).toContain('>Crédits</a>');
-    expect(legal).not.toContain('Créé par');
-    expect(html).toContain('footer-logo'); // emplacement où se pose le logo de l’en-tête (FooterLogoDock)
-    expect(html.indexOf('footer-info-title')).toBeLessThan(html.indexOf('footer-nav-title'));
-  });
-
-  it('filigrane du pied de page : écrit dans la police du logo (variable --font-logo)', async () => {
-    const { readFileSync } = await import('node:fs');
-    const path = await import('node:path');
-    const ui = readFileSync(path.resolve(__dirname, '../../src/styles/ui.css'), 'utf-8');
-    const rule = ui.split('\n').find((line) => line.startsWith('.footer-watermark')) ?? '';
-    expect(rule).toContain('font-family: var(--font-logo)');
-    const tokens = readFileSync(path.resolve(__dirname, '../../src/styles/tokens.css'), 'utf-8');
-    expect(tokens).toMatch(/--font-logo: 'Modak'/);
-  });
 });
 
 describe('repli des liens par l’environnement', () => {

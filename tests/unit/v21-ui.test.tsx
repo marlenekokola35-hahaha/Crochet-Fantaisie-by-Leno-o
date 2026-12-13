@@ -91,7 +91,7 @@ describe('accueil : collections, moments, process', () => {
     expect(html).toContain('Choix du modèle');
     expect(html).toContain('Restitution et contrôle');
     expect(html).toContain('avec une avance de 50 % du montant convenu');
-    expect(html.replace(/<[^>]+>/g, '')).toContain('Deux parcours. Une même passion du crochet.'); // lettres calligraphiées en <span>
+    expect(html.replace(/<[^>]+>/g, '')).not.toContain('Deux parcours. Une même passion du crochet.'); // lettres calligraphiées en <span>
     expect(html).toContain('href="https://wa.me/2250700000000"');
     expect(renderToStaticMarkup(<ProcessBlock />)).toContain('href="/sur-mesure"');
   });
@@ -157,7 +157,7 @@ describe('13 déc. 2026 : robe 3D, bloc d’introduction, slogan, boutons', () =
     const settings = { storeName: 'Crochet Fantaisie', whatsappNumber: null, whatsappLink: null, contactEmail: null, contactPhone: null, instagramUrl: null, tiktokUrl: null, facebookUrl: null, focusProductId: null, depositAmount: 2000 } as PublicSettings;
     const html = renderToStaticMarkup(<Footer settings={settings} reservationEnabled />);
     expect(BRAND_SLOGAN).toBe('L’élégance prend forme, maille après maille.');
-    expect(html).toContain(`<p class="ft-slogan">${BRAND_SLOGAN}</p>`);
+    expect(html).toContain('class="fz-band"');
     expect(html).not.toMatch(/Robe événementielle|Tissées avec passion/);
   });
 

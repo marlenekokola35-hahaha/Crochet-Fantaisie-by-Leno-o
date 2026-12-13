@@ -1,11 +1,13 @@
 import Link from 'next/link';
-import { BRAND_SLOGAN, TEASER } from '@/content/teaser';
+import { BRAND_SLOGAN } from '@/content/teaser';
 import { COLLECTION_PATH, PUBLIC_ROUTES } from '@/lib/constants/routes';
 import { hasContactChannels } from '@/lib/shop/contact';
 import { buildSocialLinks } from '@/lib/shop/socials';
 import type { PublicSettings } from '@/server/services/catalog.queries';
-import { FooterCredit } from './FooterCredit';
+import { FooterWatermark } from './FooterWatermark';
 import { NewsletterForm } from './NewsletterForm';
+import { AKATECH_NAME, AKATECH_URL } from '@/lib/constants/credits';
+import '@/styles/footer-z.css';
 
 interface FooterContact {
   name: 'whatsapp' | 'instagram' | 'tiktok' | 'facebook' | 'mail';
@@ -14,16 +16,7 @@ interface FooterContact {
   href: string;
 }
 
-/**
- * Pied de page (v0.21, 12 déc. 2026) : grand, presque plein écran, sur le vert du logo.
- *  Haut : colonne de gauche = logo + slogan (« L'élégance prend forme, maille après maille. ») + réseaux (WhatsApp, Instagram, TikTok, Facebook, e-mail, un lien par réseau, bien espacés) ;
- *         milieu = pages d'information, puis navigation ; à droite, l'inscription à la newsletter (lot F).
- *  Bas  : le filigrane « By Leno'o » sur toute la largeur, puis la rangée discrète des pages légales (mentions légales, politique de confidentialité,
- *         cookies) à gauche, « Tous droits réservés » et « Crédits » à droite. « Crédits » mène à la page Crédits ; « Créé » révèle le logo d'AKATech au survol
- *         et mène au site d'AKATech.
- * Un réseau n'apparaît que si son lien est configuré : aucun lien fabriqué. Le logo est l'emplacement où se pose le logo de l'en-tête (FooterLogoDock) :
- * la classe `footer-logo` et la balise `.site-footer` sont donc conservées.
- */
+/** Pied de page (v0.30) : filigrane géant, newsletter en pilule, réseaux, quatre colonnes, bandeau défilant. « Crédits » : le logo AKATech apparaît au survol. */
 export function Footer({ settings, reservationEnabled }: { settings: PublicSettings; reservationEnabled: boolean }) {
   const { storeName } = settings;
   const contacts: FooterContact[] = [
@@ -32,83 +25,71 @@ export function Footer({ settings, reservationEnabled }: { settings: PublicSetti
   ];
   const showContact = hasContactChannels(settings);
 
+  const link = (href: string, label: string) => (
+    <li key={href}><Link href={href} data-track="footer_link">{label}</Link></li>
+  );
+  const band = [BRAND_SLOGAN, 'Crochet fait main', 'Chaque maille raconte une histoire'];
+
   return (
-    <footer className="site-footer ft">
-      <div className="ft-main">
-        <div className="ft-top">
-          <section className="ft-brand" aria-label={storeName}>
-            <Link href={PUBLIC_ROUTES.home} className="footer-logo" aria-label={`${storeName} — accueil`}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/logo-mark-transparent.png" alt={storeName} width={176} height={176} loading="lazy" />
-            </Link>
-            <p className="ft-slogan">{BRAND_SLOGAN}</p>
-            {contacts.length > 0 && (
-              <nav aria-label="Nous joindre">
-                <ul className="ft-socials">
-                  {contacts.map((contact) => (
-                    <li key={contact.name}>
-                      <a href={contact.href} data-track={contact.name === 'whatsapp' ? 'whatsapp_footer' : 'social_link'} {...(contact.name === 'mail' ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>
-                        {contact.label}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            )}
-          </section>
-
-          <nav className="ft-col" aria-labelledby="footer-info-title">
-            <h2 id="footer-info-title" className="ft-heading">
-              Informations
-            </h2>
-            <ul>
-              <li><Link href={PUBLIC_ROUTES.about} data-track="footer_link">À propos</Link></li>
-              <li><Link href="/aide" data-track="footer_link">Aide</Link></li>
-              <li><Link href="/livraison" data-track="footer_link">Livraison</Link></li>
-              <li><Link href="/faq" data-track="footer_link">Questions fréquentes</Link></li>
-              <li><Link href="/conditions-de-location" data-track="footer_link">Conditions de location</Link></li>
+    <footer className="site-footer fz">
+      <div className="fz-top"><FooterWatermark /></div>
+      <div className="fz-body">
+        <section className="fz-news" aria-label="Newsletter"><NewsletterForm source="footer" /></section>
+        <Link href={PUBLIC_ROUTES.home} className="footer-logo fz-logo" aria-label={`${storeName} — accueil`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/logo-mark-transparent.png" alt={storeName} width={96} height={96} loading="lazy" />
+        </Link>
+        {contacts.length > 0 && (
+          <nav aria-label="Nous joindre">
+            <ul className="fz-socials">
+              {contacts.map((contact) => (
+                <li key={contact.name}>
+                  <a href={contact.href} data-track={contact.name === 'whatsapp' ? 'whatsapp_footer' : 'social_link'} {...(contact.name === 'mail' ? {} : { target: '_blank', rel: 'noopener noreferrer' })}>{contact.label}</a>
+                </li>
+              ))}
             </ul>
           </nav>
-
-          <nav className="ft-col" aria-labelledby="footer-nav-title">
-            <h2 id="footer-nav-title" className="ft-heading">
-              Navigation
-            </h2>
+        )}
+        <div className="fz-cols">
+          <nav aria-label="Aide">
+            <h2>Aide</h2>
+            <ul>{link('/aide', 'Aide')}{link('/faq', 'Questions fréquentes')}{link('/livraison', 'Livraison')}{link('/conditions-de-location', 'Conditions de location')}</ul>
+          </nav>
+          <nav aria-label="Boutique">
+            <h2>Boutique</h2>
+            <ul>{reservationEnabled && [link(COLLECTION_PATH, 'Collection'), link('/comment-ca-marche', 'Comment ça marche'), link('/sur-mesure', 'Sur mesure')]}</ul>
+          </nav>
+          <nav aria-label="La maison">
+            <h2>La maison</h2>
+            <ul>{link(PUBLIC_ROUTES.home, 'Accueil')}{link(PUBLIC_ROUTES.about, 'À propos')}{(reservationEnabled || showContact) && link('/#contact', 'Contact')}</ul>
+          </nav>
+          <nav aria-label="Informations légales">
+            <h2>Légal</h2>
             <ul>
-              <li><Link href={PUBLIC_ROUTES.home} data-track="footer_link">Accueil</Link></li>
-              {reservationEnabled && <li><Link href={COLLECTION_PATH} data-track="footer_link">Collection</Link></li>}
-              {reservationEnabled && <li><Link href="/comment-ca-marche" data-track="footer_link">Comment ça marche</Link></li>}
-              {reservationEnabled && <li><Link href="/sur-mesure" data-track="footer_link">Sur mesure</Link></li>}
-              {(reservationEnabled || showContact) && <li><Link href="/#contact" data-track="footer_link">Contact</Link></li>}
+              {link(PUBLIC_ROUTES.legalNotice, 'Mentions légales')}{link(PUBLIC_ROUTES.privacy, 'Politique de confidentialité')}{link(PUBLIC_ROUTES.cookies, 'Cookies')}
+              <li className="fz-credit">
+                <Link href={PUBLIC_ROUTES.credits} data-track="footer_link">Crédits</Link>
+                <a className="fz-credit__logo" href={AKATECH_URL} target="_blank" rel="noopener noreferrer" aria-label={`${AKATECH_NAME}, site web (nouvel onglet)`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="/brand/akatech-logo.webp" alt="" width={96} height={96} loading="lazy" />
+                </a>
+              </li>
             </ul>
           </nav>
-
-          {/* Newsletter (lot F) : inscription avec consentement, confirmation par e-mail. Pas de 11e bloc de l'accueil : elle vit ici. */}
-          <section className="ft-col ft-newsletter" aria-label="Newsletter">
-            <NewsletterForm source="footer" />
-          </section>
         </div>
-
-        <p className="ft-watermark" aria-hidden="true">
-          {TEASER.mark}
-        </p>
+        <p className="fz-rights">© {new Date().getFullYear()} {storeName}. Tous droits réservés.</p>
       </div>
-
-      <div className="ft-legal">
-        <ul className="ft-legal__links" aria-label="Informations légales">
-          <li><Link href={PUBLIC_ROUTES.legalNotice} data-track="footer_link">Mentions légales</Link></li>
-          <li><Link href={PUBLIC_ROUTES.privacy} data-track="footer_link">Politique de confidentialité</Link></li>
-          <li><Link href={PUBLIC_ROUTES.cookies} data-track="footer_link">Cookies</Link></li>
-        </ul>
-        <p className="ft-legal__rights">
-          © {new Date().getFullYear()} {storeName}. Tous droits réservés.
-        </p>
-        <p className="ft-legal__credits">
-          <Link href={PUBLIC_ROUTES.credits} data-track="footer_link">
-            Crédits
-          </Link>
-          <FooterCredit label="Créé" />
-        </p>
+      <div className="fz-band">
+        <div className="fz-band__track">
+          {[0, 1].map((copy) => (
+            <ul key={copy} aria-hidden={copy === 1 ? true : undefined}>
+              {band.map((text) => {
+                const [first, ...rest] = text.split(' ');
+                return <li key={text}><em>{first}</em> {rest.join(' ')}</li>;
+              })}
+            </ul>
+          ))}
+        </div>
       </div>
     </footer>
   );

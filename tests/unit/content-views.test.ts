@@ -50,8 +50,8 @@ describe('Comment ça marche', () => {
   const html = flat(views[0]?.[1]() ?? '');
 
   it('deux parcours animés de six étapes (achat, location), la création personnalisée, puis huit étapes de la location et six règles à connaître', () => {
-    expect(count(html, 'class="pr-card"')).toBe(2);
-    expect(count(html, 'class="pr-step"')).toBe(12);
+    expect(count(html, 'class="hj-card"')).toBe(2);
+    expect(count(html, 'class="hj-step"')).toBe(12);
     expect(count(html, '<li><span class="cf-steps__n"')).toBe(8);
     expect(html.replace(/<span class="swash">(.)<\/span>/g, '$1')).toContain('Process achat — Création');
     expect(html.replace(/<span class="swash">(.)<\/span>/g, '$1')).toContain('Process location — Robe');

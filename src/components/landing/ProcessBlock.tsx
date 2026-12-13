@@ -37,16 +37,6 @@ function ProcessContent({ customHref }: { customHref: string | null }) {
           </Link>
         )}
       </RevealOnce>
-
-      <RevealOnce className="pr-closing">
-        <p className="pr-closing__title"><SwashTitle text={PROCESS.closing.title} /></p>
-        <p className="pr-closing__line">
-          <strong>{PROCESS.closing.buy.label}</strong> {PROCESS.closing.buy.text}
-        </p>
-        <p className="pr-closing__line">
-          <strong>{PROCESS.closing.rent.label}</strong> {PROCESS.closing.rent.text}
-        </p>
-      </RevealOnce>
     </>
   );
 }
@@ -70,6 +60,7 @@ export function ProcessBlock({ customHref = null, embedded = false }: { customHr
   return (
     <EditorialSection id="etapes" title={PROCESS.title} tag={PROCESS.tag} tone="dark">
       <div className="pr">
+        <Link className="ed__link" href="/comment-ca-marche">Voir la page Comment ça marche</Link>
         <ProcessContent customHref={customHref} />
       </div>
     </EditorialSection>

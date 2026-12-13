@@ -39,7 +39,7 @@ export function splitMenuItems(items: readonly MenuItem[]): { major: MenuItem[];
  */
 export function buildHeaderLinks({ reservationEnabled, showContact }: { reservationEnabled: boolean; showContact: boolean }): MenuItem[] {
   const links: MenuItem[] = [{ label: 'À propos', href: PUBLIC_ROUTES.about }];
-  if (reservationEnabled) links.push({ label: 'Collection', href: COLLECTION_PATH });
+  if (reservationEnabled) links.push({ label: 'Collection', href: COLLECTION_PATH }, { label: 'Comment ça marche', href: '/comment-ca-marche' });
   if (reservationEnabled || showContact) links.push({ label: 'Contact', href: HOME_CONTACT_PATH });
   return links;
 }

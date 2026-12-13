@@ -1,14 +1,14 @@
 import Link from 'next/link';
-import { EditorialSection } from '@/components/ui/EditorialSection';
+import { SwashTitle } from '@/components/shop/SwashText';
 import { PUBLIC_ROUTES } from '@/lib/constants/routes';
 
 /** Fondatrice : portrait à gauche, texte à droite (une colonne sur téléphone). */
 export function AboutTeaser() {
   return (
-    <EditorialSection id="home-about" title="Leno’o">
-      <div className="founder">
+    <section id="home-about" className="founder" aria-labelledby="home-about-title">
       <img className="founder__photo" src="/brand/lenoo-portrait.webp" alt="Portrait de Leno’o" width={720} height={1280} loading="lazy" />
       <div className="founder__text">
+        <h2 id="home-about-title" className="founder__name"><SwashTitle text="Leno’o" /></h2>
         <p className="founder__role">Fondatrice &amp; Directrice créative</p>
         <p className="founder__lead">Chaque maille raconte une histoire.</p>
         <p>
@@ -18,7 +18,6 @@ export function AboutTeaser() {
         <p><strong>Derrière chaque création, une vision. Derrière chaque maille, une histoire.</strong></p>
         <Link className="ed__link" href={PUBLIC_ROUTES.about} data-track="about_link">Découvrir son histoire →</Link>
       </div>
-      </div>
-    </EditorialSection>
+    </section>
   );
 }
