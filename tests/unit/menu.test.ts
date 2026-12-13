@@ -27,10 +27,9 @@ describe('menu plein écran (CDC §17.1)', () => {
     ]);
   });
 
-  it('même navigation que sur ordinateur : les liens principaux sont ceux de l’en-tête (plus Accueil, via le logo)', () => {
+  it('le menu du téléphone garde « Collection » parmi les liens principaux', () => {
     const { major, minor } = splitMenuItems(buildMenuItems({ reservationEnabled: true, showContact: true }));
-    const header = buildHeaderLinks({ reservationEnabled: true, showContact: true }).map((link) => link.label);
-    expect(major.map((item) => item.label)).toEqual(['Accueil', ...header.filter((label) => label !== 'Comment ça marche')]);
+    expect(major.map((item) => item.label)).toEqual(['Accueil', 'À propos', 'Collection', 'Contact']);
     expect(minor.map((item) => item.label)).toEqual(['Comment ça marche', 'Sur mesure', 'FAQ']);
     expect(minor.every((item) => item.minor)).toBe(true);
   });
@@ -42,15 +41,14 @@ describe('menu plein écran (CDC §17.1)', () => {
   it('en-tête : plus de lien Photographes, Contact mène à la section de l’accueil', () => {
     expect(buildHeaderLinks({ reservationEnabled: true, showContact: false })).toEqual([
       { label: 'À propos', href: '/a-propos' },
-      { label: 'Collection', href: '/collection' },
       { label: 'Comment ça marche', href: '/comment-ca-marche' },
       { label: 'Contact', href: '/#contact' },
     ]);
   });
 
-  it('ordinateur (13 déc. 2026) : À propos et Collection en haut à gauche, Comment ça marche en bas à gauche, Contact en bas à droite', () => {
+  it('ordinateur (13 déc. 2026) : À propos en haut à gauche, Comment ça marche en bas à gauche, Contact en bas à droite', () => {
     const slots = splitHeaderLinks(buildHeaderLinks({ reservationEnabled: true, showContact: true }));
-    expect(slots.topStart.map((link) => link.label)).toEqual(['À propos', 'Collection']);
+    expect(slots.topStart.map((link) => link.label)).toEqual(['À propos']);
     expect(slots.bottomStart.map((link) => link.label)).toEqual(['Comment ça marche']);
     expect(slots.bottomEnd.map((link) => link.label)).toEqual(['Contact']);
   });

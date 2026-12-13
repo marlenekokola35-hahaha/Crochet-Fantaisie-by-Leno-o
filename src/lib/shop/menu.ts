@@ -34,19 +34,19 @@ export function splitMenuItems(items: readonly MenuItem[]): { major: MenuItem[];
 }
 
 /**
- * Liens de l'en-tête sur ordinateur (12 déc. 2026) : À propos, Collection, Contact (section de l'accueil), suivis du bouton
- * « Réserver maintenant » posé par `Header`. Réservation fermée : Contact n'apparaît que s'il y a un moyen de contact confirmé.
+ * Liens de l'en-tête sur ordinateur (13 déc. 2026) : À propos, Comment ça marche, Contact (section de l'accueil), suivis du bouton
+ * « Réserver maintenant » posé par `Header` (il mène à la collection : pas de lien « Collection » en double). Réservation fermée : Contact n'apparaît que s'il y a un moyen de contact confirmé.
  */
 export function buildHeaderLinks({ reservationEnabled, showContact }: { reservationEnabled: boolean; showContact: boolean }): MenuItem[] {
   const links: MenuItem[] = [{ label: 'À propos', href: PUBLIC_ROUTES.about }];
-  if (reservationEnabled) links.push({ label: 'Collection', href: COLLECTION_PATH }, { label: 'Comment ça marche', href: '/comment-ca-marche' });
+  if (reservationEnabled) links.push({ label: 'Comment ça marche', href: '/comment-ca-marche' });
   if (reservationEnabled || showContact) links.push({ label: 'Contact', href: HOME_CONTACT_PATH });
   return links;
 }
 
 /** Où chaque lien de l'en-tête se pose sur ordinateur (13 déc. 2026). */
 export interface HeaderLinkSlots {
-  /** En haut à gauche, tout à gauche : À propos, Collection. */
+  /** En haut à gauche, tout à gauche : À propos. */
   topStart: MenuItem[];
   /** En bas à gauche, fixe : Comment ça marche. */
   bottomStart: MenuItem[];
@@ -55,7 +55,7 @@ export interface HeaderLinkSlots {
 }
 
 /**
- * Répartit les liens de l'en-tête sur ordinateur : logo au centre en haut ; « À propos » (et « Collection ») en haut à gauche ; « Comment ça marche » en bas à gauche,
+ * Répartit les liens de l'en-tête sur ordinateur : logo au centre en haut ; « À propos » en haut à gauche ; « Comment ça marche » en bas à gauche,
  * fixe ; « Contact » en bas à droite, fixe ; « Réserver » et le panier restent en haut à droite (posés par `Header`). Tout autre lien reste en haut à gauche.
  */
 export function splitHeaderLinks(links: readonly MenuItem[]): HeaderLinkSlots {
