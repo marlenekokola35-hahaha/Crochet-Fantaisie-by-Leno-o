@@ -1,0 +1,3 @@
+v0.28 : titres épinglés à gauche (PC), Collections avant À propos, transition avant la page.
+v0.29 : calligraphie sur les titres de « Comment ça marche ? ».
+Dézipper à la racine du projet v0.27.

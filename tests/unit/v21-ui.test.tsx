@@ -12,7 +12,7 @@ import { CollectionView } from '@/components/shop/CollectionView';
 import { DressTile } from '@/components/shop/DressTile';
 import { HOME_OCCASIONS } from '@/content/home';
 import { BRAND_SLOGAN } from '@/content/teaser';
-import { PROCESS, PROCESS_DURATION_S } from '@/content/process';
+import { PROCESS, PROCESS_SLIDE_MS } from '@/content/process';
 import type { PublicSettings } from '@/server/services/catalog.queries';
 import type { CollectionCardData, DressCardData } from '@/server/services/rental-catalog.queries';
 
@@ -82,19 +82,55 @@ describe('accueil : collections, moments, process', () => {
     expect(HOME_OCCASIONS.images.every((src) => src.startsWith('/loader/'))).toBe(true);
   });
 
-  it('process : deux parcours de six étapes et le texte de Leno’o, sans lien cassé ; l’animation dure 5 secondes', () => {
-    expect(PROCESS_DURATION_S).toBe(5);
+  it('process : deux parcours de six étapes en diaporama (une étape toutes les 4 secondes) et le texte de Leno’o, sans lien cassé', () => {
+    expect(PROCESS_SLIDE_MS).toBe(4000);
     expect(PROCESS.tracks.map((track) => track.steps.length)).toEqual([6, 6]);
     const html = renderToStaticMarkup(<ProcessBlock customHref="https://wa.me/2250700000000" />);
-    expect(html).toContain('Comment ça marche ?');
+    expect(html.replace(/<[^>]+>/g, '')).toContain('Comment ça marche\u00A0?'); // « ? » collé au mot (espace insécable)
     expect(html.match(/class="pr-step"/g)?.length).toBe(12);
     expect(html).toContain('Choix du modèle');
     expect(html).toContain('Restitution et contrôle');
     expect(html).toContain('avec une avance de 50 % du montant convenu');
-    expect(html).toContain('Deux parcours. Une même passion du crochet.');
+    expect(html.replace(/<[^>]+>/g, '')).toContain('Deux parcours. Une même passion du crochet.'); // lettres calligraphiées en <span>
     expect(html).toContain('href="https://wa.me/2250700000000"');
     expect(renderToStaticMarkup(<ProcessBlock />)).toContain('href="/sur-mesure"');
-    expect(renderToStaticMarkup(<ProcessBlock embedded />)).not.toContain('process-title');
+  });
+
+  it('process : même mise en page et même titre que les autres sections (deux colonnes sur ordinateur, une sur téléphone)', () => {
+    const html = renderToStaticMarkup(<ProcessBlock />);
+    expect(html).toContain('<section id="etapes" class="ed " aria-labelledby="etapes-title">'); // EditorialSection : celle d’Occasions, Sur mesure, FAQ…
+    expect(html).toContain('<h2 id="etapes-title" class="ed__title">'); // le titre commun (capitales, lettres calligraphiées, --section-title)
+    expect(html).toContain('class="swash"');
+    expect(html.indexOf('class="ed__head"')).toBeLessThan(html.indexOf('class="ed__body"')); // titre à gauche, parcours à droite
+    expect(html).not.toMatch(/pr-title|pr-head|pr-lead/); // plus de titre à part
+    const embedded = renderToStaticMarkup(<ProcessBlock embedded />);
+    expect(embedded).not.toMatch(/ed__title|etapes-title|<h2/); // la page /comment-ca-marche porte déjà son titre
+  });
+
+  it('process : chaque parcours est un diaporama réglé sur 4 secondes, avec pause, flèches et une barre par étape', () => {
+    const html = renderToStaticMarkup(<ProcessBlock />);
+    expect(html.match(/class="pr-card"/g)?.length).toBe(2);
+    expect(html.match(/class="pr-bar"/g)?.length).toBe(12);
+    expect(html).toContain('--pr-slide-ms:4000ms');
+    expect(html).toContain('aria-roledescription="carousel"');
+    expect(html).toContain(`aria-label="${PROCESS.controls.pause}"`);
+    expect(html).toContain(`aria-label="${PROCESS.controls.prev}"`);
+    expect(html).toContain(`aria-label="${PROCESS.controls.next}"`);
+    // Au rendu serveur : étape 1 affichée, décompte à l'arrêt (il ne démarre qu'à l'écran), aucune étape masquée aux lecteurs d'écran.
+    expect(html).toContain('data-playing="false"');
+    expect(html.match(/data-active="true"/g)?.length).toBe(2);
+    expect(html).not.toContain('aria-hidden="true" class="pr-step"');
+    expect(html).toContain('<noscript><style>'); // sans JavaScript : toutes les étapes, l'une sous l'autre
+  });
+
+  it('process : la feuille de style règle les 4 secondes sur la variable, garde des commandes de 44 px, et affiche toutes les étapes quand on réduit les animations', () => {
+    const css = readFileSync(path.resolve(__dirname, '../../src/styles/v21.css'), 'utf-8');
+    const block = css.slice(css.indexOf('deux parcours en diaporama'), css.indexOf('Page collection'));
+    expect(block).toContain('animation: pr-fill var(--pr-slide-ms, 4000ms) linear forwards');
+    expect(block).toContain('@keyframes pr-fill');
+    expect(block).toMatch(/@media \(prefers-reduced-motion: reduce\) \{[^}]*\.pr-reveal[\s\S]*\.pr-steps \{ display: grid;[^}]*transform: none/);
+    expect(block).toMatch(/\.pr-ctl \{[^}]*width: 2\.75rem; height: 2\.75rem/); // zones tactiles de 44 px
+    expect(block).not.toMatch(/\.pr-title|\.pr-head|\.pr-lead|\.pr-replay/);
   });
 });
 

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { EditorialSection } from '@/components/ui/EditorialSection';
 import { COLLECTIONS_SECTION } from '@/content/purchase';
 import { cloudinaryTransform } from '@/lib/cloudinary-url';
 import { COLLECTION_PATH, collectionPath } from '@/lib/constants/routes';
@@ -29,17 +30,10 @@ export function CollectionsBlock({ collections }: { collections: readonly Collec
     : COLLECTIONS_SECTION.fallback.map((card) => ({ key: card.name, href: COLLECTION_PATH, name: card.name, count: '', src: card.image }));
 
   return (
-    <section id="collections" className="cs" aria-labelledby="collections-title">
-      <Star className="cs__star" />
-      <header className="cs__head">
-        <h2 id="collections-title" className="cs__title">
-          <em>{COLLECTIONS_SECTION.lead}</em> {COLLECTIONS_SECTION.title}
-        </h2>
-        <Link className="cs__all" href={COLLECTION_PATH} data-track="collection_link" aria-label={COLLECTIONS_SECTION.allAria}>
-          {COLLECTIONS_SECTION.all}
-        </Link>
-      </header>
-      <hr className="cs__rule" />
+    <EditorialSection id="collections" title={COLLECTIONS_SECTION.title}>
+      <Link className="ed__link" href={COLLECTION_PATH} data-track="collection_link" aria-label={COLLECTIONS_SECTION.allAria}>
+        {COLLECTIONS_SECTION.all}
+      </Link>
       <ul className="cs__track" aria-label="Collections">
         {cards.map((card, index) => (
           <li key={card.key} className="cs__item">
@@ -56,6 +50,6 @@ export function CollectionsBlock({ collections }: { collections: readonly Collec
           </li>
         ))}
       </ul>
-    </section>
+    </EditorialSection>
   );
 }

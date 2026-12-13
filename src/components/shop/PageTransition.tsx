@@ -12,9 +12,8 @@ import { prefersReducedMotion } from '@/lib/shop/motion';
  * Réglages du fichier d'origine, repris tels quels : 1,65 s par mouvement, décalage de 0,14 s entre les deux traits,
  * épaisseur 850 quand le trait recouvre l'écran, 200 quand il est retiré. Tout est dans `TIMING` ci-dessous.
  *
- * Différence avec le fichier HTML (qui recharge la page) : ici la navigation est celle de Next. Elle démarre en même temps que
- * le dessin des traits ; les traits ne se retirent que lorsque ET leur dessin est fini ET la nouvelle page est affichée.
- * Il n'y a donc pas de temps mort en plus des 1,65 s, et l'écran n'est jamais bloqué : filet de sécurité si la page n'arrive pas.
+ * Ordre (13 déc. 2026) : les traits couvrent d'abord l'écran, PUIS la navigation démarre ; ils se retirent quand la nouvelle page est affichée.
+ * La page est préchargée pendant le dessin pour limiter l'attente. Filet de sécurité si la page n'arrive pas.
  *
  * Sont laissés au navigateur, sans animation : ctrl/cmd/maj + clic, nouvel onglet, téléchargement, lien externe,
  * simple ancre ou changement de modal sur la même page, `data-no-transition`, et « réduire les animations ».
@@ -144,6 +143,8 @@ export function PageTransition() {
       const tl = gsap.timeline({
         onComplete: () => {
           coverDone.current = true;
+          // L'écran est couvert : la nouvelle page peut arriver, jamais avant.
+          router.push(`${url.pathname}${url.search}${url.hash}`);
           // Filet de sécurité : si la page ne change pas (erreur réseau, redirection vers la même adresse), on ne laisse jamais l'écran bloqué.
           timers.current.push(
             window.setTimeout(() => {
@@ -159,8 +160,8 @@ export function PageTransition() {
       });
       timeline.current = tl;
 
-      // La navigation démarre tout de suite : la page se prépare pendant que les traits se dessinent.
-      router.push(`${url.pathname}${url.search}${url.hash}`);
+      // La page est seulement préchargée pendant le dessin ; elle ne s'affiche qu'une fois l'écran couvert.
+      router.prefetch(`${url.pathname}${url.search}`);
     };
 
     // Retour arrière depuis le cache du navigateur : jamais d'écran recouvert.

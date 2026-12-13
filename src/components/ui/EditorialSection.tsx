@@ -31,8 +31,8 @@ export function EditorialSection({ id, title, tag, tone = 'dark', as: Heading = 
           {tag ? <span className="ed__tag">{tag}</span> : null}
         </header>
         <div className="ed__body">{children}</div>
+        {wide ? <div className="ed__wide">{wide}</div> : null}
       </div>
-      {wide ? <div className="ed__wide">{wide}</div> : null}
     </section>
   );
 }

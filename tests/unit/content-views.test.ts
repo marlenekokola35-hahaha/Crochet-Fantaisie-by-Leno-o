@@ -53,9 +53,9 @@ describe('Comment ça marche', () => {
     expect(count(html, 'class="pr-card"')).toBe(2);
     expect(count(html, 'class="pr-step"')).toBe(12);
     expect(count(html, '<li><span class="cf-steps__n"')).toBe(8);
-    expect(html).toContain('Process achat — Création');
-    expect(html).toContain('Process location — Robe');
-    expect(html).toContain('Process création personnalisée');
+    expect(html.replace(/<span class="swash">(.)<\/span>/g, '$1')).toContain('Process achat — Création');
+    expect(html.replace(/<span class="swash">(.)<\/span>/g, '$1')).toContain('Process location — Robe');
+    expect(html.replace(/<span class="swash">(.)<\/span>/g, '$1')).toContain('Process création personnalisée');
     expect(count(html, /<article>/g)).toBe(6);
   });
 

@@ -67,40 +67,76 @@ html:has(.site-header) .hero-collection:focus-visible { outline: 3px solid #C5A1
 }
 @media (prefers-reduced-motion: reduce) { .mo__item, .mo__preview, .mo__preview-img { transition: none; } }
 
-/* ================================================================ « Comment ça marche ? » : deux parcours animés ================================================================ */
-.pr { padding: clamp(4rem, 11vw, 8rem) var(--gutter, 1.25rem); background: #0C2014; color: #F8F5EF; }
-.pr--embedded { padding: 0; background: none; }
-.pr-head { display: grid; gap: 1rem; max-width: 90rem; margin: 0 auto clamp(2.5rem, 6vw, 4.5rem); }
-.pr-title { margin: 0; font-family: var(--font-title); font-weight: 400; font-size: var(--section-title, 3rem); line-height: 1.02; letter-spacing: 0.01em; text-transform: uppercase; color: #FFFFFF; }
-.pr-lead { margin: 0; font-family: var(--font-brand); font-style: italic; font-size: clamp(1.25rem, 2.4vw, 1.75rem); color: #C5A15B; }
-.pr-tracks { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(2rem, 5vw, 3.5rem); max-width: 90rem; margin: 0 auto; }
-@media (min-width: 62rem) { .pr-tracks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2.5rem, 5vw, 5rem); } }
-.pr-card { display: grid; align-content: start; gap: 1.75rem; padding: clamp(1.25rem, 3vw, 2.25rem); border: 1px solid rgb(197 161 91 / 0.4); border-radius: 1.25rem; background: rgb(255 255 255 / 0.03); }
+/* ================================================================ « Comment ça marche ? » : deux parcours en diaporama (13 déc. 2026) ================================================================
+   Accueil : section éditoriale (EditorialSection) comme les autres : titre à gauche (même police, même taille), parcours à droite ; une colonne sur téléphone.
+   Chaque parcours est un diaporama : une étape à la fois, qui change toute seule toutes les 4 s (PROCESS_SLIDE_MS, transmis par --pr-slide-ms). La barre d'or
+   de l'étape en cours se remplit pendant ces 4 s ; la fin de son remplissage fait passer à l'étape suivante (ProcessSlider.tsx).
+   « Réduire les animations » ou sans JavaScript : les six étapes s'affichent l'une sous l'autre, rien ne bouge.
+   Les règles de texte sont préfixées par .pr : dans .ed__body, « .ed__body p » (couleur, justification, césure) est plus spécifique qu'une classe seule.
+   Pas de césure automatique : elle coupait « What-sApp » et « Le-no'o » sur téléphone. */
+.pr { display: grid; gap: clamp(2rem, 5vw, 3.5rem); min-width: 0; }
+.pr--embedded { max-width: 90rem; }
+.pr-tracks { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 2.5rem); }
+@media (min-width: 62rem) { .pr--embedded .pr-tracks { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(2rem, 4vw, 4rem); } }
+.pr-card { display: grid; grid-template-rows: auto 1fr auto; gap: 1.5rem; min-width: 0; padding: clamp(1.25rem, 3vw, 2.25rem); border: 1px solid rgb(197 161 91 / 0.4); border-radius: 1.25rem; background: rgb(255 255 255 / 0.03); }
 .pr-card__head { display: grid; gap: 0.5rem; }
 .pr-card__index { font-family: var(--font-title); font-size: 3.5rem; font-weight: 400; line-height: 1; color: #C5A15B; }
 .pr-card__title { margin: 0; font-family: var(--font-title); font-weight: 500; font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.1; letter-spacing: 0.02em; text-transform: uppercase; color: #FFFFFF; }
-.pr-card__lead { margin: 0; font-family: var(--font-brand); font-style: italic; font-size: 1.2rem; color: #E9E2D2; }
-.pr-steps { display: grid; margin: 0; padding: 0; list-style: none; }
-.pr-step { position: relative; min-height: 2.25rem; padding: 0 0 1.75rem 3.5rem; }
-.pr-step:last-child { padding-bottom: 0; }
-.pr-dot { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 2.25rem; height: 2.25rem; border: 1.5px solid #C5A15B; border-radius: 50%; background: #C5A15B; color: #0C2014; font: 700 0.875rem/1 var(--font-body); }
-.pr-seg { position: absolute; left: calc(1.125rem - 1px); top: 2.25rem; bottom: 0; width: 2px; overflow: hidden; background: rgb(197 161 91 / 0.28); }
-.pr-seg__fill { display: block; width: 100%; height: 100%; background: #C5A15B; }
-.pr-step__title { margin: 0 0 0.35rem; font: 700 1rem/2.25rem var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; color: #FFFFFF; }
-.pr-step__text { max-width: 34rem; margin: 0; font-size: 0.9375rem; line-height: 1.65; color: #E9E2D2; }
-.pr-replay { justify-self: start; min-height: 2.75rem; padding: 0 1.25rem; border: 1px solid #C5A15B; border-radius: 999px; background: none; color: #C5A15B; font: 600 0.75rem var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; transition: background-color 0.25s, color 0.25s; }
-.pr-replay:hover { background: #C5A15B; color: #0C2014; }
-.pr-replay:focus-visible, .pr-link:focus-visible { outline: 3px solid #C5A15B; outline-offset: 3px; }
-.pr-custom { display: grid; justify-items: start; gap: 0.75rem; max-width: 90rem; margin: clamp(2.5rem, 5vw, 4rem) auto 0; padding: clamp(1.5rem, 4vw, 3rem); border: 1px solid rgb(197 161 91 / 0.4); border-radius: 1.25rem; }
-.pr-custom__text { max-width: 44rem; margin: 0; line-height: 1.7; color: #E9E2D2; }
+.pr .pr-card__lead { max-width: none; margin: 0; font-family: var(--font-brand); font-style: italic; font-size: 1.2rem; line-height: 1.4; text-align: left; hyphens: manual; color: #E9E2D2; }
+
+/* Les étapes : une rangée de six « slides » de la largeur de la fenêtre ; la rangée glisse d'une largeur à chaque changement. */
+.pr-viewport { overflow: hidden; touch-action: pan-y; }
+.pr-steps { display: flex; margin: 0; padding: 0; list-style: none; transform: translateX(calc(var(--pr-i, 0) * -100%)); transition: transform 0.7s cubic-bezier(0.22, 0.7, 0.2, 1); }
+.pr-step { flex: 0 0 100%; box-sizing: border-box; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 0.5rem; opacity: 0; transition: opacity 0.5s ease; }
+.pr-step[data-active='true'] { opacity: 1; }
+.pr-step__num { display: flex; align-items: baseline; gap: 0.6rem; font-family: var(--font-title); font-size: 2.75rem; font-weight: 400; line-height: 1; color: #C5A15B; font-variant-numeric: lining-nums; }
+.pr-step__of { font: 600 0.6875rem var(--font-body); letter-spacing: 0.18em; color: #C5A15B; }
+.pr-step__title { margin: 0; font: 700 clamp(1rem, 0.6vw + 0.85rem, 1.25rem)/1.3 var(--font-body); letter-spacing: 0.06em; text-transform: uppercase; color: #FFFFFF; }
+.pr .pr-step__text { max-width: 34rem; margin: 0; font-size: clamp(0.9375rem, 0.3vw + 0.85rem, 1.0625rem); line-height: 1.7; text-align: left; hyphens: manual; color: #E9E2D2; }
+@media (min-width: 40rem) {
+  .pr-step { grid-template-columns: auto minmax(0, 1fr); column-gap: clamp(1.25rem, 3vw, 2rem); row-gap: 0.5rem; }
+  .pr-step__num { grid-row: 1 / span 2; flex-direction: column; align-items: flex-start; gap: 0.5rem; font-size: clamp(3.5rem, 6vw, 5rem); line-height: 0.9; }
+  .pr-step__title, .pr .pr-step__text { grid-column: 2; }
+}
+
+/* Commandes : barres d'étapes (la barre en cours se remplit en 4 s), flèches, pause. Zones tactiles de 44 px minimum. */
+.pr-controls { display: grid; gap: 0.5rem; }
+.pr-bars { display: flex; gap: 0.375rem; }
+.pr-bar { position: relative; flex: 1 1 0; min-width: 0; height: 2.75rem; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.pr-bar::before, .pr-bar__fill { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 3px; }
+.pr-bar::before { background: rgb(197 161 91 / 0.3); transition: background-color 0.25s; }
+.pr-bar__fill { background: #C5A15B; transform: scaleX(0); transform-origin: left center; }
+.pr-bar[data-state='past'] .pr-bar__fill { transform: scaleX(1); }
+.pr-bar[data-state='active'] .pr-bar__fill { animation: pr-fill var(--pr-slide-ms, 4000ms) linear forwards; animation-play-state: paused; }
+.pr-card[data-playing='true'] .pr-bar[data-state='active'] .pr-bar__fill { animation-play-state: running; }
+@keyframes pr-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (hover: hover) { .pr-bar:hover::before { background: rgb(197 161 91 / 0.6); } }
+.pr-bar:focus-visible { outline: 2px solid #C5A15B; outline-offset: 2px; border-radius: 4px; }
+.pr-buttons { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.pr-arrows { display: inline-flex; gap: 0.5rem; }
+.pr-ctl { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid rgb(197 161 91 / 0.6); border-radius: 50%; background: none; color: #C5A15B; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color 0.25s, color 0.25s; }
+.pr-ctl svg { display: block; width: 1rem; height: 1rem; }
+@media (hover: hover) { .pr-ctl:hover { background: #C5A15B; color: #0C2014; } }
+.pr-ctl:focus-visible, .pr-link:focus-visible { outline: 3px solid #C5A15B; outline-offset: 3px; }
+
+/* Création personnalisée et message de clôture. */
+.pr-custom { display: grid; justify-items: start; gap: 0.75rem; padding: clamp(1.25rem, 3vw, 2.25rem); border: 1px solid rgb(197 161 91 / 0.4); border-radius: 1.25rem; }
+.pr .pr-custom__text { max-width: 44rem; margin: 0; font-size: clamp(0.9375rem, 0.3vw + 0.85rem, 1.0625rem); line-height: 1.7; text-align: left; hyphens: manual; color: #E9E2D2; }
 .pr-link { display: inline-flex; align-items: center; min-height: 3rem; margin-top: 0.5rem; padding: 0 1.5rem; border-radius: 999px; font: 600 0.75rem var(--font-body); letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none; }
-.pr-closing { display: grid; gap: 0.75rem; max-width: 90rem; margin: clamp(3rem, 7vw, 5.5rem) auto 0; text-align: center; }
-.pr-closing__title { margin: 0; font-family: var(--font-title); font-weight: 400; font-size: clamp(1.75rem, 4.2vw, 3.25rem); line-height: 1.1; color: #FFFFFF; }
-.pr-closing__line { margin: 0; font-size: clamp(1rem, 1.6vw, 1.25rem); color: #E9E2D2; }
+.pr-closing { display: grid; gap: 0.75rem; }
+.pr .pr-closing__title { max-width: 24ch; margin: 0; font-family: var(--font-title); font-weight: 400; font-size: clamp(1.75rem, 3vw, 2.75rem); line-height: 1.1; text-align: left; hyphens: manual; color: #FFFFFF; }
+.pr .pr-closing__line { max-width: none; margin: 0; font-size: clamp(1rem, 1.2vw, 1.25rem); text-align: left; hyphens: manual; color: #E9E2D2; }
 .pr-closing__line strong { margin-right: 0.35rem; font-family: var(--font-logo); font-weight: 500; letter-spacing: 0.16em; text-transform: uppercase; color: #C5A15B; }
 .pr-reveal.is-armed { opacity: 0; transform: translateY(24px); transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1); }
 .pr-reveal.is-armed.is-in { opacity: 1; transform: none; }
-@media (prefers-reduced-motion: reduce) { .pr-reveal.is-armed { opacity: 1; transform: none; transition: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .pr-reveal.is-armed { opacity: 1; transform: none; transition: none; }
+  /* Pas de mouvement : les étapes s'affichent toutes, l'une sous l'autre (même règle que sans JavaScript, voir ProcessBlock.tsx). */
+  .pr-steps { display: grid; gap: 1.5rem; transform: none; transition: none; }
+  .pr-step { opacity: 1; transition: none; }
+  .pr-step + .pr-step { padding-top: 1.5rem; border-top: 1px solid rgb(197 161 91 / 0.3); }
+  .pr-controls { display: none; }
+}
 
 /* ================================================================ Page collection ================================================================ */
 .cl { max-width: 100rem; margin: 0 auto; padding: clamp(1.5rem, 5vw, 3.5rem) var(--gutter, 1.25rem) clamp(4rem, 10vw, 7rem); }
@@ -257,3 +293,7 @@ html:has(.site-header) :is(.btn:not(.btn-ghost, .btn-outline, .btn-quiet), .btn-
   border-color: #C5A15B; background: #C5A15B; color: #0C2014;
 }
 html:has(.site-header) .pd-btn { border-radius: 999px; }
+
+/* v0.28 — Collections dans la mise en page commune : cartes dans la colonne de droite. */
+.ed__body .cs__track { padding: 0; min-width: 0; }
+.ed__body .cs__item { flex-basis: min(80%, 22rem); }

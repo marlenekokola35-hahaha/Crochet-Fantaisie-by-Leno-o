@@ -1,0 +1,27 @@
+crochet-fantaisie v0.27 (13 déc. 2026)
+=====================================
+Base : v0.26 + « Comment ça marche ? » en diaporama. Détail : docs/ETAT-DU-PROJET.md (section v0.27).
+
+CE QUI CHANGE
+- Accueil, « Comment ça marche ? » : même mise en page que les autres sections (titre commun à gauche, parcours à droite sur ordinateur ; une colonne sur téléphone).
+- Chaque parcours (achat, location) défile tout seul : une étape toutes les 4 secondes, avec pause, flèches, barres d'étapes et balayage du doigt.
+- « Réduire les animations » ou sans JavaScript : les six étapes s'affichent l'une sous l'autre.
+- La page /comment-ca-marche utilise les mêmes diaporamas (côte à côte sur ordinateur).
+
+FICHIERS MODIFIÉS
+  src/components/landing/ProcessBlock.tsx     (réécrit : section éditoriale)
+  src/components/landing/ProcessSlider.tsx    (nouveau : le diaporama)
+  src/components/landing/RevealOnce.tsx       (nouveau)
+  src/components/landing/HowItWorksBlock.tsx  (commentaire)
+  src/content/process.ts                      (PROCESS_SLIDE_MS = 4000 ; PROCESS_DURATION_S supprimé)
+  src/styles/v21.css                          (bloc « deux parcours en diaporama »)
+  src/styles/editorial.css                    (commentaire)
+  tests/unit/v21-ui.test.tsx                  (3 tests de la section)
+  docs/ETAT-DU-PROJET.md, MANIFESTE-v0.27.txt
+
+À FAIRE AVANT DE METTRE EN LIGNE
+Rien de nouveau : pas de migration, pas de variable d'environnement, pas de dépendance. Pour changer la vitesse : PROCESS_SLIDE_MS dans src/content/process.ts.
+
+  git add .
+  git commit -m "by leno 15"
+  git push

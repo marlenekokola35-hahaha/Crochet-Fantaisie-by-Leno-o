@@ -1,3 +1,4 @@
+import { SwashTitle } from '@/components/shop/SwashText';
 import Link from 'next/link';
 import { COLLECTIONS_SECTION } from '@/content/purchase';
 import { COLLECTION_PATH, collectionPath } from '@/lib/constants/routes';
@@ -14,7 +15,7 @@ export function CollectionView({ title, intro, current, collections, dresses }: 
       <header className="cl__head">
         <p className="section-kicker">Robes événementielles</p>
         <h1 id="collection-title" className="cl__title">
-          {title}
+          <SwashTitle text={title} />
         </h1>
         {intro && <p className="cl__intro">{intro}</p>}
         {collections.length > 0 && (

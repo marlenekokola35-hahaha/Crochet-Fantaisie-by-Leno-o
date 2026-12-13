@@ -27,3 +27,8 @@ html:has(.site-header) main#contenu .founder__name { margin: 0; font-family: var
 /* Même taille de description que les pages légales */
 html:has(.site-header) .ed__body, html:has(.site-header) .steps__text, html:has(.site-header) [class*='scrollvideo'] p { font-size: 1.125rem; line-height: 1.5; }
 html:has(.site-header) .ed__body p.ed__quiet { font-size: 1rem; }
+
+/* v0.28 — Fondatrice dans la colonne de droite. */
+.ed__body .founder { padding: 0; gap: 2rem; }
+.ed__body .founder__text p { text-align: left; }
+@media (min-width: 48rem) and (max-width: 74.999rem) { .ed__body .founder { grid-template-columns: minmax(0, 1fr); } }

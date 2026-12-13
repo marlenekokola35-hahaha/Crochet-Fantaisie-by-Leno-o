@@ -1,5 +1,5 @@
 // Section « Comment ça marche ? » (texte de Leno'o, 12 déc. 2026, fichier section-process-lenoo.txt) : deux parcours de six étapes,
-// la création personnalisée, puis le message de clôture. Texte repris tel quel ; la durée de l'animation de chaque parcours est ici.
+// la création personnalisée, puis le message de clôture. Texte repris tel quel ; la durée d'affichage de chaque étape est ici.
 
 export interface ProcessStep {
   title: string;
@@ -15,13 +15,22 @@ export interface ProcessTrack {
   steps: readonly ProcessStep[];
 }
 
-/** Durée de l'animation de chaque parcours (secondes). */
-export const PROCESS_DURATION_S = 5;
+/** Durée d'affichage de chaque étape (millisecondes) : chaque parcours défile tout seul, une étape toutes les 4 secondes (13 déc. 2026). */
+export const PROCESS_SLIDE_MS = 4000;
 
 export const PROCESS = {
-  title: 'Comment ça marche ?',
-  lead: 'Deux façons de vivre l’élégance du crochet.',
-  replayLabel: 'Revoir les étapes',
+  // Espace insécable avant le « ? » (typographie française) : le point d'interrogation ne passe jamais seul à la ligne.
+  title: 'Comment ça marche\u00A0?',
+  // Petite étiquette sous le titre, comme les autres sections (« (À propos) », « (Questions fréquentes) »…).
+  tag: '(Deux façons de vivre l’élégance du crochet)',
+  controls: {
+    group: 'Étapes du parcours',
+    prev: 'Étape précédente',
+    next: 'Étape suivante',
+    pause: 'Mettre en pause le défilement automatique',
+    play: 'Relancer le défilement automatique',
+    goTo: 'Aller à l’étape',
+  },
   tracks: [
     {
       id: 'achat',

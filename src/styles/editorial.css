@@ -94,7 +94,7 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
 .lenis.lenis-stopped { overflow: clip; }
 .lenis.lenis-smooth iframe { pointer-events: none; }
-/* Le titre reste visible pendant que les huit étapes défilent (section haute). */
+/* Le titre reste visible pendant que la section haute défile (« Comment ça marche ? » : deux parcours, création personnalisée, clôture). */
 #etapes .ed__head { position: sticky; top: calc(var(--header-h, 72px) + 2rem); align-self: start; }
 
 /* v0.16 (10 déc. 2026) — Téléphone : UNE colonne (titre de section en haut, texte dessous). Deux colonnes seulement sur ordinateur.
@@ -110,3 +110,11 @@ html.lenis, html.lenis body { height: auto; }
 @media (max-width: 47.999rem) { #etapes .ed__head { position: static; } }
 @media (min-width: 48rem) { .ed__grid { grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); row-gap: 0; } }
 
+
+/* v0.28 — Ordinateur : titre épinglé à gauche, contenu (y compris curseurs et galeries) à droite. */
+.ed__wide { min-width: 0; width: 100%; margin-inline: 0; }
+@media (min-width: 48rem) {
+  .ed__head { position: sticky; top: calc(var(--header-h, 72px) + 2rem); align-self: start; grid-column: 1; }
+  .ed__head:has(~ .ed__wide) { grid-row: 1 / span 2; }
+  .ed__body, .ed__wide { grid-column: 2; }
+}

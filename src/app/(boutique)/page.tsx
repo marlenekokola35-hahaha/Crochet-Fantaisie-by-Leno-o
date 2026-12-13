@@ -63,12 +63,12 @@ export default async function HomePage() {
       </DressScene>
       <StatsBand stats={visibleStats(counts, STATS_CONFIG)} />
       <ScrollVideo label={HOME_SCROLL.label} posters={HOME_SCROLL.poster} frames={HOME_SCROLL.frames} beats={HOME_SCROLL.beats} lengthVh={HOME_SCROLL.lengthVh} />
+      {RESERVATION_ENABLED ? <CollectionsBlock collections={collections} /> : null}
       <AboutTeaser />
       {RESERVATION_ENABLED ? (
         <>
           <CollectionBlock dresses={home.dresses} featured={home.featured} />
           <HowItWorksBlock customHref={whatsappLink(settings.whatsappNumber, PROCESS.custom.whatsappMessage)} />
-          <CollectionsBlock collections={collections} />
           <OccasionsBlock />
           <PhotographersTeaser />
           <CustomTeaser />
