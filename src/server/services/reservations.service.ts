@@ -369,7 +369,7 @@ async function insertReservation(tx: Prisma.TransactionClient, input: Reservatio
   const customer = await tx.customer.upsert({
     where: { phone: input.phoneE164 },
     create: { fullName: input.fullName, phone: input.phoneE164, email: input.email ?? null },
-    update: { fullName: input.fullName, ...(input.email ? { email: input.email } : {}) },
+    update: { trashedAt: null, fullName: input.fullName, ...(input.email ? { email: input.email } : {}) },
     select: { id: true, email: true, anonymizedAt: true },
   });
 

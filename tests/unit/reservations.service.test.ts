@@ -164,7 +164,7 @@ describe('création d’une demande : enregistrement et blocage de la robe (RM-1
       expect.objectContaining({
         where: { phone: '+2250700000000' },
         create: { fullName: 'Awa Koné', phone: '+2250700000000', email: 'awa@example.com' },
-        update: { fullName: 'Awa Koné', email: 'awa@example.com' },
+        update: { trashedAt: null, fullName: 'Awa Koné', email: 'awa@example.com' },
       }),
     );
   });

@@ -143,6 +143,7 @@ const ITEMS = [
   { href: '/admin/videos', label: 'Vidéos', short: 'Vidéos', exact: false, icon: 'videos', ownerOnly: false, salesOnly: false, group: 'Boutique' },
   // Abonnées à la newsletter (lot F) : adresses e-mail, donc réservé à la propriétaire.
   { href: '/admin/newsletter', label: 'Newsletter', short: 'Lettre', exact: false, icon: 'newsletter', ownerOnly: true, salesOnly: false, group: 'Boutique' },
+  { href: '/admin/temoignages', label: 'Témoignages', short: 'Avis', exact: false, icon: 'newsletter', ownerOnly: false, salesOnly: false, group: 'Boutique' },
   { href: '/admin/promotions', label: 'Promotions', short: 'Promos', exact: false, icon: 'newsletter', ownerOnly: true, salesOnly: false, group: 'Boutique' },
   { href: '/admin/livraison', label: 'Livraison', short: 'Livraison', exact: false, icon: 'delivery', ownerOnly: true, salesOnly: false, group: 'Boutique' },
   { href: '/admin/parametres', label: 'Paramètres', short: 'Réglages', exact: false, icon: 'settings', ownerOnly: true, salesOnly: false, group: 'Boutique' },

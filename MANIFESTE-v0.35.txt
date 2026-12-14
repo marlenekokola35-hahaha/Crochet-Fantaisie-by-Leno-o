@@ -1,0 +1,26 @@
+v0.35 (14 déc. 2026) — fusionne le différentiel v0_34 (témoignages, corbeille) et ajoute : fondu du héros, section « Processus » (vidéo), appel à l'action avant le contact.
+Après avoir dézippé : npx prisma migrate deploy && npx prisma generate   (migrations 20261213130000_testimonials et 20261213140000_corbeille, venues du v0_34)
+Médias : copier public/video/processus.webm, public/video/processus-poster.webp et public/brand/cta-lenoo.webp, puis  npm run media:sync  (Cloudinary sert la vidéo et la photo ; sans synchro, le site lit les fichiers locaux).
+
+FUSION v0_34
+- Un seul fichier en commun : src/app/(boutique)/page.tsx (le mur de témoignages du v0_34 et les blocs ci-dessous y cohabitent). Tout le reste du v0_34 est repris tel quel.
+
+FONDU DU HÉROS
+- Le bas du héros se fond dans le vert de l'introduction : même dégradé que le CTA de Meëra (transparent à 50 %, moitié vert à 70 %, vert #0C2014 plein à 97 %), posé sous le texte et les boutons. Plus de trait net entre la vidéo et le titre « L'élégance prend forme ».
+
+PROCESSUS (remplace « Comment ça marche ? » sur l'accueil)
+- Ordinateur : la vidéo en grand, puis dessous le titre « Processus » à gauche et le texte + le bouton à droite. Téléphone : titre, vidéo (d'un bord à l'autre), texte, bouton.
+- Bouton secondaire « DÉCOUVRIR notre PROCESSUS → » (capitales, « notre » en italique) vers /comment-ca-marche. Le détail des deux parcours (diaporama) reste sur cette page ; HowItWorksBlock n'est plus utilisé sur l'accueil.
+- Vidéo : fournie en MP4, convertie en WebM VP9 (728 Ko, sans le son), sans sa première seconde (bandes noires et fondu d'entrée). Lue depuis Cloudinary (f_webm), repli local, ne joue que lorsqu'elle est à l'écran, reste sur son affiche avec « réduire les animations ».
+- Texte : phrase de Leno'o conservée ; promesses reprises des étapes déjà validées (dates libres en ligne, échange sur WhatsApp, validation en vidéo avant la livraison). Aucun chiffre.
+
+APPEL À L'ACTION (avant le formulaire de contact)
+- Carte façon Meëra : la photo (robe blanche perlée sur mannequin doré) se fond en dégradé dans la carte verte ; titre « Une occasion particulière en vue ? », texte « Une envie de création unique ? Leno'o vous accompagne pour donner vie à vos envies. »
+- Bouton principal « Réserver maintenant » = le bouton du héros (la collection ; WhatsApp si la réservation est fermée) ; secondaire « Découvrir notre processus → ». Les boutons passent à la ligne dans la carte étroite du téléphone (aucun débordement vérifié à 360, 390, 820 et 1440 px).
+
+SUIVI : trois nouvelles cibles (process_link, cta_reserve, cta_process) dans src/lib/analytics/events.ts. Route HOW_IT_WORKS_PATH ajoutée.
+
+TESTS : tests/unit/process-cta.test.tsx (6 tests). Il reste les mêmes 43 échecs qu'avant (client Prisma non généré dans l'environnement de contrôle ; content-routes et curtain-modal-render, périmés) et analytics-targets : « steps_link » n'est posé nulle part (déjà le cas dans la v0.32).
+
+Fichiers modifiés : src/app/(boutique)/page.tsx, src/content/home.ts, src/lib/analytics/events.ts, src/lib/constants/routes.ts.
+Fichiers nouveaux : src/components/landing/{ProcessusBlock,ProcessVideo,ProcessLinkLabel,LenooCta}.tsx, src/styles/process-cta.css, tests/unit/process-cta.test.tsx, public/video/processus.webm, public/video/processus-poster.webp, public/brand/cta-lenoo.webp.

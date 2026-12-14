@@ -54,6 +54,9 @@ export const TRACK_TARGETS = [
   'cart_checkout',
   'dress_buy',
   'dress_rent',
+  'process_link',
+  'cta_reserve',
+  'cta_process',
 ] as const;
 export type TrackTarget = (typeof TRACK_TARGETS)[number];
 
@@ -98,6 +101,9 @@ export const TARGET_LABELS: Record<TrackTarget, string> = {
   cart_checkout: 'Bouton « Commander » du panier',
   dress_buy: 'Bouton « Acheter » (fiche robe)',
   dress_rent: 'Bouton « Louer » (fiche robe)',
+  process_link: 'Bouton « Découvrir notre processus » (section Processus)',
+  cta_reserve: 'Bouton « Réserver maintenant » (appel avant le contact)',
+  cta_process: 'Bouton « Découvrir notre processus » (appel avant le contact)',
 };
 
 export const SCENE_LABELS: Record<SceneTarget, string> = {

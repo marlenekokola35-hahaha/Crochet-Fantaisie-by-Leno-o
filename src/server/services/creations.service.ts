@@ -94,7 +94,7 @@ export async function createCreationOrder(input: CreationInput, admin: unknown):
       const customer = await tx.customer.upsert({
         where: { phone: input.phoneE164 },
         create: { fullName: input.fullName, phone: input.phoneE164, email: input.email ?? null },
-        update: { fullName: input.fullName, ...(input.email ? { email: input.email } : {}) },
+        update: { trashedAt: null, fullName: input.fullName, ...(input.email ? { email: input.email } : {}) },
         select: { id: true },
       });
       const promisedAt = input.promisedOn ? parseDay(input.promisedOn) : null;
@@ -211,7 +211,7 @@ export async function applyCreationAction(id: string, action: CreationAction, ad
 // --- Lectures ---
 
 export async function listCreationOrders(params: { page?: number | undefined; open?: boolean | undefined }): Promise<{ rows: CreationRowView[]; total: number; page: number; pages: number }> {
-  const where: Prisma.CreationOrderWhereInput = params.open ? { status: { notIn: ['CLOSED', 'CANCELLED'] } } : {};
+  const where: Prisma.CreationOrderWhereInput = { trashedAt: null, ...(params.open ? { status: { notIn: ['CLOSED', 'CANCELLED'] } } : {}) };
   const total = await prisma.creationOrder.count({ where });
   const pages = Math.max(1, Math.ceil(total / ADMIN_PAGE_SIZE));
   const page = Math.min(Math.max(1, Math.floor(params.page ?? 1)), pages);

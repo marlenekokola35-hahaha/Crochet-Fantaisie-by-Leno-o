@@ -1,3 +1,4 @@
+import { TrashBar, TrashRow } from '@/components/admin/Trash';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { DeliveryBadge, PaymentBadge } from '@/components/admin/OrderBadges';
@@ -103,9 +104,12 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
           <EmptyState title="Aucune commande pour le moment" description="Les commandes passées sur la boutique apparaîtront ici, les plus récentes en premier." />
         )
       ) : (
+        <>
+        <TrashBar kind="order" />
         <ul className="order-list">
           {result.rows.map((order) => (
             <li key={order.id}>
+              <TrashRow kind="order" id={order.id} />
               <Link href={adminOrderPath(order.id)} className="order-row">
                 <span className="order-row-head">
                   <strong>{order.customerName}</strong>
@@ -128,6 +132,7 @@ export default async function OrdersPage({ searchParams }: OrdersPageProps) {
             </li>
           ))}
         </ul>
+        </>
       )}
       <Pagination basePath={ADMIN_ORDERS_PATH} params={params} page={result.page} pageCount={result.pageCount} />
     </main>

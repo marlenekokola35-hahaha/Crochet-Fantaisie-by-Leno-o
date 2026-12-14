@@ -5,17 +5,21 @@ import '@/styles/home-intro.css';
 import { DressScene } from '@/components/landing/DressScene';
 import { HomeIntro } from '@/components/landing/HomeIntro';
 import '@/styles/contact-minimal.css';
+import '@/styles/process-cta.css';
 import { AboutTeaser } from '@/components/landing/AboutTeaser';
 import { CollectionBlock } from '@/components/landing/CollectionBlock';
 import { CollectionsBlock } from '@/components/landing/CollectionsBlock';
 import { FaqExtract } from '@/components/landing/FaqExtract';
 import { FinalCta } from '@/components/landing/FinalCta';
 import { GalleryBlock } from '@/components/landing/GalleryBlock';
-import { HowItWorksBlock } from '@/components/landing/HowItWorksBlock';
+import { LenooCta } from '@/components/landing/LenooCta';
 import { OccasionsBlock } from '@/components/landing/OccasionsBlock';
+import { ProcessusBlock } from '@/components/landing/ProcessusBlock';
 import { SmoothScroll } from '@/components/landing/SmoothScroll';
 import { CustomTeaser, PhotographersTeaser } from '@/components/landing/StudioTeasers';
 import { ScrollVideo } from '@/components/landing/ScrollVideo';
+import { TestimonialsWall } from '@/components/landing/TestimonialsWall';
+import { listPublishedTestimonials } from '@/server/services/testimonials.service';
 import { StatsBand } from '@/components/landing/StatsBand';
 import { VideosBlock } from '@/components/landing/VideosBlock';
 import { Teaser } from '@/components/shop/Teaser';
@@ -25,8 +29,6 @@ import { getHomeStatsCounts } from '@/server/services/home-stats.service';
 import { listHomeDresses, listPublicCollections } from '@/server/services/rental-catalog.queries';
 import { getSiteInfo } from '@/server/services/site-info.service';
 import { getHomeVideos } from '@/server/services/videos.service';
-import { PROCESS } from '@/content/process';
-import { whatsappLink } from '@/lib/shop/whatsapp';
 import { SEO } from '@/content/seo';
 import { RESERVATION_ENABLED } from '@/lib/constants/features';
 import { absoluteUrl } from '@/lib/shop/seo';
@@ -39,11 +41,12 @@ export const metadata: Metadata = { title: { absolute: SEO.home.title }, descrip
 
 /**
  * Accueil complet (CDC §17.2, 13 blocs, étape 8), dans l'ordre : héros, chiffres, scène vidéo « atelier », aperçu À propos, collection, étapes,
- * comment ça marche (deux parcours animés), collections (v0.21), moments (liste à image au survol), shooting, sur mesure, galerie (seulement avec de vraies photos),
- * vidéos (seulement avec de vraies vidéos publiées depuis /admin/videos), FAQ, appel final ; le pied de page vient de la mise en page.
+ * processus (vidéo + texte + bouton vers /comment-ca-marche, v0.33), collections (v0.21), moments (liste à image au survol), shooting, sur mesure, galerie (seulement avec de vraies photos),
+ * vidéos (seulement avec de vraies vidéos publiées depuis /admin/videos), FAQ, appel à l'action (carte « Réserver maintenant »), contact ; le pied de page vient de la mise en page.
  * Réservation fermée (`NEXT_PUBLIC_RESERVATION_ENABLED=0`) : héros sans bouton vers la collection, chiffres, vidéo, À propos et appel final.
  */
 export default async function HomePage() {
+  const testimonials = await listPublishedTestimonials().catch(() => []);
   const [settings, counts, info, home, videos, collections] = await Promise.all([
     getPublicSettings(),
     getHomeStatsCounts(),
@@ -62,13 +65,14 @@ export default async function HomePage() {
         <HomeIntro contactEmail={settings.contactEmail} reservationOpen={RESERVATION_ENABLED} />
       </DressScene>
       <StatsBand stats={visibleStats(counts, STATS_CONFIG)} />
+      <TestimonialsWall items={testimonials} />
       <ScrollVideo label={HOME_SCROLL.label} posters={HOME_SCROLL.poster} frames={HOME_SCROLL.frames} beats={HOME_SCROLL.beats} lengthVh={HOME_SCROLL.lengthVh} />
       {RESERVATION_ENABLED ? <CollectionsBlock collections={collections} /> : null}
       <AboutTeaser />
       {RESERVATION_ENABLED ? (
         <>
           <CollectionBlock dresses={home.dresses} featured={home.featured} />
-          <HowItWorksBlock customHref={whatsappLink(settings.whatsappNumber, PROCESS.custom.whatsappMessage)} />
+          <ProcessusBlock />
           <OccasionsBlock />
           <PhotographersTeaser />
           <CustomTeaser />
@@ -79,6 +83,7 @@ export default async function HomePage() {
       ) : (
         <VideosBlock videos={videos.gallery} />
       )}
+      <LenooCta whatsappHref={settings.whatsappLink} reservationOpen={RESERVATION_ENABLED} />
       <FinalCta whatsappHref={settings.whatsappLink} reservationOpen={RESERVATION_ENABLED} />
       <SmoothScroll />
       <JsonLd

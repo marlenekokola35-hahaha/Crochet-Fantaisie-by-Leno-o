@@ -1,3 +1,4 @@
+import { TrashBar, TrashRow } from '@/components/admin/Trash';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AdminPager } from '@/components/admin/AdminPager';
@@ -86,9 +87,12 @@ export default async function ReservationsPage({ searchParams }: Props) {
         )
       ) : (
         <>
+          <>
+          <TrashBar kind="reservation" />
           <ul className="order-list">
             {list.rows.map((row) => (
               <li key={row.id}>
+                <TrashRow kind="reservation" id={row.id} />
                 <Link href={reservationAdminPath(row.id)} className="order-row">
                   <span className="order-row-head">
                     <strong>{row.customerName}</strong>
@@ -110,6 +114,7 @@ export default async function ReservationsPage({ searchParams }: Props) {
               </li>
             ))}
           </ul>
+          </>
           <AdminPager page={list.page} pages={list.pages} total={list.total} noun="réservation" hrefFor={(page) => params({ page: String(page) })} />
         </>
       )}

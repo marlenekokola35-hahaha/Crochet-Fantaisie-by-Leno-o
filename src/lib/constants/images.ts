@@ -15,10 +15,14 @@ export const CLOUDINARY_VIDEO_FOLDER = 'boutique/videos';
 export const CLOUDINARY_ALLOWED_FORMATS = 'jpg,jpeg,png,webp,gif,avif';
 export const CLOUDINARY_ALLOWED_VIDEO_FORMATS = 'webm,mp4,mov';
 
-export const UPLOAD_KINDS = ['image', 'video'] as const;
+export const UPLOAD_KINDS = ['image', 'video', 'testimonial'] as const;
 export type UploadKind = (typeof UPLOAD_KINDS)[number];
+
+export const CLOUDINARY_TESTIMONIAL_FOLDER = 'by-leno-o/testimonials';
+export const MAX_TESTIMONIALS = 30;
 
 export const UPLOAD_SETTINGS: Record<UploadKind, { folder: string; allowedFormats: string }> = {
   image: { folder: CLOUDINARY_UPLOAD_FOLDER, allowedFormats: CLOUDINARY_ALLOWED_FORMATS },
+  testimonial: { folder: CLOUDINARY_TESTIMONIAL_FOLDER, allowedFormats: CLOUDINARY_ALLOWED_FORMATS },
   video: { folder: CLOUDINARY_VIDEO_FOLDER, allowedFormats: CLOUDINARY_ALLOWED_VIDEO_FORMATS },
 };

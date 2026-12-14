@@ -36,6 +36,11 @@ export function Footer({ settings, reservationEnabled }: { settings: PublicSetti
 
   return (
     <footer className="site-footer fz">
+      {settings.whatsappLink ? (
+        <a className="wa-float" href={settings.whatsappLink} target="_blank" rel="noopener noreferrer" data-track="whatsapp_page" aria-label="Écrire sur WhatsApp">
+          WhatsApp
+        </a>
+      ) : null}
       <div className="fz-top"><FooterWatermark /></div>
       <div className="fz-body">
         <section className="fz-news" aria-label="Newsletter"><NewsletterForm source="footer" /></section>

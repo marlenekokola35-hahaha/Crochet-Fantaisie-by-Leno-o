@@ -1,0 +1,36 @@
+import Link from 'next/link';
+import { SwashTitle } from '@/components/shop/SwashText';
+import { HOME_PROCESS } from '@/content/home';
+import { HOW_IT_WORKS_PATH } from '@/lib/constants/routes';
+import { ProcessLinkLabel } from './ProcessLinkLabel';
+import { ProcessVideo } from './ProcessVideo';
+
+/**
+ * Bloc « Processus » de l'accueil (14 déc. 2026 ; remplace « Comment ça marche ? » sur l'accueil, dont le détail reste sur /comment-ca-marche).
+ * Ordinateur : la vidéo en grand, puis dessous le titre à gauche et le texte + le bouton secondaire à droite.
+ * Téléphone : le titre, la vidéo, le texte et le bouton, l'un sous l'autre. L'ordre des éléments dans le HTML est celui du téléphone
+ * (lecteurs d'écran, sans CSS) ; la grille (`.proc__grid`, process-cta.css) place la vidéo en tête sur ordinateur.
+ */
+export function ProcessusBlock() {
+  return (
+    <section id="processus" className="ed proc" aria-labelledby="processus-title">
+      <div className="ed__grid proc__grid">
+        <header className="ed__head proc__head">
+          <h2 id="processus-title" className="ed__title">
+            <SwashTitle text={HOME_PROCESS.title} />
+          </h2>
+        </header>
+        <div className="proc__media">
+          <ProcessVideo />
+        </div>
+        <div className="ed__body proc__body">
+          <p className="proc__lead">{HOME_PROCESS.lead}</p>
+          <p>{HOME_PROCESS.text}</p>
+          <Link className="btn-process" href={HOW_IT_WORKS_PATH} data-track="process_link">
+            <ProcessLinkLabel />
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}

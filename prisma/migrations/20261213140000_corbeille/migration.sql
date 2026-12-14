@@ -1,0 +1,4 @@
+ALTER TABLE "Order" ADD COLUMN "trashedAt" TIMESTAMP(3);
+ALTER TABLE "Reservation" ADD COLUMN "trashedAt" TIMESTAMP(3);
+ALTER TABLE "CreationOrder" ADD COLUMN "trashedAt" TIMESTAMP(3);
+ALTER TABLE "Customer" ADD COLUMN "trashedAt" TIMESTAMP(3);

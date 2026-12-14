@@ -3,6 +3,7 @@ import { deleteJson, postJson, putJson } from '@/lib/api-client';
 import { ADMIN_ORDERS_API_PATH } from '@/lib/constants/admin-orders';
 import { ADMIN_BLOCKS_API_PATH, ADMIN_CREATIONS_API_PATH, ADMIN_PAYMENT_NUMBERS_API_PATH, ADMIN_RENTAL_SETTINGS_API_PATH, ADMIN_RESERVATIONS_API_PATH } from '@/lib/constants/reservation-admin';
 import { MONITORING_REFRESH_API_PATH } from '@/lib/constants/service-limits';
+import type { TestimonialCreateInput, TestimonialUpdateInput } from '@/lib/validation/testimonial.schema';
 import type { UploadKind } from '@/lib/constants/images';
 import type { DeliveryStatusValue } from '@/lib/constants/order-status';
 import type { CategoryFormInput } from '@/lib/validation/category.schema';
@@ -71,6 +72,12 @@ const BASE = '/api/v1/admin';
 
 export const adminApi = {
   // Surveillance des services (écran /admin/infrastructure, propriétaire). La collecte interroge trois fournisseurs : on laisse 60 s.
+  testimonials: {
+    create: (input: TestimonialCreateInput) => postJson<{ id: string }>(`${BASE}/testimonials`, input),
+    update: (id: string, input: TestimonialUpdateInput) => putJson<{ id: string }>(`${BASE}/testimonials/${encodeURIComponent(id)}`, input),
+    remove: (id: string) => deleteJson<Record<string, never>>(`${BASE}/testimonials/${encodeURIComponent(id)}`),
+    reorder: (ids: string[]) => putJson<Record<string, never>>(`${BASE}/testimonials/order`, { ids }),
+  },
   monitoring: {
     refresh: () => postJson<MonitoringRefreshResult>(MONITORING_REFRESH_API_PATH, {}, { timeoutMs: 60_000 }),
   },

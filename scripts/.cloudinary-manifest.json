@@ -89,16 +89,22 @@
     "resourceType": "raw",
     "updatedAt": "2026-12-13T01:26:17.696Z"
   },
-  "video/hero-mobile.webm": {
-    "hash": "5a70e30bd3b01bdf13823ff268cd6b0c44ad4a22a29d64d51f19dc0477efc4a0",
-    "publicId": "crochet-fantaisie/public/video/hero-mobile",
-    "resourceType": "video",
-    "updatedAt": "2026-12-13T01:26:32.440Z"
+  "brand/cta-lenoo.webp": {
+    "hash": "b42f76397f63cc2d8eda45146ef91c97d2da1e68f68d37fe3245d2f4c066c5bb",
+    "publicId": "crochet-fantaisie/public/brand/cta-lenoo",
+    "resourceType": "image",
+    "updatedAt": "2026-12-14T07:16:00.536Z"
   },
-  "video/hero-pc.webm": {
-    "hash": "fcd9a7538994e70534c115abb84bda33019183d05d22795c0eda9ead43c9a318",
-    "publicId": "crochet-fantaisie/public/video/hero-pc",
+  "video/processus-poster.webp": {
+    "hash": "0dcedcc9241d3273421fccbc9e6ed1c493aaa9011d7ae1d5e8b74758278cf314",
+    "publicId": "crochet-fantaisie/public/video/processus-poster",
+    "resourceType": "image",
+    "updatedAt": "2026-12-14T07:16:11.789Z"
+  },
+  "video/processus.webm": {
+    "hash": "da06ee1840efc0b94a2db487094ac23cdd0faee1c8d77410f131247c600881ff",
+    "publicId": "crochet-fantaisie/public/video/processus",
     "resourceType": "video",
-    "updatedAt": "2026-12-13T01:26:48.290Z"
+    "updatedAt": "2026-12-14T07:17:03.934Z"
   }
 }

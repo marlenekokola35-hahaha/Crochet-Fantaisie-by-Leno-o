@@ -13,6 +13,7 @@ interface CloudinaryUploadResponse {
 const FORMAT_HINT: Record<UploadKind, string> = {
   image: 'JPG, PNG, WebP, GIF ou AVIF',
   video: 'WebM, MP4 ou MOV',
+  testimonial: 'JPG, PNG, WebP, GIF ou AVIF',
 };
 
 export async function uploadMediaToCloudinary(

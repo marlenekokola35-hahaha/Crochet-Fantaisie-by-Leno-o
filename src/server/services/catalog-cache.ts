@@ -37,3 +37,7 @@ export function revalidateVideos(dressSlugs: MaybeSlug[] = []): void {
   revalidatePath(PUBLIC_ROUTES.home);
   for (const slug of new Set(dressSlugs)) if (slug) revalidatePath(dressPath(slug));
 }
+
+export function revalidateTestimonials(): void {
+  revalidatePath(PUBLIC_ROUTES.home);
+}

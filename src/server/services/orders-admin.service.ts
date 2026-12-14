@@ -304,7 +304,7 @@ export function buildOrderListWhere(query: Pick<OrderListQuery, 'delivery' | 'pa
 }
 
 export async function listAdminOrders(query: OrderListQuery): Promise<AdminOrderPage> {
-  const where = buildOrderListWhere(query);
+  const where = { AND: [buildOrderListWhere(query), { trashedAt: null }] };
   const total = await prisma.order.count({ where });
   const pageCount = Math.max(1, Math.ceil(total / ADMIN_PAGE_SIZE));
   const page = Math.min(query.page, pageCount);
@@ -491,7 +491,7 @@ export function buildCustomerListWhere(q: string): Prisma.CustomerWhereInput {
 }
 
 export async function listAdminCustomers(input: { q: string; page: number }): Promise<AdminCustomerPage> {
-  const where = buildCustomerListWhere(input.q);
+  const where = { AND: [buildCustomerListWhere(input.q), { trashedAt: null }] };
   const total = await prisma.customer.count({ where });
   const pageCount = Math.max(1, Math.ceil(total / ADMIN_PAGE_SIZE));
   const page = Math.min(input.page, pageCount);

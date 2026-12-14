@@ -1,3 +1,4 @@
+import { TrashBar, TrashRow } from '@/components/admin/Trash';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { EmptyState } from '@/components/admin/EmptyState';
@@ -52,9 +53,12 @@ export default async function CustomersPage({ searchParams }: CustomersPageProps
           <EmptyState title="Aucun client pour le moment" description="Un client est enregistré dès sa première commande." />
         )
       ) : (
+        <>
+        <TrashBar kind="customer" />
         <ul className="order-list">
           {result.rows.map((customer) => (
             <li key={customer.id}>
+              <TrashRow kind="customer" id={customer.id} />
               <Link href={adminCustomerPath(customer.id)} className="order-row">
                 <span className="order-row-head">
                   <strong>{customer.name}</strong>
@@ -71,6 +75,7 @@ export default async function CustomersPage({ searchParams }: CustomersPageProps
             </li>
           ))}
         </ul>
+        </>
       )}
       <Pagination basePath={ADMIN_CUSTOMERS_PATH} params={{ q: q || undefined }} page={result.page} pageCount={result.pageCount} />
     </main>

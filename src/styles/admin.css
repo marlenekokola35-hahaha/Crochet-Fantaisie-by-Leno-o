@@ -652,3 +652,17 @@
 .admin-root .admin-nav-tabs .admin-nav-sheet a span { position: static; width: auto; height: auto; clip: auto; font-size: 0.72rem; }
 .admin-root .admin-nav-groups button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; width: 100%; min-height: 3.25rem; border: 0; border-radius: 0.85rem; background: transparent; color: inherit; font: 600 0.75rem var(--font-body); }
 .admin-root .admin-nav-groups button[data-current='true'], .admin-root .admin-nav-groups button[aria-expanded='true'] { background: var(--color-beige); color: var(--color-brown); }
+
+/* Témoignages */
+.admin-root .testimonial-row { display: grid; gap: var(--space-4); }
+.admin-root .testimonial-thumb { display: block; width: 100%; max-width: 10rem; height: auto; max-height: 20rem; object-fit: contain; border: 1px solid var(--a-line); border-radius: 0.7rem; background: #fff; }
+.admin-root .testimonial-fields { display: grid; gap: var(--space-3); min-width: 0; }
+
+/* Corbeille */
+.admin-root li:has(> .trash-row) { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.6rem; align-items: center; }
+.admin-root li:has(> .trash-row) > * { grid-column: 2; }
+.admin-root li > .trash-row { grid-column: 1; grid-row: 1 / span 8; display: flex; align-items: center; gap: 0.35rem; }
+.admin-root .trash-row input, .admin-root .trash-bar input { width: 1.25rem; height: 1.25rem; }
+.admin-root .trash-row button { display: grid; place-content: center; width: 2.5rem; height: 2.5rem; border: 1px solid currentColor; border-radius: 0.6rem; background: transparent; color: var(--color-reserved); }
+.admin-root .trash-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-block: 0.75rem; }
+.admin-root .trash-bar button { min-height: 2.5rem; padding: 0 1rem; border: 0; border-radius: 999px; background: var(--color-reserved); color: #fff; font-weight: 600; }

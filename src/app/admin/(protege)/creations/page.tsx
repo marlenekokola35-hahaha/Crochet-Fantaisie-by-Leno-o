@@ -1,3 +1,4 @@
+import { TrashBar, TrashRow } from '@/components/admin/Trash';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { AdminPager } from '@/components/admin/AdminPager';
@@ -44,9 +45,12 @@ export default async function CreationsPage({ searchParams }: Props) {
         <EmptyState title="Aucune commande de création" description="Quand une cliente commande une robe sur mesure, enregistre sa commande ici pour suivre l’avance, la confection et le solde." action={{ href: `${ADMIN_CREATIONS_PATH}/nouvelle`, label: 'Enregistrer une commande' }} />
       ) : (
         <>
+          <>
+          <TrashBar kind="creation" />
           <ul className="order-list">
             {list.rows.map((row) => (
               <li key={row.id}>
+                <TrashRow kind="creation" id={row.id} />
                 <Link href={creationAdminPath(row.id)} className="order-row">
                   <span className="order-row-head">
                     <strong>{row.customerName}</strong>
@@ -66,6 +70,7 @@ export default async function CreationsPage({ searchParams }: Props) {
               </li>
             ))}
           </ul>
+          </>
           <AdminPager page={list.page} pages={list.pages} total={list.total} noun="commande" hrefFor={(page) => `${ADMIN_CREATIONS_PATH}?${open ? 'statut=en-cours&' : ''}page=${page}`} />
         </>
       )}

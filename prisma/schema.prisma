@@ -362,6 +362,7 @@ model DeliveryZone {
 // Léger à dessein : l'adresse varie d'une commande à l'autre, elle vit donc dans Order.
 // Dédoublonnage par numéro (format international normalisé, ex. +2250700000000).
 model Customer {
+  trashedAt DateTime?
   id        String   @id @default(cuid())
   // Nom et prénom dans un seul champ (formulaire de commande : « Nom complet »).
   fullName  String
@@ -379,6 +380,7 @@ model Customer {
 }
 
 model Order {
+  trashedAt DateTime?
   id        String @id @default(cuid())
   // Référence publique, courte, NON séquentielle (ex. CMD-7K3M9QXP) : une référence
   // devinable permettrait de lire les commandes des autres.
@@ -783,6 +785,7 @@ enum CreationPaymentKind {
 
 /// Une demande ou une réservation (référence LOC-XXXXXXXX). Les montants sont figés à la demande.
 model Reservation {
+  trashedAt DateTime?
   id             String   @id @default(cuid())
   reference      String   @unique
   idempotencyKey String   @unique // une double soumission ne crée qu'une réservation
@@ -966,6 +969,7 @@ model Inspection {
 // ----------------------------------------------------------------------------
 
 model CreationOrder {
+  trashedAt DateTime?
   id         String   @id @default(cuid())
   reference  String   @unique // CRE-XXXXXXXX
   customerId String
@@ -1211,4 +1215,18 @@ model ServiceAlert {
   level     String
   dedupeKey String      @unique
   createdAt DateTime    @default(now())
+}
+
+// Captures de témoignages (reprises de Meëra).
+model Testimonial {
+  id            String   @id @default(cuid())
+  imageUrl      String
+  imagePublicId String   @unique
+  alt           String
+  position      Int      @default(0)
+  isPublished   Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([isPublished, position])
 }

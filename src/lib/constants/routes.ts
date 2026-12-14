@@ -32,6 +32,8 @@ export const productPath = (slug: string) => `/produit/${slug}`;
 
 // Location de robes (CDC §17.3, §17.4).
 export const COLLECTION_PATH = '/collection';
+/** Page « Comment ça marche » (les deux parcours : acheter une création, louer une robe). */
+export const HOW_IT_WORKS_PATH = '/comment-ca-marche';
 /** Une collection (Soirée, Au crochet…) : la page /collection filtrée sur cette catégorie. */
 export const collectionPath = (slug: string) => `${COLLECTION_PATH}/${slug}`;
 /** Conditions de location (page de contenu, étape 8) : lien des e-mails de la location (lot C). */

@@ -1,0 +1,82 @@
+/* v0.33 (14 déc. 2026) — Trois ajouts de l'accueil, chargés par la page d'accueil seulement :
+   1. fondu du bas du héros vers l'introduction (même dégradé que la carte CTA de Meëra) ;
+   2. bloc « Processus » : vidéo, titre, texte, bouton secondaire ;
+   3. appel à l'action (carte verte) avant le formulaire de contact.
+   Vert du site : #0C2014 (= fond de l'introduction). Or champagne : #C5A15B. Ivoire : #F8F5EF. */
+
+/* ---------- 1. Bas du héros : fondu vers le vert de l'introduction ----------
+   Avant : la vidéo s'arrêtait net sur le fond vert (trait visible). Maintenant : le dégradé de Meëra (transparent à 50 %, moitié vert à 70 %, vert plein à 97 %)
+   se pose par-dessus l'ombrage existant du héros. Il passe SOUS le texte et les boutons (z-index -1 dans le héros, qui est isolé). */
+html:has(.site-header) main#contenu .teaser::after {
+  background:
+    linear-gradient(to bottom, transparent 50%, rgb(12 32 20 / 0.5) 70%, #0C2014 97%),
+    linear-gradient(to bottom, rgb(12 32 20 / 0.62) 0%, rgb(12 32 20 / 0.28) 45%, rgb(12 32 20 / 0.74) 100%);
+}
+
+/* ---------- 2. Bouton secondaire « DÉCOUVRIR notre PROCESSUS → » (réf. VERO) ----------
+   Contour ivoire (comme les autres boutons secondaires), capitales en didone, mot du milieu en italique minuscule. */
+html:has(.site-header) main#contenu .btn-process {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.4em; justify-self: start;
+  min-height: 3.25rem; padding: 0 1.9rem; border: 1px solid rgb(248 245 239 / 0.7); border-radius: 999px;
+  background: transparent; color: #F8F5EF; text-decoration: none; text-shadow: none;
+  font-family: var(--font-title); font-size: 0.9375rem; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
+  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
+}
+html:has(.site-header) main#contenu .btn-process em { font-style: italic; text-transform: none; letter-spacing: 0.02em; font-size: 1.08em; }
+.btn-process__arrow { display: inline-block; margin-left: 0.2em; transition: transform 0.25s ease; }
+html:has(.site-header) main#contenu .btn-process:is(:hover, :focus-visible, :active) { border-color: #C5A15B; color: #C5A15B; }
+html:has(.site-header) main#contenu .btn-process:is(:hover, :focus-visible) .btn-process__arrow { transform: translateX(0.3em); }
+html:has(.site-header) main#contenu .btn-process:focus-visible { outline: 3px solid #C5A15B; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  html:has(.site-header) main#contenu .btn-process, .btn-process__arrow { transition: none; }
+  html:has(.site-header) main#contenu .btn-process:is(:hover, :focus-visible) .btn-process__arrow { transform: none; }
+}
+
+/* ---------- 3. Bloc « Processus » ----------
+   Téléphone : titre, vidéo (pleine largeur de l'écran), texte, bouton. Ordinateur (≥ 48 rem) : vidéo en grand, puis titre à gauche et texte à droite. */
+.proc .proc__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'media' 'body'; row-gap: clamp(1.25rem, 4vw, 2rem); }
+.proc .proc__head { grid-area: head; position: static; }
+.proc .proc__media { grid-area: media; min-width: 0; }
+.proc .proc__body { grid-area: body; }
+.proc__video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #0C2014; pointer-events: none; }
+.proc .proc__lead { font-size: 1.375rem; line-height: 1.35; }
+/* Texte court en gros corps : aligné à gauche, sans césure (le justifié des autres sections ferait des trous et couperait « his-toire »). */
+.proc .ed__body p { max-width: 36rem; text-align: left; hyphens: none; }
+/* « PROCESSUS » compte neuf lettres : un peu plus petit que les titres de huit lettres pour tenir dans la petite marge. */
+.proc .ed__title { font-size: min(var(--section-title, 3rem), 14cqi); }
+@media (max-width: 47.999rem) {
+  .proc .proc__media { margin-inline: calc(-1 * var(--gutter, 1.25rem)); } /* la vidéo va d'un bord à l'autre de l'écran */
+}
+@media (min-width: 48rem) {
+  .proc .proc__grid { grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); grid-template-areas: 'media media' 'head body'; row-gap: clamp(2.25rem, 5vw, 4rem); }
+}
+
+/* ---------- 4. Appel à l'action avant le contact (réf. CTA de Meëra) ----------
+   La photo se fond en dégradé dans la carte : transparent à 50 %, moitié carte à 70 %, carte pleine à 97 % (de haut en bas sur téléphone, de gauche à droite sur ordinateur). */
+.cta-lenoo { padding: clamp(2rem, 6vw, 4rem) var(--gutter, 1.25rem); }
+.cta-lenoo__card {
+  --cta-bg: #143524; --cta-bg-half: rgb(20 53 36 / 0.5);
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); max-width: 34rem; margin-inline: auto; overflow: hidden; border-radius: 2.25rem;
+  background: var(--cta-bg); color: #F8F5EF; border: 1px solid rgb(197 161 91 / 0.35); box-shadow: 0 1.75rem 3.5rem rgb(0 0 0 / 0.4);
+}
+.cta-lenoo__photo { position: relative; aspect-ratio: 3 / 4; background: #B4AB9C; }
+.cta-lenoo__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.cta-lenoo__photo::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, transparent 50%, var(--cta-bg-half) 70%, var(--cta-bg) 97%); }
+.cta-lenoo__body { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: -24%; padding: 0 clamp(1.5rem, 6vw, 2.5rem) clamp(1.75rem, 6vw, 2.5rem); }
+html:has(.site-header) main#contenu .cta-lenoo__body h2 {
+  margin: 0; font-family: var(--font-title); font-weight: 400; font-size: clamp(1.75rem, 7.6vw, 2.6rem); line-height: 1.02;
+  letter-spacing: 0.01em; text-transform: uppercase; text-wrap: balance; color: #F8F5EF;
+}
+.cta-lenoo__text { margin: 0; font-size: 1.125rem; line-height: 1.45; color: rgb(248 245 239 / 0.86); }
+.cta-lenoo__actions { display: grid; gap: 0.85rem; margin-top: 0.5rem; }
+/* Bouton principal : celui du héros (`.hero-collection`, v21.css) ; ici sans la marge du héros et un peu plus haut. */
+html:has(.site-header) .cta-lenoo .hero-collection { margin-top: 0; min-height: 3.5rem; }
+/* Dans la carte (étroite sur téléphone) le libellé peut passer à la ligne : sans cela le bouton dépassait de la carte. */
+html:has(.site-header) main#contenu .cta-lenoo .btn-process { justify-self: stretch; min-height: 3.5rem; padding-block: 0.6rem; padding-inline: 1.1rem; white-space: normal; text-align: center; letter-spacing: 0.06em; font-size: 0.875rem; }
+@media (min-width: 900px) {
+  .cta-lenoo__card { max-width: none; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); align-items: center; border-radius: 2.75rem; }
+  .cta-lenoo__photo::after { background: linear-gradient(to right, transparent 55%, var(--cta-bg-half) 78%, var(--cta-bg) 99%); }
+  .cta-lenoo__body { max-width: 40rem; margin-top: 0; padding: clamp(2rem, 4vw, 3.5rem) clamp(2rem, 5vw, 4rem) clamp(2rem, 4vw, 3.5rem) 0; }
+  .cta-lenoo__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem 1rem; }
+  html:has(.site-header) main#contenu .cta-lenoo .btn-process { justify-self: start; white-space: nowrap; padding-inline: 1.9rem; letter-spacing: 0.1em; font-size: 0.9375rem; }
+}

@@ -13,6 +13,11 @@ export function GET(): Response {
 - Location à Bouaké, avec livraison à domicile
 - Contact WhatsApp : +225 07 09 06 25 50
 
+## Questions fréquentes
+- Où louer une robe au crochet à Bouaké ? Chez Crochet Fantaisie by Leno’o.
+- La robe est-elle livrée ? Oui, à domicile.
+- Comment réserver ? En ligne depuis la collection, ou sur WhatsApp.
+
 ## Pages
 ${[page('/collection', 'Collection'), page('/comment-ca-marche', 'Comment ça marche'), page('/conditions-de-location', 'Conditions de location'), page('/livraison', 'Livraison'), page('/sur-mesure', 'Sur mesure'), page('/photographes', 'Photographes'), page('/faq', 'Questions fréquentes'), page('/a-propos', 'À propos'), page('/contact', 'Contact')].join('\n')}
 `;

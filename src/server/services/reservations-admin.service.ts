@@ -691,6 +691,7 @@ export async function listAdminReservations(params: ReservationListParams, now: 
   const query = params.query?.trim().slice(0, 80) ?? '';
   const digits = query.replace(/\D/g, '');
   const where: Prisma.ReservationWhereInput = {
+    trashedAt: null,
     ...(params.filter ? { status: { in: [...RESERVATION_FILTERS[params.filter]] } } : {}),
     ...(query
       ? {
