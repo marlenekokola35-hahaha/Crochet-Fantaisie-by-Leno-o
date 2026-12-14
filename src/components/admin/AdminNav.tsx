@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import type { CSSProperties, ReactNode } from 'react';
+import { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
 import { SALES_ENABLED } from '@/lib/constants/features';
 
 /**
@@ -155,9 +155,44 @@ const ITEMS = [
 export function AdminNav({ variant = 'side', isOwner = false }: { variant?: Variant; isOwner?: boolean }) {
   const pathname = usePathname();
   const items = ITEMS.filter((item) => (isOwner || !item.ownerOnly) && (SALES_ENABLED || !item.salesOnly));
+  const [open, setOpen] = useState<string | null>(null);
+  useEffect(() => setOpen(null), [pathname]);
+  const current = (item: (typeof items)[number]) => (item.exact ? pathname === item.href : pathname.startsWith(item.href));
+
+  // Téléphone (repris de Meëra) : un onglet par groupe ; un appui ouvre ses écrans au-dessus, un second les referme.
+  if (variant === 'tabs') {
+    const groups = [...new Set(items.map((item) => item.group))];
+    return (
+      <nav aria-label="Navigation du back-office" className="admin-nav admin-nav-tabs">
+        {groups.map((group, i) => (
+          <ul key={group} id={`onglet-${i}`} className="admin-nav-sheet" hidden={open !== group}>
+            {items.filter((item) => item.group === group).map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} aria-current={current(item) ? 'page' : undefined} onClick={() => setOpen(null)}>
+                  {ICONS[item.icon]}
+                  <span>{item.label}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        ))}
+        <ul className="admin-nav-groups" style={{ '--tabs-count': groups.length } as CSSProperties}>
+          {groups.map((group, i) => (
+            <li key={group}>
+              <button type="button" aria-expanded={open === group} aria-controls={`onglet-${i}`} data-current={items.some((item) => item.group === group && current(item))} onClick={() => setOpen(open === group ? null : group)}>
+                {ICONS[items.find((item) => item.group === group)!.icon]}
+                {group}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    );
+  }
+
   return (
     <nav aria-label="Navigation du back-office" className={`admin-nav admin-nav-${variant}`}>
-      <ul style={variant === 'tabs' ? ({ '--tabs-count': items.length } as CSSProperties) : undefined}>
+      <ul>
         {items.map((item, index) => {
           const isCurrent = item.exact ? pathname === item.href : pathname.startsWith(item.href);
           const startsGroup = variant === 'side' && items[index - 1]?.group !== item.group;
@@ -171,7 +206,7 @@ export function AdminNav({ variant = 'side', isOwner = false }: { variant?: Vari
               {/* Sur petit écran la barre du bas n'affiche que les icônes : le nom complet reste lu et visible au survol. */}
               <Link href={item.href} aria-current={isCurrent ? 'page' : undefined} aria-label={item.label} title={item.label}>
                 {ICONS[item.icon]}
-                <span>{variant === 'tabs' ? item.short : item.label}</span>
+                <span>{item.label}</span>
               </Link>
             </li>
           );

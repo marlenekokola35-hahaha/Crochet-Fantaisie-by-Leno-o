@@ -79,7 +79,7 @@ export const HOME_GALLERY_BLOCK = { title: 'Galerie', tag: '(Matières et détai
 export const HOME_VIDEOS_BLOCK = { title: 'Vidéos', tag: '(Nos créations en mouvement)' } as const;
 
 export const HOME_FAQ = {
-  title: 'FAQ',
+  title: 'F{A}Q',
   tag: '(Questions fréquentes)',
   /** Identifiants dans `rentalFaqItems` : réservation, acompte, caution, essayage, hors de Bouaké. */
   ids: ['reserver', 'acompte', 'caution-restitution', 'essayage', 'hors-bouake'],
