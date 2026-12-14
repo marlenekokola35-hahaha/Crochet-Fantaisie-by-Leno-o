@@ -18,14 +18,24 @@ html:has(.site-header) main#contenu .home-intro__cta:is(:hover, :focus-visible, 
 .founder { display: grid; gap: 2rem; padding: clamp(3rem, 8vw, 6rem) var(--gutter); }
 .founder__photo { width: 100%; max-width: 30rem; height: auto; aspect-ratio: 4 / 5; object-fit: cover; margin-inline: auto; }
 .founder__text { display: grid; gap: 1.25rem; align-content: center; justify-items: start; font-size: 1.125rem; line-height: 1.5; color: #f2f5f3; }
+/* Un « temps » du texte : sur téléphone les temps se suivent avec le même espace qu'avant ; sur ordinateur chacun occupe une hauteur d'écran (plus bas). */
+.founder__beat { display: grid; gap: 1.25rem; justify-items: start; align-content: center; }
 .founder__text p { margin: 0; max-width: 38rem; }
 html:has(.site-header) main#contenu .founder__name { margin: 0; font-family: var(--font-title); font-weight: 400; font-size: var(--section-title); line-height: 1.05; text-transform: uppercase; }
 .founder__text .founder__role { color: #c9d2cc; }
 /* 13 déc. 2026 : la description et la phrase en gras ont la taille de l'accroche « Chaque maille raconte une histoire » (--founder-size). Le rôle garde la taille courante. */
 .founder__text { --founder-size: 1.5rem; }
-.founder__text > p:not(.founder__role) { font-size: var(--founder-size); line-height: 1.35; }
+.founder__beat > p:not(.founder__role) { font-size: var(--founder-size); line-height: 1.35; }
 .founder__text .founder__lead { font-size: var(--founder-size); }
-@media (min-width: 48rem) { .founder { grid-template-columns: 2fr 3fr; align-items: center; gap: 5rem; } }
+/* 14 déc. 2026 — Ordinateur et tablette : la photo reste épinglée sous l'en-tête pendant que le texte défile. Chaque « temps » du texte occupe
+   au moins 62 % de la hauteur d'écran : le défilement est assez long pour qu'on lise les trois temps à côté du portrait. Le portrait garde son format 4/5 ;
+   sa hauteur est seulement plafonnée à l'espace sous l'en-tête, pour qu'il ne soit pas coupé en bas sur un écran de portable. */
+@media (min-width: 48rem) {
+  .founder { grid-template-columns: 2fr 3fr; align-items: start; gap: 5rem; }
+  .founder__photo { position: sticky; top: calc(var(--header-h, 72px) + 2rem); max-height: calc(100vh - var(--header-h, 72px) - 4rem); max-height: calc(100svh - var(--header-h, 72px) - 4rem); }
+  .founder__text { gap: 0; }
+  .founder__beat { min-height: max(26rem, 62vh); min-height: max(26rem, 62svh); }
+}
 
 /* Même taille de description que les pages légales */
 html:has(.site-header) .ed__body, html:has(.site-header) .steps__text, html:has(.site-header) [class*='scrollvideo'] p { font-size: 1.125rem; line-height: 1.5; }

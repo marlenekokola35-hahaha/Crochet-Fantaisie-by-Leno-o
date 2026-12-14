@@ -8,7 +8,7 @@ import { ProcessLinkLabel } from './ProcessLinkLabel';
 /**
  * Appel à l'action placé juste avant le formulaire de contact (14 déc. 2026, réf. : CTA de Meëra) : la photo se fond en dégradé dans une carte verte,
  * puis titre, texte, bouton principal « Réserver maintenant » (la collection ; WhatsApp si la réservation est fermée) et bouton secondaire
- * « Découvrir notre processus → » (page /comment-ca-marche). Même dégradé que le bas du héros (process-cta.css).
+ * « Découvrir notre processus » (page /comment-ca-marche, sans flèche). Même dégradé que le bas du héros (process-cta.css).
  */
 export function LenooCta({ whatsappHref, reservationOpen }: { whatsappHref: string | null; reservationOpen: boolean }) {
   return (

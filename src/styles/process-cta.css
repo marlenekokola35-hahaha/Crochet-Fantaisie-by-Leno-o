@@ -13,8 +13,9 @@ html:has(.site-header) main#contenu .teaser::after {
     linear-gradient(to bottom, rgb(12 32 20 / 0.62) 0%, rgb(12 32 20 / 0.28) 45%, rgb(12 32 20 / 0.74) 100%);
 }
 
-/* ---------- 2. Bouton secondaire « DÉCOUVRIR notre PROCESSUS → » (réf. VERO) ----------
-   Contour ivoire (comme les autres boutons secondaires), capitales en didone, mot du milieu en italique minuscule. */
+/* ---------- 2. Bouton secondaire « DÉCOUVRIR notre PROCESSUS » (réf. VERO) ----------
+   Contour ivoire (comme les autres boutons secondaires), capitales en didone, mot du milieu en italique minuscule. SANS flèche (décision du 14 déc. 2026 :
+   aucun bouton secondaire de l'accueil n'a de flèche). */
 html:has(.site-header) main#contenu .btn-process {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.4em; justify-self: start;
   min-height: 3.25rem; padding: 0 1.9rem; border: 1px solid rgb(248 245 239 / 0.7); border-radius: 999px;
@@ -23,22 +24,22 @@ html:has(.site-header) main#contenu .btn-process {
   transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
 }
 html:has(.site-header) main#contenu .btn-process em { font-style: italic; text-transform: none; letter-spacing: 0.02em; font-size: 1.08em; }
-.btn-process__arrow { display: inline-block; margin-left: 0.2em; transition: transform 0.25s ease; }
 html:has(.site-header) main#contenu .btn-process:is(:hover, :focus-visible, :active) { border-color: #C5A15B; color: #C5A15B; }
-html:has(.site-header) main#contenu .btn-process:is(:hover, :focus-visible) .btn-process__arrow { transform: translateX(0.3em); }
 html:has(.site-header) main#contenu .btn-process:focus-visible { outline: 3px solid #C5A15B; outline-offset: 4px; }
 @media (prefers-reduced-motion: reduce) {
-  html:has(.site-header) main#contenu .btn-process, .btn-process__arrow { transition: none; }
-  html:has(.site-header) main#contenu .btn-process:is(:hover, :focus-visible) .btn-process__arrow { transform: none; }
+  html:has(.site-header) main#contenu .btn-process { transition: none; }
 }
 
 /* ---------- 3. Bloc « Processus » ----------
-   Téléphone : titre, vidéo (pleine largeur de l'écran), texte, bouton. Ordinateur (≥ 48 rem) : vidéo en grand, puis titre à gauche et texte à droite. */
-.proc .proc__grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'head' 'media' 'body'; row-gap: clamp(1.25rem, 4vw, 2rem); }
-.proc .proc__head { grid-area: head; position: static; }
-.proc .proc__media { grid-area: media; min-width: 0; }
-.proc .proc__body { grid-area: body; }
+   Téléphone : titre, vidéo (pleine largeur de l'écran), texte, bouton, l'un sous l'autre.
+   Ordinateur (≥ 48 rem) : colonne de gauche ÉPINGLÉE sous l'en-tête (`.proc__pin` : le titre, puis la vidéo dessous) ; colonne de droite : le texte qui défile
+   en deux temps (`.proc__beat`, chacun d'au moins 62 % de la hauteur d'écran : le défilement dure assez pour lire les deux à côté de la vidéo). */
+.proc .proc__grid { grid-template-columns: minmax(0, 1fr); row-gap: clamp(1.25rem, 4vw, 2rem); }
+.proc .proc__pin { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(1.25rem, 4vw, 2rem); min-width: 0; }
+.proc .proc__head { position: static; }
+.proc .proc__media { min-width: 0; }
 .proc__video { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #0C2014; pointer-events: none; }
+.proc .proc__beat { display: grid; gap: 1.5rem; justify-items: start; align-content: start; }
 .proc .proc__lead { font-size: 1.375rem; line-height: 1.35; }
 /* Texte court en gros corps : aligné à gauche, sans césure (le justifié des autres sections ferait des trous et couperait « his-toire »). */
 .proc .ed__body p { max-width: 36rem; text-align: left; hyphens: none; }
@@ -48,7 +49,10 @@ html:has(.site-header) main#contenu .btn-process:focus-visible { outline: 3px so
   .proc .proc__media { margin-inline: calc(-1 * var(--gutter, 1.25rem)); } /* la vidéo va d'un bord à l'autre de l'écran */
 }
 @media (min-width: 48rem) {
-  .proc .proc__grid { grid-template-columns: minmax(0, 36fr) minmax(0, 64fr); grid-template-areas: 'media media' 'head body'; row-gap: clamp(2.25rem, 5vw, 4rem); }
+  .proc .proc__grid { grid-template-columns: minmax(0, 44fr) minmax(0, 56fr); row-gap: 0; }
+  .proc .proc__pin { grid-column: 1; grid-row: 1; position: sticky; top: calc(var(--header-h, 72px) + 2rem); align-self: start; }
+  .proc .proc__body { grid-column: 2; grid-row: 1; gap: 0; }
+  .proc .proc__beat { align-content: center; min-height: max(26rem, 62vh); min-height: max(26rem, 62svh); }
 }
 
 /* ---------- 4. Appel à l'action avant le contact (réf. CTA de Meëra) ----------

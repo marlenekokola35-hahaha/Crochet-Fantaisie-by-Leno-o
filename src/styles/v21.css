@@ -46,6 +46,9 @@ html:has(.site-header) .hero-collection:focus-visible { outline: 3px solid #C5A1
 
 /* ================================================================ « Moments » : liste à image révélée ================================================================ */
 .mo { position: relative; margin-top: 1.5rem; }
+/* Filet de sécurité (14 déc. 2026) : même si l'image au survol sortait de la liste, rien ne dépasse de la section sur les côtés (pas de défilement horizontal).
+   `clip` (et non `hidden`) ne crée pas de zone de défilement : le titre épinglé de la section continue de coller. */
+#moments { overflow-x: clip; }
 .mo__list { display: grid; margin: 0; padding: 0; list-style: none; }
 .mo__item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.85rem 0; border-top: 1px solid rgb(197 161 91 / 0.4); font-family: var(--font-title); font-weight: 400; font-size: clamp(2rem, 9vw, 3.25rem); line-height: 1.05; }
 .mo__item:last-child { border-bottom: 1px solid rgb(197 161 91 / 0.4); }

@@ -1,0 +1,28 @@
+v0.36 (14 déc. 2026) — retouches de l'accueil : bouton WhatsApp, fondatrice et Processus épinglés, « Moments » sans débordement, boutons secondaires sans flèche.
+Aucune migration, aucun média à copier. Rien à installer : npm run typecheck && npm test suffisent.
+
+BOUTON WHATSAPP FLOTTANT
+- Retiré de la page d'accueil seulement. Il vit maintenant dans src/components/shop/WhatsappFloat.tsx (composant client : rien sur « / ») et reste sur les autres pages.
+- Pour le retirer partout : supprimer la ligne <WhatsappFloat …/> de src/components/shop/Footer.tsx.
+
+FONDATRICE (AboutTeaser)
+- Ordinateur et tablette (≥ 48 rem) : le portrait reste épinglé sous l'en-tête pendant que le texte défile à droite en trois temps (nom + accroche, parcours, phrase de clôture + bouton). Chaque temps fait au moins 62 % de la hauteur d'écran.
+- Le portrait garde son format 4/5 ; sa hauteur est plafonnée à l'espace sous l'en-tête (pas coupé sur un écran de portable).
+- Téléphone : inchangé (portrait puis texte, rien d'épinglé).
+
+PROCESSUS (ProcessusBlock)
+- Ordinateur (≥ 48 rem) : la vidéo passe SOUS le titre « Processus », dans la colonne de gauche ; cette colonne (titre + vidéo) est épinglée sous l'en-tête et le texte de droite défile en deux temps (accroche, puis détail + bouton). Colonnes 44 / 56 (la vidéo était pleine largeur au-dessus).
+- Téléphone : inchangé (titre, vidéo d'un bord à l'autre, texte, bouton).
+- Nouveau conteneur .proc__pin (titre + vidéo) ; les zones de grille nommées (grid-template-areas) ont disparu de process-cta.css.
+
+MOMENTS (MomentsList)
+- L'image révélée au survol reste toujours à l'intérieur de la liste : son centre est ramené à une demi-image des bords (fonction previewCenter). Avant, elle dépassait de la liste jusqu'à ≈ 330 px à droite et ≈ 70 px en haut et en bas.
+- Filet de sécurité CSS : #moments { overflow-x: clip; } (clip, pas hidden : le titre épinglé continue de coller).
+
+BOUTONS SECONDAIRES SANS FLÈCHE
+- « Découvrir son histoire », « Découvrir notre processus » (accueil et appel à l'action) : flèche retirée. Les autres (Toutes les collections, Voir l'offre photographes, Découvrir le sur mesure, Toutes les questions) n'en avaient pas : un test le garantit.
+- Restent avec une flèche, hors accueil : les boutons .btn-ghost.btn-arrow de la page de désabonnement, de la confirmation de newsletter et du lecteur vidéo.
+
+TESTS : tests/unit/home-scroll-pin.test.tsx (13 tests) ; tests/unit/process-cta.test.tsx mis à jour (7 tests).
+Fichiers modifiés : src/components/landing/{AboutTeaser,ProcessusBlock,ProcessLinkLabel,LenooCta,MomentsList}.tsx, src/components/shop/Footer.tsx, src/styles/{home-intro,process-cta,v21}.css, tests/unit/process-cta.test.tsx.
+Fichiers nouveaux : src/components/shop/WhatsappFloat.tsx, tests/unit/home-scroll-pin.test.tsx, MANIFESTE-v0.36.txt.
