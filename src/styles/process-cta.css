@@ -13,22 +13,9 @@ html:has(.site-header) main#contenu .teaser::after {
     linear-gradient(to bottom, rgb(12 32 20 / 0.62) 0%, rgb(12 32 20 / 0.28) 45%, rgb(12 32 20 / 0.74) 100%);
 }
 
-/* ---------- 2. Bouton secondaire « DÉCOUVRIR notre PROCESSUS » (réf. VERO) ----------
-   Contour ivoire (comme les autres boutons secondaires), capitales en didone, mot du milieu en italique minuscule. SANS flèche (décision du 14 déc. 2026 :
-   aucun bouton secondaire de l'accueil n'a de flèche). */
-html:has(.site-header) main#contenu .btn-process {
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.4em; justify-self: start;
-  min-height: 3.25rem; padding: 0 1.9rem; border: 1px solid rgb(248 245 239 / 0.7); border-radius: 999px;
-  background: transparent; color: #F8F5EF; text-decoration: none; text-shadow: none;
-  font-family: var(--font-title); font-size: 0.9375rem; font-weight: 400; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap;
-  transition: border-color 0.2s ease, color 0.2s ease, background-color 0.2s ease;
-}
-html:has(.site-header) main#contenu .btn-process em { font-style: italic; text-transform: none; letter-spacing: 0.02em; font-size: 1.08em; }
-html:has(.site-header) main#contenu .btn-process:is(:hover, :focus-visible, :active) { border-color: #C5A15B; color: #C5A15B; }
-html:has(.site-header) main#contenu .btn-process:focus-visible { outline: 3px solid #C5A15B; outline-offset: 4px; }
-@media (prefers-reduced-motion: reduce) {
-  html:has(.site-header) main#contenu .btn-process { transition: none; }
-}
+/* ---------- 2. Bouton secondaire « Découvrir notre processus » ----------
+   Aucune règle propre : le gabarit, les couleurs et les états viennent du composant `.btn-secondary` (design-system.css), comme pour tous les boutons secondaires
+   (contour, pilule, capitales Manrope, SANS flèche, SANS italique). `.btn-process` ne sert plus qu'à la mise en page de la carte avant le contact (plus bas). */
 
 /* ---------- 3. Bloc « Processus » ----------
    Téléphone : titre, vidéo (pleine largeur de l'écran), texte, bouton, l'un sous l'autre.
@@ -76,11 +63,12 @@ html:has(.site-header) main#contenu .cta-lenoo__body h2 {
 /* Bouton principal : celui du héros (`.hero-collection`, v21.css) ; ici sans la marge du héros et un peu plus haut. */
 html:has(.site-header) .cta-lenoo .hero-collection { margin-top: 0; min-height: 3.5rem; }
 /* Dans la carte (étroite sur téléphone) le libellé peut passer à la ligne : sans cela le bouton dépassait de la carte. */
-html:has(.site-header) main#contenu .cta-lenoo .btn-process { justify-self: stretch; min-height: 3.5rem; padding-block: 0.6rem; padding-inline: 1.1rem; white-space: normal; text-align: center; letter-spacing: 0.06em; font-size: 0.875rem; }
+/* Sur téléphone le bouton prend la largeur de la carte ; il reste le gabarit du DS (le libellé passe à la ligne si besoin). */
+html:has(.site-header) main#contenu .cta-lenoo .btn-process { justify-self: stretch; }
 @media (min-width: 900px) {
   .cta-lenoo__card { max-width: none; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); align-items: center; border-radius: 2.75rem; }
   .cta-lenoo__photo::after { background: linear-gradient(to right, transparent 55%, var(--cta-bg-half) 78%, var(--cta-bg) 99%); }
   .cta-lenoo__body { max-width: 40rem; margin-top: 0; padding: clamp(2rem, 4vw, 3.5rem) clamp(2rem, 5vw, 4rem) clamp(2rem, 4vw, 3.5rem) 0; }
   .cta-lenoo__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem 1rem; }
-  html:has(.site-header) main#contenu .cta-lenoo .btn-process { justify-self: start; white-space: nowrap; padding-inline: 1.9rem; letter-spacing: 0.1em; font-size: 0.9375rem; }
+  html:has(.site-header) main#contenu .cta-lenoo .btn-process { justify-self: start; }
 }

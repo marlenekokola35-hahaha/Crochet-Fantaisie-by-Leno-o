@@ -1,5 +1,5 @@
 /* Règles communes. Polices : --font-title (Bodoni Moda), --font-script (Pinyon), --font-body (Manrope). */
-html:has(.site-header) { --txt-desc: clamp(1.5rem, 3vw, 2.25rem); --btn-h: 3.25rem; }
+html:has(.site-header) { --txt-desc: clamp(1.5rem, 3vw, 2.25rem); --btn-h: var(--control-h, 3.25rem); }
 
 /* Textes et titres de section */
 html:has(.site-header) main#contenu :is(section, article) :is(p, li):not([class]),

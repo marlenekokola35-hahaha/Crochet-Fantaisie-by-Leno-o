@@ -5,6 +5,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { AboutTeaser } from '@/components/landing/AboutTeaser';
 import { CollectionsBlock } from '@/components/landing/CollectionsBlock';
 import { FaqExtract } from '@/components/landing/FaqExtract';
+import { LenooCta } from '@/components/landing/LenooCta';
+import { ProcessusBlock } from '@/components/landing/ProcessusBlock';
 import { PREVIEW_OFFSET, previewCenter } from '@/components/landing/MomentsList';
 import { CustomTeaser, PhotographersTeaser } from '@/components/landing/StudioTeasers';
 import { WhatsappFloat } from '@/components/shop/WhatsappFloat';
@@ -60,7 +62,7 @@ describe('accueil 14 déc. : fondatrice, photo épinglée et texte qui défile',
   });
 });
 
-describe('accueil 14 déc. : boutons secondaires sans flèche', () => {
+describe('accueil 14 déc. : boutons secondaires sans flèche (composant .btn-secondary du DS)', () => {
   const rules = siteRulesFrom(RENTAL_SETTINGS_DEFAULTS);
   const blocks: Array<[string, string]> = [
     ['Découvrir son histoire', renderToStaticMarkup(<AboutTeaser />)],
@@ -70,9 +72,39 @@ describe('accueil 14 déc. : boutons secondaires sans flèche', () => {
     [HOME_FAQ.cta, renderToStaticMarkup(<FaqExtract rules={rules} />)],
   ];
 
-  it.each(blocks)('« %s » : libellé sans flèche', (label, html) => {
+  it.each(blocks)('« %s » : bouton secondaire, libellé sans flèche', (label, html) => {
     expect(html).toContain(`>${label}</a>`);
+    expect(html).toMatch(new RegExp(`<a[^>]*class="btn-secondary"[^>]*>${label}</a>`)); // composant du DS, plus un lien souligné
     expect(html).not.toMatch(/→|&rarr;|&#8594;/);
+  });
+
+  it('le bouton du Processus et celui de la carte avant le contact sont le même composant', () => {
+    for (const html of [renderToStaticMarkup(<ProcessusBlock />), renderToStaticMarkup(<LenooCta whatsappHref={null} reservationOpen />)]) {
+      expect(html).toContain('class="btn-secondary btn-process"');
+      const button = html.slice(html.indexOf('class="btn-secondary btn-process"'), html.indexOf('</a>', html.indexOf('class="btn-secondary btn-process"')));
+      expect(button).toMatch(/>Découvrir notre processus$/); // texte simple : même rendu que les autres boutons secondaires
+      expect(button).not.toMatch(/<em|<span/); // le titre « Processus » a ses propres <span>, le bouton aucun
+      expect(html).not.toMatch(/→|&rarr;/);
+    }
+  });
+
+  it('design-system.css : gabarit 52 px, pilule, contour, états clavier et « réduire les animations », sans flèche et sans valeur de couleur codée en dur', () => {
+    const css = style('design-system.css');
+    const code = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(code).toMatch(/\.btn-secondary \{[^}]*min-height: var\(--control-h\)[^}]*border: 1px solid var\(--sec-fg\)[^}]*border-radius: var\(--radius-pill\)/);
+    expect(code).toMatch(/\.btn-secondary:is\(:hover, :focus-visible\)/);
+    expect(code).toMatch(/\.btn-secondary:active/);
+    expect(code).toMatch(/\.btn-secondary:focus-visible \{ outline: 2px solid var\(--sec-accent\); outline-offset: 3px/);
+    expect(code).toMatch(/prefers-reduced-motion: reduce[\s\S]*\.btn-secondary \{ transition: none; \}/);
+    expect(code).not.toMatch(/::(after|before)/);
+    expect(style('process-cta.css')).not.toMatch(/btn-process\s+em/); // plus d'italique sur le mot du milieu
+    expect(code).not.toMatch(/#[0-9a-fA-F]{3,8}\b/); // le DS : uniquement des tokens
+  });
+
+  it('tokens du DS présents dans tokens.css, et la feuille est chargée par le layout de la boutique', () => {
+    const tokens = style('tokens.css');
+    for (const name of ['--control-h: 3.25rem', '--radius-pill: 999px', '--motion-std: 250ms', '--color-green-raised: #143524', '--color-danger-on-dark']) expect(tokens).toContain(name);
+    expect(readFileSync(path.join(process.cwd(), 'src/app/(boutique)/layout.tsx'), 'utf8')).toContain("import '@/styles/design-system.css';");
   });
 
   it('aucune feuille de l’accueil n’ajoute de flèche aux liens secondaires (.ed__link, .btn-process)', () => {

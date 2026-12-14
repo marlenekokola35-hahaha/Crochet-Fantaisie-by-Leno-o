@@ -1,11 +1,7 @@
 import { HOME_PROCESS } from '@/content/home';
 
-/** Libellé du bouton secondaire « DÉCOUVRIR notre PROCESSUS » (réf. VERO : capitales, mot du milieu en italique ; sans flèche depuis le 14 déc. 2026). Partagé par le bloc Processus et l'appel avant le contact. */
+/** Libellé du bouton secondaire « Découvrir notre processus » : texte simple, comme les autres boutons secondaires (capitales, même graisse, aucune italique, aucune flèche). Partagé par le bloc Processus et l'appel avant le contact. */
 export function ProcessLinkLabel() {
   const { verb, middle, noun } = HOME_PROCESS.cta;
-  return (
-    <>
-      <span>{verb}</span> <em>{middle}</em> <span>{noun}</span>
-    </>
-  );
+  return <>{`${verb} ${middle} ${noun}`}</>;
 }

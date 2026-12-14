@@ -10,7 +10,7 @@ export function PhotographersTeaser() {
     <EditorialSection id="shooting" title={HOME_PHOTOGRAPHERS.title} tag={HOME_PHOTOGRAPHERS.tag} tone="light">
       <p>{PHOTOGRAPHERS.intro}</p>
       {hourly ? <p>{hourly.text}</p> : null}
-      <Link className="ed__link" href="/photographes">
+      <Link className="btn-secondary" href="/photographes">
         {HOME_PHOTOGRAPHERS.cta}
       </Link>
     </EditorialSection>
@@ -22,7 +22,7 @@ export function CustomTeaser() {
   return (
     <EditorialSection id="sur-mesure-apercu" title={HOME_CUSTOM.title} tag={HOME_CUSTOM.tag} tone="dark">
       <p>{HOME_CUSTOM.text}</p>
-      <Link className="ed__link" href="/sur-mesure">
+      <Link className="btn-secondary" href="/sur-mesure">
         {HOME_CUSTOM.cta}
       </Link>
     </EditorialSection>

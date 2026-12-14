@@ -19,7 +19,7 @@ export function FaqExtract({ rules }: { rules: SiteRules }) {
           </details>
         ))}
       </div>
-      <Link className="ed__link" href="/faq">
+      <Link className="btn-secondary" href="/faq">
         {HOME_FAQ.cta}
       </Link>
     </EditorialSection>

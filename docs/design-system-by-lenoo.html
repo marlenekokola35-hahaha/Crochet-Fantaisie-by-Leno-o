@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Design system By Leno’o — DS-CDC v2.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,400;0,500;1,400&family=Manrope:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+/* ===== 10. TOKENS : seule source de vérité. Les composants ne consomment que ces variables. ===== */
+:root{
+--green-900:#0C2014;--green-700:#143524;--gold-500:#C5A15B;--gold-700:#7A5C24;--ivory:#F8F5EF;--ink:#10241D;--muted:#5B6661;--line:#DDD6C6;
+--success:#2F6B4A;--warning:#8A5A00;--error:#9B1C1C;--info:#2A5A7A;
+--bg:var(--green-900);--surface:var(--green-700);--fg:var(--ivory);--fg-muted:rgb(248 245 239/.72);--line-t:rgb(197 161 91/.45);--accent:var(--gold-500);
+--btn-bg:var(--ivory);--btn-fg:var(--green-900);--ok-t:#8FD0A9;--err-t:#F2A6A6;--warn-t:#E8C27A;--info-t:#9CC4E0;
+--font-title:'Bodoni Moda',Georgia,serif;--font-body:'Manrope',system-ui,sans-serif;--font-script:'Pinyon Script','Snell Roundhand',cursive;--font-code:ui-monospace,Menlo,monospace;
+--s1:.25rem;--s2:.5rem;--s3:.75rem;--s4:1rem;--s6:1.5rem;--s8:2rem;--s12:3rem;--s16:4rem;--s24:6rem;
+--r-sm:.5rem;--r-card:1.5rem;--r-lg:2.25rem;--r-pill:999px;--control:3.25rem;--shadow-card:0 1.75rem 3.5rem rgb(0 0 0/.4);
+--t-fast:150ms;--t-std:250ms;--t-slow:450ms;--ease:cubic-bezier(.2,.7,.2,1);--move-max:.5rem;
+--z-header:40;--z-modal:60;--z-toast:70;--gutter:clamp(1.25rem,6.25vw,8rem);--max:90rem;--read:38rem}
+html[data-tone=light]{--bg:var(--ivory);--surface:#fff;--fg:var(--ink);--fg-muted:var(--muted);--line-t:var(--line);--accent:var(--gold-700);--btn-bg:var(--green-900);--btn-fg:var(--ivory);--ok-t:var(--success);--err-t:var(--error);--warn-t:var(--warning);--info-t:var(--info)}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:5rem}
+body{margin:0;background:var(--bg);color:var(--fg);font:400 1rem/1.6 var(--font-body);transition:background var(--t-std),color var(--t-std)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+a{color:inherit}p{margin:0 0 var(--s4);max-width:var(--read)}
+.sr{position:absolute;left:-9999px}.skip:focus{left:var(--s4);top:var(--s4);z-index:99;background:var(--btn-bg);color:var(--btn-fg);padding:var(--s2) var(--s4)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* typographie */
+.display{font:400 clamp(3.5rem,11vw,8rem)/1 var(--font-title);text-transform:uppercase;letter-spacing:.01em;margin:0}
+.sw{font-family:var(--font-script);text-transform:none;font-size:1.15em}
+h1,h2,h3,h4{font-family:var(--font-title);font-weight:400;margin:0 0 var(--s4)}
+h2{font-size:clamp(2.4rem,5.2vw,5.5rem);line-height:1.05;text-transform:uppercase;letter-spacing:.01em;hyphens:manual}
+h3{font-size:1.75rem;line-height:1.2}h4{font-size:1.25rem;font-weight:500;line-height:1.3}
+.lead{font-size:clamp(1.25rem,2vw,1.5rem);line-height:1.35}.small{font-size:.875rem;line-height:1.5}.cap{font-size:.75rem;line-height:1.4;color:var(--fg-muted)}
+code,.code{font-family:var(--font-code);font-size:.8125rem}
+/* mise en page éditoriale : marge titre 36 | contenu 64, une colonne sur mobile */
+header.top{position:sticky;top:0;z-index:var(--z-header);display:flex;align-items:center;gap:var(--s4);padding:var(--s3) var(--gutter);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line-t)}
+header.top b{font:400 1.25rem var(--font-title);white-space:nowrap}
+header.top nav{display:flex;gap:var(--s6);overflow-x:auto;flex:1;scrollbar-width:none}
+header.top nav a{font-size:.875rem;text-decoration:none;white-space:nowrap;padding:var(--s2) 0;border-bottom:1px solid transparent;min-height:44px;display:inline-flex;align-items:center}
+header.top nav a:hover,header.top nav a[aria-current=true]{border-color:var(--accent)}
+.chip{font-size:.75rem;border:1px solid var(--line-t);border-radius:var(--r-pill);padding:var(--s1) var(--s3);white-space:nowrap}
+.hero{padding:var(--s24) var(--gutter) var(--s16);max-width:var(--max);margin:auto}
+.strip{display:flex;height:var(--s4);border-radius:var(--r-pill);overflow:hidden;margin-top:var(--s12);border:1px solid var(--line-t)}.strip i{flex:1}
+.sec{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s8);max-width:var(--max);margin:auto;padding:var(--s16) var(--gutter);border-top:1px solid var(--line-t)}
+@media(min-width:48rem){.sec{grid-template-columns:minmax(0,36fr) minmax(0,64fr);column-gap:var(--s12)}.sec>h2{position:sticky;top:6rem;align-self:start;margin:0}}
+.sec>div{min-width:0;display:grid;gap:var(--s8);align-content:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:var(--s4)}
+.row{display:flex;flex-wrap:wrap;gap:var(--s4);align-items:center}
+dl.spec{display:grid;grid-template-columns:minmax(8rem,auto) 1fr;gap:var(--s2) var(--s6);margin:0;font-size:.875rem}dl.spec dt{color:var(--fg-muted)}dl.spec dd{margin:0}
+.tbl{width:100%;border-collapse:collapse;font-size:.875rem}.tbl th,.tbl td{text-align:left;padding:var(--s2) var(--s3) var(--s2) 0;border-bottom:1px solid var(--line-t);vertical-align:top}.tbl th{font-weight:600}
+.scroll{overflow-x:auto}
+/* couleurs */
+.sw-card{border:1px solid var(--line-t);border-radius:var(--r-sm);overflow:hidden;background:var(--surface);cursor:pointer;text-align:left;color:inherit;font:inherit;padding:0}
+.sw-card i{display:block;height:4rem}.sw-card span{display:block;padding:var(--s2) var(--s3)}
+.pass{font-weight:600}.fail{text-decoration:line-through}
+/* ===== 5.1 boutons ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:var(--control);padding:0 var(--s8);border:1px solid transparent;border-radius:var(--r-pill);font:600 .875rem var(--font-body);letter-spacing:.08em;text-transform:uppercase;text-decoration:none;cursor:pointer;background:var(--btn-bg);color:var(--btn-fg);transition:background var(--t-std),color var(--t-std),border-color var(--t-std)}
+.btn:hover,.btn.is-hover{background:var(--gold-500);color:var(--green-900)}
+.btn:active,.btn.is-active{background:var(--gold-700);color:var(--ivory)}
+.btn.is-focus{outline:2px solid var(--accent);outline-offset:3px}
+.btn-2{background:transparent;color:var(--fg);border-color:var(--fg)}
+.btn-2:hover,.btn-2.is-hover{background:transparent;color:var(--accent);border-color:var(--accent)}.btn-2:active,.btn-2.is-active{background:var(--accent);color:var(--bg)}
+.btn-3{background:none;color:var(--fg);border-radius:0;border-width:0 0 1px;border-color:var(--line-t);padding:0 0 var(--s1);min-height:2.75rem;align-items:flex-end;letter-spacing:.04em;text-transform:none;font-weight:500}
+.btn-3:hover,.btn-3.is-hover{background:none;color:var(--fg);border-color:var(--accent)}.btn-3:active,.btn-3.is-active{background:none;color:var(--accent)}
+.btn-ghost{background:none;color:var(--fg)}.btn-ghost:hover,.btn-ghost.is-hover{background:none;color:var(--accent)}.btn-ghost:active,.btn-ghost.is-active{background:none;color:var(--accent);opacity:.7}
+.btn-danger{background:var(--error);color:#fff}.btn-danger:hover,.btn-danger.is-hover{background:#7A1515;color:#fff}.btn-danger:active,.btn-danger.is-active{background:#5E1010;color:#fff}
+.btn:disabled,.btn.is-disabled{opacity:.45;cursor:not-allowed;pointer-events:none}
+.btn.is-loading{pointer-events:none}.btn.is-loading::before{content:"";width:1em;height:1em;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tag{font-size:.75rem;color:var(--fg-muted);min-width:5.5rem}
+.states{display:grid;grid-template-columns:5.5rem repeat(auto-fit,minmax(8rem,1fr));gap:var(--s3) var(--s4);align-items:center}
+/* ===== 5.2 champs : filet or, label toujours visible ===== */
+.field{display:grid;gap:var(--s1)}.field label{font-size:.875rem;font-weight:500}
+.field input,.field textarea{width:100%;min-height:var(--control);background:transparent;color:inherit;border:0;border-bottom:1px solid var(--line-t);padding:var(--s2) 0;font:1rem var(--font-body);border-radius:0}
+.field textarea{min-height:6rem;resize:vertical}
+.field input::placeholder{color:var(--fg-muted);opacity:.8}
+.field input:hover:not(:disabled){border-color:var(--fg)}.field input:focus,.field input.is-focus{outline:0;border-color:var(--accent);box-shadow:0 1px 0 0 var(--accent)}
+.field input:disabled{opacity:.45;cursor:not-allowed}
+.field.err input{border-color:var(--err-t)}.field.ok input{border-color:var(--ok-t)}
+.msg{display:flex;gap:var(--s2);align-items:center;font-size:.8125rem}.err .msg{color:var(--err-t)}.ok .msg{color:var(--ok-t)}
+/* ===== 5.3 cartes ===== */
+.card{position:relative;display:block;border:1px solid var(--line-t);border-radius:var(--r-card);overflow:hidden;background:var(--surface);text-decoration:none;color:var(--fg)}
+.card .ph{aspect-ratio:3/4;background:repeating-radial-gradient(circle at 30% 20%,#c5a15b33 0 2px,transparent 2px 14px),linear-gradient(160deg,#1d5238,#0c2014);transition:transform var(--t-slow) var(--ease)}
+.card .lb{position:absolute;inset:auto 0 0;padding:var(--s6) var(--s4) var(--s4);background:linear-gradient(transparent,rgb(12 32 20/.9));color:var(--ivory)}
+.card b{display:block;font:400 1.5rem var(--font-title)}
+@media(hover:hover){.card:hover .ph{transform:scale(1.03)}.card:hover{border-color:var(--accent)}}
+/* badges : forme + texte, jamais la couleur seule */
+.badge{display:inline-flex;align-items:center;gap:var(--s2);font-size:.75rem;font-weight:600;border:1px solid currentColor;border-radius:var(--r-pill);padding:2px var(--s3)}
+.badge::before{content:"";width:.5rem;height:.5rem;background:currentColor}
+.b-ok{color:var(--ok-t)}.b-ok::before{border-radius:50%}.b-err{color:var(--err-t)}.b-err::before{transform:rotate(45deg)}.b-warn{color:var(--warn-t)}.b-info{color:var(--info-t)}.b-info::before{clip-path:polygon(50% 0,100% 100%,0 100%)}
+/* navigation d'exemple */
+.navx{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:var(--s4);height:4.5rem;padding:0 var(--s6);border:1px solid var(--line-t);border-radius:var(--r-card)}
+.navx nav{display:flex;gap:var(--s6)}.navx nav:last-child{justify-content:flex-end}.navx a{text-decoration:none;font-size:.875rem;padding:var(--s2) 0;border-bottom:1px solid transparent}.navx a[aria-current]{border-color:var(--accent)}.navx a:hover{color:var(--accent)}.navx span{font:400 1.25rem var(--font-title)}
+@media(max-width:47.99rem){.navx nav a:not(:first-child){display:none}.navx nav:last-child{display:none}}
+/* accordéon, toast, squelette */
+details{border-top:1px solid var(--line-t)}details:last-child{border-bottom:1px solid var(--line-t)}
+summary{display:flex;justify-content:space-between;gap:var(--s4);min-height:3.5rem;align-items:center;cursor:pointer;list-style:none;font-weight:500}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:1.25rem}details[open] summary::after{content:"−"}details p{padding-bottom:var(--s4)}
+.toast{position:fixed;left:50%;bottom:var(--s6);z-index:var(--z-toast);transform:translate(-50%,var(--move-max));opacity:0;pointer-events:none;display:flex;gap:var(--s2);align-items:center;background:var(--btn-bg);color:var(--btn-fg);padding:var(--s3) var(--s6);border-radius:var(--r-pill);font-size:.875rem;transition:opacity var(--t-std),transform var(--t-std) var(--ease)}.toast.on{opacity:1;transform:translate(-50%,0)}
+.sk{height:1rem;border-radius:var(--s1);background:linear-gradient(90deg,var(--line-t),transparent,var(--line-t)) 0 0/200% 100%;animation:sh 1.4s linear infinite}@keyframes sh{to{background-position:-200% 0}}
+/* mouvement */
+.mv{width:4rem;height:4rem;border:1px solid var(--accent);border-radius:var(--r-sm);transition:transform var(--t-std) var(--ease)}.mv.go{transform:translateX(calc(var(--move-max)*8))}
+.bar{height:.75rem;background:var(--accent);border-radius:2px}
+.tok{columns:2 18rem;gap:var(--s8);font-size:.8125rem}.tok div{break-inside:avoid;display:flex;justify-content:space-between;gap:var(--s3);border-bottom:1px solid var(--line-t);padding:2px 0}.tok span{color:var(--fg-muted);text-align:right;word-break:break-all}
+.chk{display:flex;gap:var(--s3);align-items:flex-start;min-height:2.75rem;font-size:.9375rem;cursor:pointer}.chk input{width:1.25rem;height:1.25rem;accent-color:var(--gold-500);margin-top:.25rem}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}.card:hover .ph{transform:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol><symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol><symbol id="i-bag" viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8zM9 8a3 3 0 016 0"/></symbol><symbol id="i-ok" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol><symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4l9 16H3L12 4zM12 10v4M12 17.5v.01"/></symbol></svg>
+<a class="sr skip" href="#couleurs">Aller au contenu</a>
+<header class="top"><b>By Leno’o</b>
+<nav aria-label="Sections"><a href="#couleurs">Couleurs</a><a href="#typo">Typographie</a><a href="#espaces">Espaces</a><a href="#composants">Composants</a><a href="#mouvement">Mouvement</a><a href="#responsive">Responsive</a><a href="#acces">Accessibilité</a><a href="#tokens">Tokens</a><a href="#valider">Validation</a></nav>
+<button class="btn btn-2" id="tone" style="min-height:2.5rem;padding:0 var(--s4)" aria-pressed="false">Fond ivoire</button><span class="chip" id="bp"></span></header>
+
+<main>
+<section class="hero">
+<p class="cap">DS-CDC AKATech v1.0 appliqué à By Leno’o · version 2.0 · 14 décembre 2026</p>
+<h1 class="display">By Le<span class="sw">n</span>o’o</h1>
+<p class="lead" style="margin-top:var(--s6)">L’élégance prend forme, maille après maille. Ce document fixe comment l’interface se présente et se comporte : tout ce qui suit consomme les tokens de la section 10, et change avec eux.</p>
+<div class="strip" aria-hidden="true"><i style="background:var(--green-900)"></i><i style="background:var(--green-700)"></i><i style="background:var(--gold-500)"></i><i style="background:var(--ivory)"></i></div>
+<div class="grid" style="margin-top:var(--s12)" id="principes"></div>
+</section>
+
+<section class="sec" id="couleurs"><h2>Cou&shy;leurs</h2><div>
+<p>Trois voix : le vert profond porte la marque, l’or champagne souligne et récompense, l’ivoire respire. Cliquez une pastille pour copier son code.</p>
+<div class="grid" id="pal"></div>
+<dl class="spec"><dt>Règles</dt><dd>L’or clair (#C5A15B) n’est jamais un texte sur ivoire : on y utilise l’or foncé. L’état n’est jamais porté par la couleur seule (icône ou forme + texte).</dd><dt>États</dt><dd>Hover : or champagne · Active : or foncé · Focus : contour or 2 px, décalage 3 px · Disabled : 45 % d’opacité.</dd><dt>Exceptions</dt><dd>Sur vert, les messages utilisent des teintes claires (<code>--err-t</code>, <code>--ok-t</code>) : le rouge d’état n’atteint pas 4,5:1 sur #0C2014.</dd></dl></div></section>
+
+<section class="sec" id="typo"><h2>Typo&shy;graphie</h2><div>
+<dl class="spec"><dt>Titres</dt><dd>Bodoni Moda 400, capitales, +0,01 em ; une ou deux lettres en Pinyon Script. Repli : Georgia.</dd><dt>Corps</dt><dd>Manrope 400/500/600. Repli : system-ui.</dd><dt>Code</dt><dd>Monospace système, tokens seulement.</dd><dt>Largeur de lecture</dt><dd>38 rem maximum, texte aligné à gauche (justifié dès 48 rem dans les marges éditoriales).</dd><dt>Casse</dt><dd>Capitales pour titres et boutons uniquement. Liens : filet or dessous, jamais soulignés par défaut.</dd></dl>
+<div class="scroll"><table class="tbl"><tr><th>Niveau</th><th>Taille · graisse · interligne</th></tr>
+<tr><td class="display" style="font-size:3rem">Display</td><td>clamp(3,5 → 8 rem) · 400 · 1</td></tr>
+<tr><td><h1 style="font:400 clamp(2.4rem,5vw,4rem)/1.05 var(--font-title);margin:0;text-transform:uppercase">H1</h1></td><td>clamp(2,4 → 5,5 rem) · 400 · 1,05 · capitales</td></tr>
+<tr><td><h3 style="font-size:2rem;margin:0">H2 Robes</h3></td><td>2 rem · 400 · 1,2</td></tr>
+<tr><td><h3 style="margin:0">H3 Collection</h3></td><td>1,75 rem · 400 · 1,2</td></tr>
+<tr><td><h4 style="margin:0">H4 Détail</h4></td><td>1,25 rem · 500 · 1,3</td></tr>
+<tr><td class="lead">Corps large</td><td>clamp(1,25 → 1,5 rem) · 400 · 1,35</td></tr>
+<tr><td>Corps standard</td><td>1 rem · 400 · 1,6</td></tr>
+<tr><td class="small">Petit texte</td><td>0,875 rem · 400 · 1,5</td></tr>
+<tr><td class="cap">Légende, aide</td><td>0,75 rem · 400 · 1,4</td></tr></table></div></div></section>
+
+<section class="sec" id="espaces"><h2>Espa&shy;ces</h2><div>
+<div id="space" style="display:grid;gap:var(--s2)"></div>
+<dl class="spec"><dt>Unité de base</dt><dd>4 px (0,25 rem), unités en rem.</dd><dt>Contenu</dt><dd>90 rem maximum ; lecture 38 rem.</dd><dt>Marges latérales</dt><dd>clamp(1,25 rem → 8 rem) : 20 px sur mobile, ≈ 100 px à 1600 px.</dd><dt>Grille</dt><dd>Éditoriale : marge titre 36 % | contenu 64 %, écart 48 px ; une colonne sous 48 rem.</dd><dt>Alignement</dt><dd>À gauche. Titre épinglé sous l’en-tête (6 rem) pendant que le contenu défile.</dd><dt>Éléments flottants</dt><dd>Bouton WhatsApp absent de l’accueil ; ailleurs en bas à droite, z-index 40.</dd></dl></div></section>
+
+<section class="sec" id="composants"><h2>Compo&shy;sants</h2><div>
+<div><h3>Boutons</h3>
+<dl class="spec"><dt>Gabarit</dt><dd>Hauteur 52 px · padding 0 32 px · pilule · 14 px / 600 / +0,08 em, capitales · icône 20 px, écart 8 px · zone tactile ≥ 44 px · pleine largeur dans une carte sur mobile.</dd><dt>Règle</dt><dd>Le bouton secondaire n’a jamais de flèche. Un seul principal par vue.</dd></dl>
+<div class="states" style="margin-top:var(--s4)" id="btns"></div>
+<div class="row" style="margin-top:var(--s4)"><button class="btn" id="load">Réserver maintenant</button><span class="cap">Cliquez : état chargement (aria-busy).</span></div></div>
+<div><h3>Champs</h3>
+<dl class="spec"><dt>Gabarit</dt><dd>Hauteur 52 px · textarea 96 px min. · filet 1 px or, sans rayon · texte 16 px (pas de zoom iOS) · label 14 px / 500 au-dessus, écart 4 px · 24 px entre champs · le placeholder donne un exemple, jamais le libellé.</dd></dl>
+<form class="grid" style="grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:var(--s6)" onsubmit="return false" novalidate>
+<div class="field"><label for="f1">Défaut</label><input id="f1" placeholder="Nom et prénom"></div>
+<div class="field"><label for="f2">Focus</label><input id="f2" class="is-focus" value="Awa Koné"></div>
+<div class="field err"><label for="f3">Erreur</label><input id="f3" value="07 00" aria-invalid="true" aria-describedby="m3"><span class="msg" id="m3"><svg class="i"><use href="#i-warn"/></svg>Indiquez un numéro WhatsApp valide.</span></div>
+<div class="field ok"><label for="f4">Succès</label><input id="f4" value="awa@exemple.ci"><span class="msg"><svg class="i"><use href="#i-ok"/></svg>Adresse reconnue.</span></div>
+<div class="field"><label for="f5">Désactivé</label><input id="f5" value="Verrouillé" disabled></div>
+<div class="field"><label for="f6">Message</label><textarea id="f6" placeholder="La robe, la date, la taille…"></textarea></div></form></div>
+<div><h3>Cartes, badges, navigation</h3>
+<dl class="spec"><dt>Carte</dt><dd>Rayon 24 px (carte CTA 36 px) · filet or 45 % · pas d’ombre, sauf carte CTA · survol : filet or + image 1,03 (souris seulement).</dd><dt>Navigation</dt><dd>Hauteur 72 px, sans fond, fixe ; liens de part et d’autre du logo ; lien actif : filet or ; menu plein écran sous 48 rem.</dd></dl>
+<div class="grid"><a class="card" href="#composants"><div class="ph"></div><div class="lb"><b>Soirée</b><span class="small">12 robes</span></div></a>
+<div class="row" style="align-content:start"><span class="badge b-ok">Disponible</span><span class="badge b-err">Réservée</span><span class="badge b-warn">En confection</span><span class="badge b-info">Sur mesure</span></div></div>
+<div class="navx" role="navigation" aria-label="Exemple"><nav><a href="#composants" aria-current="page">Robes</a><a href="#composants">Moments</a></nav><span>By Leno’o</span><nav><a href="#composants">Processus</a><a href="#composants">Contact</a></nav></div></div>
+<div><h3>Accordéon, toast, chargement</h3>
+<div><details open><summary>Comment réserver une robe ?</summary><p>Choisissez vos dates libres en ligne, puis échangez avec Leno’o sur WhatsApp.</p></details><details><summary>Livrez-vous hors de Bouaké ?</summary><p>Oui, selon la zone de livraison.</p></details></div>
+<div class="row"><button class="btn btn-2" id="toast">Afficher une notification</button><div class="sk" style="width:12rem" aria-label="Chargement" role="status"></div></div></div>
+<div><h3>Icônes et médias</h3><div class="row"><svg class="i"><use href="#i-menu"/></svg><svg class="i"><use href="#i-x"/></svg><svg class="i"><use href="#i-bag"/></svg><svg class="i"><use href="#i-ok"/></svg><svg class="i"><use href="#i-warn"/></svg></div>
+<dl class="spec"><dt>Icônes</dt><dd>Contour seul, 24 × 24, trait 1,5 px, bouts arrondis, taille standard 20 px, alignées sur la ligne de base. Un seul style. Pas de flèche sur les boutons.</dd><dt>Images</dt><dd>Robes 3:4, portrait 4:5, vidéo 16:9 · recadrage centré sur la robe · alt décrivant la pièce ; vide si l’image est décorative.</dd></dl></div></div></section>
+
+<section class="sec" id="mouvement"><h2>Mou&shy;vement</h2><div>
+<p>Le calme est le parti pris : pas d’entrée animée sur les sections. Le mouvement répond à une action ou raconte le défilement (titre épinglé, image au survol).</p>
+<div class="scroll"><table class="tbl"><tr><th>Usage</th><th>Durée</th><th>Courbe</th></tr><tr><td>Hover, focus</td><td>150 ms</td><td>ease</td></tr><tr><td>Couleurs, boutons, toast</td><td>250 ms</td><td>cubic-bezier(.2,.7,.2,1)</td></tr><tr><td>Image de carte, menu</td><td>450 ms</td><td>cubic-bezier(.2,.7,.2,1)</td></tr></table></div>
+<dl class="spec"><dt>Déplacement max.</dt><dd>8 px pour une apparition ; jamais de mouvement bloquant.</dd><dt>Au survol</dt><dd>Image des « Moments » : reste dans sa liste ; sur tactile, une vignette par ligne.</dd><dt>Repli</dt><dd><code>prefers-reduced-motion</code> coupe toutes les animations : testez-le dans votre système.</dd></dl>
+<div class="row"><div class="mv" id="mv"></div><button class="btn btn-2" id="go">Rejouer le déplacement</button></div></div></section>
+
+<section class="sec" id="responsive"><h2>Respon&shy;sive</h2><div>
+<div class="scroll"><table class="tbl"><tr><th>Cible</th><th>Plage</th><th>Comportement</th></tr>
+<tr><td>Mobile</td><td>&lt; 48 rem</td><td>Une colonne, menu plein écran, titre avant la vidéo, boutons pleins en carte, rien d’épinglé.</td></tr>
+<tr><td>Tablette</td><td>48 – 64 rem</td><td>Deux colonnes 36 | 64, titres et photo épinglés, menu à rideau.</td></tr>
+<tr><td>Desktop</td><td>64 – 90 rem</td><td>Liens dans l’en-tête, image au survol dès 56,25 rem avec souris.</td></tr>
+<tr><td>Grand écran</td><td>≥ 90 rem</td><td>Contenu plafonné à 90 rem, marges élargies.</td></tr></table></div>
+<p class="small">Priorités sur petit écran : réserver, dates libres, WhatsApp. Aucun défilement horizontal, sauf bandeaux de cartes et tableaux, dans leur propre conteneur.</p></div></section>
+
+<section class="sec" id="acces"><h2>Acces&shy;sibilité</h2><div>
+<p>Cible : WCAG 2.2 niveau AA. Contrastes calculés en direct à partir des tokens.</p>
+<div class="scroll"><table class="tbl" id="ct"><tr><th>Texte sur fond</th><th>Ratio</th><th>Verdict</th></tr></table></div>
+<dl class="spec"><dt>Clavier</dt><dd>Lien d’évitement, focus visible partout, ordre logique, Échap ferme les modales.</dd><dt>Sémantique</dt><dd>Un seul h1, titres hiérarchisés, labels liés aux champs, erreurs liées par aria-describedby.</dd><dt>Tactile</dt><dd>Zones ≥ 44 px, alternative au survol.</dd></dl></div></section>
+
+<section class="sec" id="tokens"><h2>To&shy;kens</h2><div>
+<p>Liste lue directement dans <code>:root</code> : si vous changez une valeur dans la feuille de style, elle change ici et dans tous les composants.</p>
+<div class="row"><button class="btn btn-2" id="copy">Copier les tokens</button></div><div class="tok" id="tk"></div></div></section>
+
+<section class="sec" id="valider"><h2>Vali&shy;dation</h2><div>
+<p>Prêt pour le développement quand les douze points de la section 12 sont cochés. <b id="cnt">0 / 12</b></p>
+<div id="chk"></div>
+<div class="scroll"><table class="tbl"><tr><th>Date</th><th>Changement</th><th>Raison</th></tr>
+<tr><td>14 déc. 2026</td><td>v2.0 : DS-CDC rempli pour By Leno’o ; bouton secondaire en contour, sans flèche ; sections épinglées ; image des Moments contenue.</td><td>Une seule règle par composant, tokens centralisés.</td></tr>
+<tr><td>—</td><td>v1.0 : création du modèle DS-CDC (AKATech).</td><td>Modèle de référence.</td></tr></table></div>
+<p class="cap">Définir avant de construire. Centraliser avant de répéter. Valider avant de généraliser.</p></div></section>
+</main>
+<div class="toast" id="toastEl" role="status"><svg class="i"><use href="#i-ok"/></svg>Lien copié dans votre sélection.</div>
+
+<script>
+const $=s=>document.querySelector(s),root=document.documentElement,css=n=>getComputedStyle(root).getPropertyValue(n).trim();
+const say=t=>{const e=$('#toastEl');e.lastChild.textContent=t;e.classList.add('on');clearTimeout(say.t);say.t=setTimeout(()=>e.classList.remove('on'),2200)};
+const copy=async t=>{try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement('textarea');a.value=t;document.body.append(a);a.select();document.execCommand('copy');a.remove()}};
+/* principes */
+$('#principes').innerHTML=[['Cohérence','Un composant, une règle, partout.'],['Hiérarchie','Un seul bouton principal par vue.'],['Simplicité','Le luxe est minimal : peu d’éléments, beaucoup d’air.'],['Accessibilité','Contrastes AA, focus visible, clavier.'],['Utilité','Un mouvement doit expliquer, pas décorer.'],['Maintenabilité','Des tokens, pas de valeurs isolées.']].map(([a,b])=>`<div><h4>${a}</h4><p class="small">${b}</p></div>`).join('');
+/* couleurs */
+const P=[['green-900','Principale','Fond du site, texte sur ivoire'],['green-700','Surface','Cartes, panneaux'],['gold-500','Accent','Survol, filets sur vert'],['gold-700','Or foncé','Texte accent sur ivoire'],['ivory','Fond clair','Bouton principal, texte sur vert'],['ink','Texte principal','Sur ivoire'],['muted','Texte secondaire','Aides, légendes'],['line','Bordure','Séparateurs sur ivoire'],['success','Succès','Confirmation'],['warning','Avertissement','En confection'],['error','Erreur','Réservée, erreurs'],['info','Information','Sur mesure']];
+$('#pal').innerHTML=P.map(([n,r,u])=>`<button class="sw-card" data-c="${css('--'+n)}"><i style="background:var(--${n})"></i><span><b class="small">${r}</b><br><code>${css('--'+n)}</code><br><span class="cap" style="padding:0">${u}</span></span></button>`).join('');
+$('#pal').onclick=e=>{const b=e.target.closest('.sw-card');if(b){copy(b.dataset.c);say(b.dataset.c+' copié')}};
+/* contrastes */
+const lum=h=>{const c=h.replace('#','').match(/../g).map(x=>{x=parseInt(x,16)/255;return x<=.03928?x/12.92:((x+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const ratio=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+$('#ct').insertAdjacentHTML('beforeend',[['ivory','green-900'],['gold-500','green-900'],['green-900','ivory'],['gold-700','ivory'],['muted','ivory'],['green-900','gold-500'],['error','ivory'],['gold-500','ivory']].map(([f,b])=>{const r=ratio(css('--'+f),css('--'+b)),ok=r>=4.5;return `<tr><td><span style="background:var(--${b});color:var(--${f});padding:2px 10px;border:1px solid var(--line-t);border-radius:4px">${f} sur ${b}</span></td><td>${r.toFixed(1)}:1</td><td class="${ok?'pass':'fail'}">${ok?(r>=7?'AAA':'AA'):'Interdit en texte'}</td></tr>`}).join(''));
+/* espacements */
+$('#space').innerHTML=['s1','s2','s3','s4','s6','s8','s12','s16','s24'].map(n=>`<div class="row" style="flex-wrap:nowrap"><code style="width:3rem">${n}</code><div class="bar" style="width:var(--${n})"></div><span class="cap">${parseFloat(css('--'+n))*16} px</span></div>`).join('');
+/* boutons et états */
+const V=[['Principal','btn'],['Secondaire','btn btn-2'],['Tertiaire','btn btn-3'],['Fantôme','btn btn-ghost'],['Danger','btn btn-danger']],S=[['Repos',''],['Survol','is-hover'],['Focus','is-focus'],['Actif','is-active'],['Désactivé','is-disabled']];
+$('#btns').innerHTML='<span></span>'+V.map(v=>`<b class="small">${v[0]}</b>`).join('')+S.map(s=>`<span class="tag">${s[0]}</span>`+V.map(v=>`<span><button class="${v[1]} ${s[1]}" ${s[1]=='is-disabled'?'disabled':''}>${v[0]=='Danger'?'Annuler':'Découvrir'}</button></span>`).join('')).join('');
+$('#load').onclick=e=>{const b=e.currentTarget;b.classList.add('is-loading');b.setAttribute('aria-busy','true');setTimeout(()=>{b.classList.remove('is-loading');b.removeAttribute('aria-busy')},1600)};
+$('#toast').onclick=()=>say('Votre demande est bien envoyée.');
+$('#go').onclick=()=>{const m=$('#mv');m.classList.toggle('go')};
+/* tokens */
+const T=['--green-900','--green-700','--gold-500','--gold-700','--ivory','--ink','--muted','--line','--success','--warning','--error','--info','--font-title','--font-body','--s1','--s2','--s3','--s4','--s6','--s8','--s12','--s16','--s24','--r-sm','--r-card','--r-lg','--r-pill','--control','--t-fast','--t-std','--t-slow','--ease','--move-max','--z-header','--z-modal','--z-toast','--gutter','--max','--read'];
+$('#tk').innerHTML=T.map(n=>`<div><code>${n}</code><span class="code">${css(n)}</span></div>`).join('');
+$('#copy').onclick=()=>{copy(':root{\n'+T.map(n=>`  ${n}: ${css(n)};`).join('\n')+'\n}');say('Tokens copiés')};
+/* validation */
+const C=['Palette et usages des couleurs définis','Polices et échelle typographique définies','Espacements et grille définis','Boutons et états spécifiés','Champs et états de formulaire spécifiés','Composants principaux inventoriés','Règles d’animation documentées','Breakpoints et comportements responsive définis','Exigences d’accessibilité précisées','Tokens centralisés','Exceptions connues documentées','Document relu et validé'];
+$('#chk').innerHTML=C.map((c,i)=>`<label class="chk"><input type="checkbox" ${i<11?'checked':''}>${c}</label>`).join('');
+const upd=()=>$('#cnt').textContent=document.querySelectorAll('#chk input:checked').length+' / 12';$('#chk').onchange=upd;upd();
+/* en-tête : ton, breakpoint, section active */
+$('#tone').onclick=e=>{const l=root.dataset.tone!=='light';root.dataset.tone=l?'light':'';e.currentTarget.setAttribute('aria-pressed',l);e.currentTarget.textContent=l?'Fond vert':'Fond ivoire'};
+const bp=()=>{const w=innerWidth/16;$('#bp').textContent=(w<48?'Mobile':w<64?'Tablette':w<90?'Desktop':'Grand écran')+' · '+innerWidth+' px'};bp();addEventListener('resize',bp);
+const links=[...document.querySelectorAll('header nav a')];new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.toggleAttribute('aria-current',a.getAttribute('href')=='#'+e.target.id)&&a.setAttribute('aria-current',a.getAttribute('href')=='#'+e.target.id))}),{rootMargin:'-40% 0px -55% 0px'}).observe&&document.querySelectorAll('.sec').forEach(s=>new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>{a.getAttribute('href')=='#'+s.id?a.setAttribute('aria-current','true'):a.removeAttribute('aria-current')})}),{rootMargin:'-40% 0px -55% 0px'}).observe(s));
+</script>
+</body>
+</html>

@@ -19,10 +19,19 @@ MOMENTS (MomentsList)
 - L'image révélée au survol reste toujours à l'intérieur de la liste : son centre est ramené à une demi-image des bords (fonction previewCenter). Avant, elle dépassait de la liste jusqu'à ≈ 330 px à droite et ≈ 70 px en haut et en bas.
 - Filet de sécurité CSS : #moments { overflow-x: clip; } (clip, pas hidden : le titre épinglé continue de coller).
 
-BOUTONS SECONDAIRES SANS FLÈCHE
-- « Découvrir son histoire », « Découvrir notre processus » (accueil et appel à l'action) : flèche retirée. Les autres (Toutes les collections, Voir l'offre photographes, Découvrir le sur mesure, Toutes les questions) n'en avaient pas : un test le garantit.
+DESIGN SYSTEM v2.0 (DS-CDC AKATech appliqué à By Leno'o)
+- Maquette de référence, en un seul fichier : docs/design-system-by-lenoo.html (couleurs, typographie, espaces, composants et leurs états, mouvement, responsive, accessibilité, tokens lus en direct, validation).
+- Tokens : tokens.css reçoit les tokens manquants du DS (surface verte, couleurs d'état, teintes d'état sur vert, rayons, hauteur de contrôle 52 px, durées et courbe, z-index). La correspondance « nom dans la maquette → nom dans le projet » est écrite dans tokens.css. --btn-h (uniforme.css) suit désormais --control-h.
+- Nouvelle feuille src/styles/design-system.css, chargée par le layout de la boutique : les composants partagés du DS y vivent et ne consomment que des tokens (un test interdit toute couleur codée en dur dans ce fichier).
+- Autres couleurs du DS appliquées : accent par section (--ed-accent : or champagne sur vert ; le thème vert garde aussi les sections « claires » en vert, donc l'accent y reste l'or champagne).
+
+BOUTONS SECONDAIRES (composant .btn-secondary), SANS FLÈCHE
+- Gabarit : contour 1 px, pilule, 52 px de haut, 14 px / 600 / +0,08 em, capitales, padding 32 px. États : survol et focus clavier = contour et texte or ; actif = plein or, texte vert ; focus visible = anneau or 2 px à 3 px ; « réduire les animations » coupe la transition. Le libellé passe à la ligne sur un écran étroit (testé à 320 px : aucun débordement).
+- Passés de lien souligné à bouton secondaire : « Toutes les collections », « Découvrir son histoire », « Voir l'offre photographes », « Découvrir le sur mesure », « Toutes les questions ».
+- « Découvrir notre processus » (bloc Processus et carte avant le contact) utilise le même composant, sans aucune exception : texte simple en capitales Manrope, plus d'italique sur le mot du milieu. process-cta.css ne garde que sa mise en page dans la carte (largeur).
+- Restent des liens tertiaires (filet or, .ed__link) sur l'accueil : « Voir toute la collection » (bloc Collection), « Découvrir la collection » et « Nous écrire sur WhatsApp » (dernier bloc). À passer en secondaire en changeant simplement la classe en btn-secondary.
 - Restent avec une flèche, hors accueil : les boutons .btn-ghost.btn-arrow de la page de désabonnement, de la confirmation de newsletter et du lecteur vidéo.
 
-TESTS : tests/unit/home-scroll-pin.test.tsx (13 tests) ; tests/unit/process-cta.test.tsx mis à jour (7 tests).
-Fichiers modifiés : src/components/landing/{AboutTeaser,ProcessusBlock,ProcessLinkLabel,LenooCta,MomentsList}.tsx, src/components/shop/Footer.tsx, src/styles/{home-intro,process-cta,v21}.css, tests/unit/process-cta.test.tsx.
-Fichiers nouveaux : src/components/shop/WhatsappFloat.tsx, tests/unit/home-scroll-pin.test.tsx, MANIFESTE-v0.36.txt.
+TESTS : tests/unit/home-scroll-pin.test.tsx (16 tests, dont le composant .btn-secondary et design-system.css) ; tests/unit/process-cta.test.tsx mis à jour (7 tests).
+Fichiers modifiés : src/components/landing/{AboutTeaser,ProcessusBlock,ProcessLinkLabel,LenooCta,MomentsList,CollectionsBlock,StudioTeasers,FaqExtract}.tsx, src/components/shop/Footer.tsx, src/app/(boutique)/layout.tsx, src/styles/{home-intro,process-cta,v21,tokens,editorial,uniforme,theme-vert}.css, tests/unit/process-cta.test.tsx.
+Fichiers nouveaux : src/components/shop/WhatsappFloat.tsx, src/styles/design-system.css, docs/design-system-by-lenoo.html, tests/unit/home-scroll-pin.test.tsx, MANIFESTE-v0.36.txt.

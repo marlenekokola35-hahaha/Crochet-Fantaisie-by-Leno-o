@@ -45,6 +45,7 @@ import '@/styles/footer-dock.css';
 // v0.21 (12 déc. 2026) : panier, collections, fiche robe, moments, process, pied de page. Chargé en tout dernier.
 import '@/styles/v21.css';
 import '@/styles/uniforme.css';
+import '@/styles/design-system.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPublicSettings();

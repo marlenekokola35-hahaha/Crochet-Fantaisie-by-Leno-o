@@ -95,7 +95,7 @@ export const HOME_PROCESS = {
   title: 'Processus',
   lead: 'Chaque création raconte une histoire. De la sélection de votre robe à sa confection personnalisée, découvrez un processus pensé pour vous accompagner, pas à pas.',
   text: 'Les dates libres sont visibles en ligne, vous échangez directement avec Leno’o sur WhatsApp et, pour une création, vous validez la tenue en vidéo avant la livraison : vous savez toujours où en est votre projet.',
-  /** « DÉCOUVRIR notre PROCESSUS → » : le mot du milieu est en italique (réf. VERO), le reste en capitales. */
+  /** « Découvrir notre processus » : bouton secondaire (design-system.css), texte simple, sans flèche ni italique ; les trois mots sont assemblés dans ProcessLinkLabel. */
   cta: { verb: 'Découvrir', middle: 'notre', noun: 'processus' },
 } as const;
 

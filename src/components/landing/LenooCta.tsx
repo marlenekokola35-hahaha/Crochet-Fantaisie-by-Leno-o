@@ -32,7 +32,7 @@ export function LenooCta({ whatsappHref, reservationOpen }: { whatsappHref: stri
                 {HOME_CTA.primary}
               </a>
             )}
-            <Link className="btn-process" href={HOW_IT_WORKS_PATH} data-track="cta_process">
+            <Link className="btn-secondary btn-process" href={HOW_IT_WORKS_PATH} data-track="cta_process">
               <ProcessLinkLabel />
             </Link>
           </div>

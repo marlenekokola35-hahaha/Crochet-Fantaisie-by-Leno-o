@@ -1,0 +1,25 @@
+/* Design system By Leno'o v2.0 — composants partagés (DS-CDC AKATech ; maquette : docs/design-system-by-lenoo.html).
+   Règle du DS : les composants ne consomment QUE les tokens de tokens.css ; une exception se documente ici, avec sa raison.
+   Chargée après uniforme.css (layout de la boutique). */
+
+/* ---------- Bouton secondaire (DS §5.1) ----------
+   Contour, pilule, SANS flèche. Gabarit : 52 px de haut (--control-h), 14 px / 600 / +0,08 em, capitales, padding 32 px.
+   Les couleurs suivent le ton de la section (.ed : ivoire sur vert, vert sur ivoire ; or champagne ou or foncé au survol) et valent ivoire / vert / or par défaut.
+   États : repos · survol et focus clavier (contour + texte or) · actif (plein or) · focus visible (anneau or 2 px, décalage 3 px).
+   Le libellé peut passer à la ligne sur un écran étroit (jamais de débordement). Un seul principal par vue : ce bouton ne remplace jamais le principal. */
+html:has(.site-header) .btn-secondary {
+  --sec-fg: var(--ed-fg, var(--color-ivory));
+  --sec-bg: var(--ed-bg, var(--color-green));
+  --sec-accent: var(--ed-accent, var(--color-gold));
+  display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0 0.4em; justify-self: start; /* flex-wrap : un libellé en plusieurs morceaux (icône + texte) passe aussi à la ligne */
+  min-height: var(--control-h); max-width: 100%; padding: 0.6rem var(--space-8);
+  border: 1px solid var(--sec-fg); border-radius: var(--radius-pill); background: transparent; color: var(--sec-fg);
+  font-family: var(--font-body); font-size: 0.875rem; font-weight: 600; line-height: 1.25; letter-spacing: 0.08em; text-align: center; text-transform: uppercase; text-decoration: none; cursor: pointer;
+  transition: color var(--motion-std) var(--ease-brand), border-color var(--motion-std) var(--ease-brand), background-color var(--motion-std) var(--ease-brand);
+}
+html:has(.site-header) .btn-secondary:is(:hover, :focus-visible) { border-color: var(--sec-accent); color: var(--sec-accent); }
+html:has(.site-header) .btn-secondary:active { border-color: var(--sec-accent); background: var(--sec-accent); color: var(--sec-bg); }
+html:has(.site-header) .btn-secondary:focus-visible { outline: 2px solid var(--sec-accent); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  html:has(.site-header) .btn-secondary { transition: none; }
+}

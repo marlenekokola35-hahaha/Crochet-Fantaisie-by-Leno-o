@@ -259,7 +259,7 @@ html:has(.site-header) body { background: #0C2014; color: #FFFFFF; }
 /* Pages de contenu, éditoriales : variables locales passées en vert et blanc. */
 html:has(.site-header) .cf-content { --cf-ivory: #0C2014; --cf-card: #143524; --cf-green: #FFFFFF; --cf-ink: #FFFFFF; --cf-muted: #C9D2CC; --cf-gold-deep: #C5A15B; --cf-line: rgb(255 255 255 / 0.18); background: transparent; color: #FFFFFF; }
 html:has(.site-header) .ed { --ed-fg: #FFFFFF; --ed-muted: rgb(255 255 255 / 0.74); }
-html:has(.site-header) .ed--light { --ed-bg: #0C2014; --ed-fg: #FFFFFF; --ed-line: rgb(197 161 91 / 0.55); --ed-muted: rgb(255 255 255 / 0.74); }
+html:has(.site-header) .ed--light { --ed-bg: #0C2014; --ed-fg: #FFFFFF; --ed-line: rgb(197 161 91 / 0.55); --ed-muted: rgb(255 255 255 / 0.74); --ed-accent: var(--color-gold, #C5A15B); } /* le thème vert garde aussi les sections « claires » sur fond vert : l'accent y reste l'or champagne (l'or foncé n'a que 2,9:1 sur ce vert) */
 html:has(.site-header) .cal-day.is-in-range { background: rgb(197 161 91 / 0.32); color: #FFFFFF; }
 html:has(.site-header) .fiche-content:hover, html:has(.site-header) .fiche-offer-card:hover { background: #1A402C; }
 html:has(.site-header) :is(input, select, textarea)::placeholder { color: rgb(255 255 255 / 0.6); }

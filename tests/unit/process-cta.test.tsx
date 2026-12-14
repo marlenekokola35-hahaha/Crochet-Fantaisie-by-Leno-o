@@ -38,7 +38,7 @@ describe('accueil v0.33 : processus, appel à l’action, fondu du héros', () =
     expect(html).toContain('href="/comment-ca-marche"');
     expect(html).toContain('data-track="process_link"');
     expect(text(html)).toContain('Découvrir notre processus');
-    expect(html).toContain('<em>notre</em>');
+    expect(html).not.toContain('<em'); // aucune italique : le bouton suit les autres boutons secondaires
     expect(html).not.toContain('→'); // bouton secondaire sans flèche
     expect(html).not.toContain('btn-process__arrow');
   });

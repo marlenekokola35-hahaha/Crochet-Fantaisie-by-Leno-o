@@ -8,6 +8,7 @@
   --ed-fg: var(--color-ivory, #f8f5ef);
   --ed-line: rgb(197 161 91 / 0.55);
   --ed-muted: rgb(248 245 239 / 0.72);
+  --ed-accent: var(--color-gold, #c5a15b); /* survol et filets : or champagne sur vert */
   background: var(--ed-bg);
   color: var(--ed-fg);
   padding-block: clamp(4rem, 12vw, 9rem);
@@ -18,6 +19,7 @@
   --ed-fg: var(--color-green, #0c2014);
   --ed-line: rgb(12 32 20 / 0.28);
   --ed-muted: rgb(12 32 20 / 0.72);
+  --ed-accent: var(--color-gold-text, #7A5C24); /* or foncé sur ivoire : l'or clair n'y atteint que 2,2:1 */
 }
 .ed__grid {
   display: grid;

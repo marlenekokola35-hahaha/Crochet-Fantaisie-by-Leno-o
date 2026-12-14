@@ -31,7 +31,7 @@ export function ProcessusBlock() {
           </div>
           <div className="proc__beat">
             <p>{HOME_PROCESS.text}</p>
-            <Link className="btn-process" href={HOW_IT_WORKS_PATH} data-track="process_link">
+            <Link className="btn-secondary btn-process" href={HOW_IT_WORKS_PATH} data-track="process_link">
               <ProcessLinkLabel />
             </Link>
           </div>

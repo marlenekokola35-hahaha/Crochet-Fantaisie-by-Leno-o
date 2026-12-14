@@ -31,7 +31,7 @@ export function CollectionsBlock({ collections }: { collections: readonly Collec
 
   return (
     <EditorialSection id="collections" title={COLLECTIONS_SECTION.title} stacked>
-      <Link className="ed__link" href={COLLECTION_PATH} data-track="collection_link" aria-label={COLLECTIONS_SECTION.allAria}>
+      <Link className="btn-secondary" href={COLLECTION_PATH} data-track="collection_link" aria-label={COLLECTIONS_SECTION.allAria}>
         {COLLECTIONS_SECTION.all}
       </Link>
       <ul className="cs__track" aria-label="Collections">

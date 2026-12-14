@@ -25,7 +25,7 @@ export function AboutTeaser() {
         </div>
         <div className="founder__beat">
           <p><strong>Derrière chaque création, une vision. Derrière chaque maille, une histoire.</strong></p>
-          <Link className="ed__link" href={PUBLIC_ROUTES.about} data-track="about_link">Découvrir son histoire</Link>
+          <Link className="btn-secondary" href={PUBLIC_ROUTES.about} data-track="about_link">Découvrir son histoire</Link>
         </div>
       </div>
     </section>
