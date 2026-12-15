@@ -12,6 +12,7 @@ import { MenuModal } from '@/components/shop/MenuModal';
 import { MobileMenu } from '@/components/shop/MobileMenu';
 import { ModalRouteSync } from '@/components/shop/ModalRouteSync';
 import { PageTransition } from '@/components/shop/PageTransition';
+import { SoundToggle } from '@/components/shop/SoundToggle';
 import { PurchaseCartProvider } from '@/components/shop/PurchaseCartProvider';
 import { HOME_ANALYTICS_ENABLED, RESERVATION_ENABLED } from '@/lib/constants/features';
 import { COLLECTION_PATH } from '@/lib/constants/routes';
@@ -45,6 +46,9 @@ import '@/styles/footer-dock.css';
 // v0.21 (12 déc. 2026) : panier, collections, fiche robe, moments, process, pied de page. Chargé en tout dernier.
 import '@/styles/v21.css';
 import '@/styles/uniforme.css';
+// 15 déc. 2026 : bouton du son d'ambiance et barres de défilement dorées.
+import '@/styles/sound.css';
+import '@/styles/scrollbars.css';
 import '@/styles/design-system.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -92,6 +96,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <ModalRouteSync />
       <FooterLogoDock />
       <PageTransition />
+      <SoundToggle />
       <CookieBanner homeAnalytics={HOME_ANALYTICS_ENABLED} />
       <ConsentGatedAnalytics />
       {HOME_ANALYTICS_ENABLED && <AnalyticsTracker />}

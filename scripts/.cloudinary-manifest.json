@@ -136,5 +136,11 @@
     "publicId": "crochet-fantaisie/public/video/sur-mesure",
     "resourceType": "video",
     "updatedAt": "2026-12-15T07:36:40.616Z"
+  },
+  "audio/ambiance-glamour.mp3": {
+    "hash": "db1d8e47aa731f73de2dd27e5aabd2843b0b1efefa8e7aa1b57e6fae56159201",
+    "publicId": "crochet-fantaisie/public/audio/ambiance-glamour",
+    "resourceType": "video",
+    "updatedAt": "2026-12-15T23:37:55.386Z"
   }
 }

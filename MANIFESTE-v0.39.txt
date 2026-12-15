@@ -1,0 +1,34 @@
+v0.39 (15 déc. 2026) — son d'ambiance glamour avec bouton « Activer le son / Couper le son » ; barres de défilement dorées sur tout le site.
+CUMULATIF : ce zip contient aussi le v0.37 et le v0.38. Aucune migration, rien à installer.
+
+À FAIRE APRÈS AVOIR COPIÉ LES FICHIERS
+1) npm run media:sync        (envoie sur Cloudinary les 3 vidéos, leurs affiches et le son public/audio/ambiance-glamour.mp3)
+2) supprimer à la main : src/components/shop/WhatsappFloat.tsx   (v0.37)
+Tant que l'envoi n'est pas fait, le site lit les fichiers sur lui-même (repli automatique) : rien ne casse.
+
+SON D'AMBIANCE
+- Boucle de 53 s, musique ORIGINALE (aucun droit d'auteur) : lounge jazz lent (72 BPM), piano électrique, vibraphone, cordes, contrebasse douce, balais, étincelles de célesta.
+  Niveau doux (≈ -22 LUFS), boucle sans coupure.
+- Silence par défaut (les navigateurs interdisent le son sans geste du visiteur). Bouton rond en bas à droite (au-dessus de « Contact » sur ordinateur), avec le texte sur grand écran.
+- Le son monte en 2,4 s et descend en 0,7 s. Le choix est retenu : un visiteur qui l'avait activé retrouve la musique dès son premier toucher ou clic.
+- Elle continue d'une page à l'autre, se met en pause quand l'onglet passe en arrière-plan, et n'est téléchargée qu'à la première activation.
+- Premier passage : un anneau doré discret attire l'œil sur le bouton (3 fois, après l'ouverture du site).
+- Pour changer de musique : remplacer public/audio/ambiance-glamour.mp3 (même nom) puis npm run media:sync. Volume : VOLUME dans SoundToggle.tsx (ignoré par iPhone/iPad).
+
+BARRES DE DÉFILEMENT (site public)
+- Souris, Chrome / Edge / Safari : pouce doré arrondi en dégradé, piste transparente, un peu plus clair au survol.
+- Firefox et téléphones : barre fine dorée.
+- Les carrousels et galeries qui défilent au doigt restent sans barre. Le panier utilise la même barre (réglage brun retiré).
+- Réglages : scrollbars.css (variables --cf-sb-gold…). L'administration n'est pas touchée.
+
+NOUVEAUX
+public/audio/ambiance-glamour.mp3
+src/components/shop/SoundToggle.tsx
+src/styles/sound.css
+src/styles/scrollbars.css
+tests/unit/sound-scrollbars.test.tsx
+MANIFESTE-v0.39.txt
+
+MODIFIÉS
+src/app/(boutique)/layout.tsx
+src/styles/shop.css

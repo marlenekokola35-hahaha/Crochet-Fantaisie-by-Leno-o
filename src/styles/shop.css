@@ -279,9 +279,7 @@ body:has(dialog[open]) { overflow: hidden; }
 /* ---------- Panier (modal de droite : liste défilante, pied fixe) ---------- */
 .modal-cart .curtain-body { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
 .modal-cart .curtain-body > .empty-state, .modal-cart .curtain-body > .cart-lines { margin: 0 var(--space-4) var(--space-6); }
-.cart-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--space-4) var(--space-3); overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--color-brown) transparent; }
-.cart-scroll::-webkit-scrollbar { width: 0.4rem; }
-.cart-scroll::-webkit-scrollbar-thumb { border-radius: 999px; background: var(--color-brown); }
+.cart-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 0 var(--space-4) var(--space-3); overscroll-behavior: contain; } /* barre de défilement : voir scrollbars.css */
 .cart-intro { margin: 0 0 var(--space-3); }
 .cart-continue { margin: var(--space-3) 0 0; }
 .cart-lines { list-style: none; margin: 0 0 var(--space-3); padding: 0; display: grid; }
