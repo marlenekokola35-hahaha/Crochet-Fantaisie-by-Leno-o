@@ -2,11 +2,13 @@
 .teaser-photo.has-video .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .teaser-photo.has-video::after { content: ''; position: absolute; inset: 0; background: rgb(12 32 20 / 0.45); }
 .intro3d { position: relative; }
-.intro3d__stage { position: sticky; top: 0; z-index: 0; height: 100vh; height: 100svh; pointer-events: none; }
-.intro3d__canvas { display: block; width: 100%; height: 100%; }
-.intro3d__content { position: relative; z-index: 1; margin-top: -100vh; margin-top: -100svh; }
-.intro3d__hero { min-height: 200vh; min-height: 200svh; padding: calc(var(--header-h, 72px) + 1rem) var(--gutter) 0; }
-html:has(.site-header) main#contenu .intro3d__title { position: sticky; top: calc(var(--header-h, 72px) + 1rem); margin: 0 auto; max-width: 16ch; text-align: center; font-family: var(--font-title); font-weight: 400; font-size: var(--section-title); line-height: 1.05; text-transform: uppercase; color: #fff; text-shadow: 0 2px 24px rgb(8 24 14 / 0.7); }
+/* 15 déc. 2026 : la scène (robe 3D + titre) est épinglée tant que `.intro3d__pin` défile : 300 % de la hauteur d'écran − 100 % de la scène = 200 % de défilement fixe (la robe fait un tour).
+   Ensuite toute la scène monte avec le texte d'introduction, qui commence juste après (rien ne reste collé). Le titre est CENTRÉ dans la scène (au milieu de l'écran). */
+.intro3d__pin { height: 300vh; height: 300svh; }
+.intro3d__stage { position: sticky; top: 0; z-index: 0; display: grid; place-items: center; height: 100vh; height: 100svh; padding: 0 var(--gutter); pointer-events: none; }
+.intro3d__canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.intro3d > :not(.intro3d__pin) { position: relative; z-index: 1; }
+html:has(.site-header) main#contenu .intro3d__title { position: relative; z-index: 1; margin: 0; max-width: 16ch; text-align: center; font-family: var(--font-title); font-weight: 400; font-size: var(--section-title); line-height: 1.05; text-transform: uppercase; color: #fff; text-shadow: 0 2px 24px rgb(8 24 14 / 0.7); }
 html:has(.site-header) main#contenu .intro3d__title em { font-style: italic; text-transform: none; }
 .home-intro { display: grid; justify-items: center; align-content: center; gap: 1.5rem; min-height: 100vh; min-height: 100svh; padding: clamp(3rem, 8vw, 6rem) var(--gutter); text-align: center; font-size: 1.125rem; line-height: 1.5; color: #f2f5f3; text-shadow: 0 1px 14px rgb(8 24 14 / 0.9); background: linear-gradient(to bottom, transparent 0, rgb(12 32 20 / 0.5) 12%, rgb(12 32 20 / 0.5) 88%, transparent 100%); }
 .home-intro p { margin: 0; max-width: 40rem; }

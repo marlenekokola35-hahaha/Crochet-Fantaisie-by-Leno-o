@@ -62,8 +62,11 @@
 
 /* Chiffres (bandeau de l'accueil). */
 .ed__stats { display: grid; gap: 1.75rem 2rem; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); }
-.ed__stat { display: grid; gap: 0.35rem; align-content: start; }
-.ed__stat-value { font-family: var(--font-title, 'Cormorant Garamond', Georgia, serif); font-weight: 300; font-size: clamp(2rem, 6vw, 3.75rem); line-height: 1; }
+/* 15 déc. 2026 : chiffres bien plus grands (avant : 32 à 60 px). Le chiffre remplit sa colonne : taille = largeur de la colonne (cqi) ÷ (nombre de caractères × 0,7),
+   donc « +50 » ≈ 70 px sur téléphone (jusqu'à 8 rem sur ordinateur) et un nombre plus long (« +1 250 ») rétrécit au lieu de déborder. Le nombre de caractères vient de
+   StatsBand (--stat-chars). Plancher 2,5 rem, plafond 8 rem. */
+.ed__stat { display: grid; gap: 0.5rem; align-content: start; container-type: inline-size; }
+.ed__stat-value { font-family: var(--font-title, 'Cormorant Garamond', Georgia, serif); font-weight: 300; font-size: clamp(2.5rem, calc(100cqi / (var(--stat-chars, 3) * 0.7)), 8rem); line-height: 1; white-space: nowrap; }
 .ed__stat-label { font-size: 0.8125rem; line-height: 1.5; color: var(--ed-muted); }
 
 /* Sections successives de MÊME ton : un seul grand vide, séparé par un filet. Deux tons différents gardent chacun leur marge entière. */

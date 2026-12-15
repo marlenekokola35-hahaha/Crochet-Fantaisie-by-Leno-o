@@ -9,19 +9,22 @@ const DRESS_HEIGHT_VS_SCREEN = 1.75;
 const DRESS_WIDTH_ON_PHONE = 0.62;
 
 /**
- * Robe 3D épinglée en arrière-plan : elle tourne derrière le grand titre, puis derrière le texte d'introduction (les enfants),
- * pendant tout le défilement de la section. Même rendu sur ordinateur et sur téléphone : la robe est plus grande que l'écran
- * (elle remplit la largeur d'un téléphone) et la caméra descend le long de la robe en défilant, comme sur la vidéo de référence.
+ * Robe 3D épinglée, avec le grand titre CENTRÉ au milieu de l'écran (15 déc. 2026). Pendant 200 % de la hauteur d'écran la scène reste fixe : la robe fait un tour
+ * complet et la caméra descend le long de la robe en défilant, comme sur la vidéo de référence. Puis TOUTE la scène (robe + titre) monte avec le texte d'introduction
+ * (les enfants), qui arrive juste en dessous : plus rien ne reste collé pendant que le texte monte.
+ * Même rendu sur ordinateur et sur téléphone : la robe est plus grande que l'écran (elle remplit la largeur d'un téléphone).
  * Animation réduite : robe entière et immobile. Le défilement est fluidifié par Lenis sur ordinateur.
  */
 export function DressScene({ children }: { children?: ReactNode }) {
   const sectionRef = useRef<HTMLElement>(null);
+  const pinRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
     const section = sectionRef.current;
+    const pin = pinRef.current;
     const canvas = canvasRef.current;
-    if (!section || !canvas) return undefined;
+    if (!section || !pin || !canvas) return undefined;
     let cancelled = false;
     let dispose = () => {};
 
@@ -80,11 +83,11 @@ export function DressScene({ children }: { children?: ReactNode }) {
       let frame = 0;
       const loop = () => {
         frame = window.requestAnimationFrame(loop);
-        const rect = section.getBoundingClientRect();
+        const rect = pin.getBoundingClientRect(); // la zone où la scène est épinglée (le texte d'introduction vient après)
         if (rect.bottom < 0 || rect.top > window.innerHeight) return;
         const progress = Math.min(Math.max(-rect.top / Math.max(rect.height - window.innerHeight, 1), 0), 1);
         shown += ((reduced ? 0 : progress) - shown) * 0.12;
-        pivot.rotation.y = shown * Math.PI * 2; // un tour complet sur toute la section (titre + texte)
+        pivot.rotation.y = shown * Math.PI * 2; // un tour complet pendant que la scène est épinglée
         camera.position.y = view.yStart + (view.yEnd - view.yStart) * shown;
         renderer.render(scene, camera);
       };
@@ -111,19 +114,17 @@ export function DressScene({ children }: { children?: ReactNode }) {
 
   return (
     <section ref={sectionRef} className="intro3d" aria-labelledby="intro3d-title">
-      <div className="intro3d__stage">
-        <canvas ref={canvasRef} className="intro3d__canvas" role="img" aria-label="Robe verte en crochet, en 3D" />
-      </div>
-      <div className="intro3d__content">
-        <div className="intro3d__hero">
+      <div ref={pinRef} className="intro3d__pin">
+        <div className="intro3d__stage">
+          <canvas ref={canvasRef} className="intro3d__canvas" role="img" aria-label="Robe verte en crochet, en 3D" />
           <h2 id="intro3d-title" className="intro3d__title">
             {/* Deux lettres en calligraphie (13 déc. 2026), comme les autres titres du site : le « a » d'élégance et le « l » de maille. */}
             <SwashText text="L’élég{a}nce prend forme, " />
             <em>maille après</em> <SwashText text="mai{l}le" />
           </h2>
         </div>
-        {children}
       </div>
+      {children}
     </section>
   );
 }
