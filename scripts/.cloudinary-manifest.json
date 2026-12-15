@@ -101,10 +101,10 @@
     "resourceType": "image",
     "updatedAt": "2026-12-14T07:16:11.789Z"
   },
-  "video/processus.webm": {
-    "hash": "da06ee1840efc0b94a2db487094ac23cdd0faee1c8d77410f131247c600881ff",
-    "publicId": "crochet-fantaisie/public/video/processus",
-    "resourceType": "video",
-    "updatedAt": "2026-12-14T07:17:03.934Z"
+  "models/crochet-vert.glb": {
+    "hash": "b2539c5ab08291f28e8a37855d8e68a253648802860ada8ba55c5911c8206ded",
+    "publicId": "crochet-fantaisie/public/models/crochet-vert.glb",
+    "resourceType": "raw",
+    "updatedAt": "2026-12-15T04:40:47.569Z"
   }
 }
