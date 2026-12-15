@@ -43,6 +43,12 @@
 
 /* Transition de page : deux traits SVG (transition_deux.html). Cachée au repos ; elle ne bloque les clics que pendant qu'elle recouvre l'écran. */
 .page-transition { position: fixed; inset: 0; z-index: 9998; width: 100%; height: 100%; height: 100dvh; overflow: hidden; pointer-events: none; visibility: hidden; }
+/* Ouverture du site (15 déc. 2026) : le calque couvre l'écran dès le HTML du serveur ; PageTransition.tsx le retire (le loader de la première visite passe devant).
+   Filet de sécurité sans JavaScript : retiré au bout de 14 s (visite avec loader) ou 6 s (loader déjà vu, voir `skipScript`). « Réduire les animations » : jamais affiché. */
+.page-transition.is-opening { visibility: visible; pointer-events: all; animation: page-opening-failsafe 0s linear 14s forwards; }
+html.cf-loader-skip .page-transition.is-opening { animation-delay: 6s; }
+@keyframes page-opening-failsafe { to { visibility: hidden; pointer-events: none; } }
+@media (prefers-reduced-motion: reduce) { .page-transition { display: none; } }
 .page-transition.is-covering { pointer-events: all; }
 .page-transition__stroke { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%) scale(1.8); width: 100vmax; height: 100vmax; }
 .page-transition__stroke svg { display: block; width: 100%; height: 100%; overflow: visible; }

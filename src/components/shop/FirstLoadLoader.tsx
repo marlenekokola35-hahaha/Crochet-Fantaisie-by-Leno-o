@@ -2,7 +2,7 @@
 
 import { gsap } from 'gsap';
 import { useEffect, useRef } from 'react';
-import { LOADER_PHOTOS, LOADER_ROTATIONS, LOADER_TIMING, hasSeenIntro, markIntroSeen, skipScript } from '@/lib/shop/loader';
+import { LOADER_EXIT_EVENT, LOADER_PHOTOS, LOADER_ROTATIONS, LOADER_TIMING, hasSeenIntro, markIntroSeen, skipScript } from '@/lib/shop/loader';
 import { prefersReducedMotion } from '@/lib/shop/motion';
 
 interface FirstLoadLoaderProps {
@@ -16,6 +16,7 @@ interface FirstLoadLoaderProps {
  * Loader de la première visite : « loadoor.html » (cartes qui s'ouvrent en s'agrandissant, petite ligne qui apparaît), puis le rideau remonte et laisse voir la page.
  * Depuis le 13 déc. 2026 le nom de la marque n'est plus écrit en grand, lettre par lettre : seules les cartes et la petite ligne restent.
  *
+ * - Après lui, la transition de page (PageTransition) ouvre le site : elle attend l'événement `cf:loader-exit`.
  * - Une seule fois par session (clé `cf-intro-seen`) : un script en ligne placé AVANT le loader le masque tout de suite aux visites suivantes.
  * - « Réduire les animations » : pas de loader du tout (règle CSS, aucun JavaScript nécessaire).
  * - Sans JavaScript, ou si l'animation ne démarre pas : le loader disparaît tout seul au bout de 6 s (animation CSS de secours).
@@ -37,12 +38,21 @@ export function FirstLoadLoader({ kicker, logoSrc }: FirstLoadLoaderProps) {
     const cards = root.querySelectorAll<HTMLElement>('.cf-loader__card');
     const meta = root.querySelectorAll<HTMLElement>('.cf-loader__kicker');
     let finished = false;
+    let announced = false;
+
+    // La transition d'ouverture attend ce signal (une seule fois) : elle est déjà posée derrière le loader.
+    const announceExit = () => {
+      if (announced) return;
+      announced = true;
+      window.dispatchEvent(new CustomEvent(LOADER_EXIT_EVENT));
+    };
 
     const finish = () => {
       if (finished) return;
       finished = true;
       root.style.display = 'none';
       markIntroSeen(storage);
+      announceExit();
     };
 
     const context = gsap.context(() => {
@@ -58,7 +68,9 @@ export function FirstLoadLoader({ kicker, logoSrc }: FirstLoadLoaderProps) {
       const tl = gsap.timeline({ onComplete: finish });
       tl.to(cards, { scale: 1, clipPath: 'polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)', duration: t.cardDuration, ease: 'power4.inOut', stagger: t.cardStagger })
         .to(meta, { autoAlpha: 1, y: 0, duration: 0.5, ease: 'power2.out' }, `-=${t.charOverlap}`)
-        .to(root, { yPercent: -100, duration: t.exitDuration, ease: 'power4.inOut' }, `+=${t.hold + 0.5}`);
+        .to(root, { yPercent: -100, duration: t.exitDuration, ease: 'power4.inOut' }, `+=${t.hold + 0.5}`)
+        // Le rideau n'a plus que 0,3 s à monter : les traits de la transition commencent déjà à s'ouvrir derrière lui.
+        .call(announceExit, undefined, '-=0.3');
     }, root);
 
     return () => {

@@ -8,7 +8,7 @@ import type { SiteRules } from '@/content/site-rules';
 import { CONTACT, CUSTOM_ORDERS, PHOTOGRAPHERS, customParcours } from '@/content/studio-pages';
 import { LIVRAISON } from '@/content/help-delivery';
 import { contentPage } from '@/lib/seo/content-pages';
-import { ContentPage, ContentSection, FaqList, LinkButton, Notice, WhatsAppButton } from './ContentParts';
+import { ContentPage, ContentSection, ContentVideo, FaqList, LinkButton, Notice, WhatsAppButton } from './ContentParts';
 
 // Les six pages de contenu (13 déc. 2026 : Comment ça marche, Espace photographes et Création sur mesure partagent la même mise en page, sans grille), sans accès aux données : tout arrive par les propriétés. Les pages (`src/app/(boutique)/…/page.tsx`) lisent la base,
 // posent les métadonnées et les données structurées, puis affichent la vue. C'est ce qui rend les vues testables sans serveur.
@@ -120,6 +120,7 @@ export function PhotographersView({ whatsappHref, showcase }: { whatsappHref: st
   return (
     <ContentPage title={PHOTOGRAPHERS.title} lead={PHOTOGRAPHERS.intro} crumb={crumbOf('/photographes')}>
       <p>{PHOTOGRAPHERS.lead}</p>
+      <ContentVideo name="photographes" />
       {PHOTOGRAPHERS.blocks.map((block) => (
         <ContentSection key={block.title} title={block.title}>
           <p>{block.text}</p>
@@ -139,6 +140,7 @@ export function PhotographersView({ whatsappHref, showcase }: { whatsappHref: st
 export function CustomOrdersView({ rules, hrefs }: { rules: SiteRules; hrefs: Record<'location' | 'achat', string | null> }) {
   return (
     <ContentPage title={CUSTOM_ORDERS.title} lead={CUSTOM_ORDERS.lead} crumb={crumbOf('/sur-mesure')}>
+      <ContentVideo name="sur-mesure" />
       {customParcours(rules).map((parcours) => (
         <ContentSection key={parcours.id} title={parcours.title}>
           {parcours.lead.map((paragraph) => (

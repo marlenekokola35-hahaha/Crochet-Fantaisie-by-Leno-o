@@ -70,6 +70,9 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
 
   return (
     <PurchaseCartProvider storeName={settings.storeName} whatsappNumber={settings.whatsappNumber}>
+      <noscript>
+        <style>{'.page-transition{display:none!important}'}</style>
+      </noscript>
       <FirstLoadLoader kicker="Robes événementielles à Bouaké" logoSrc="/brand/logo-crochet-640.webp" />
       <a className="skip-link" href="#contenu">
         Aller au contenu

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CLOSE_MENU_EVENT, TIMING, shouldIntercept } from '@/components/shop/PageTransition';
+import { LOADER_EXIT_EVENT } from '@/lib/shop/loader';
 
 const HERE = 'https://crochetfantaisie.com/collection';
 
@@ -39,5 +40,10 @@ describe('transition de page (transition_deux.html)', () => {
 
   it('prévient le menu mobile avant de recouvrir l’écran', () => {
     expect(CLOSE_MENU_EVENT).toBe('cf:close-menu');
+  });
+
+  it('ouverture du site : attend la sortie du loader, avec un filet de sécurité plus long que celui du loader (8 s)', () => {
+    expect(LOADER_EXIT_EVENT).toBe('cf:loader-exit');
+    expect(TIMING.openingWaitMs).toBeGreaterThan(8000);
   });
 });

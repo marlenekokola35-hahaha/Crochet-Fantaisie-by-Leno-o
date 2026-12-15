@@ -3,6 +3,7 @@
 import { gsap } from 'gsap';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
+import { LOADER_EXIT_EVENT, hasSeenIntro } from '@/lib/shop/loader';
 import { prefersReducedMotion } from '@/lib/shop/motion';
 
 /**
@@ -17,7 +18,12 @@ import { prefersReducedMotion } from '@/lib/shop/motion';
  *
  * Sont laissés au navigateur, sans animation : ctrl/cmd/maj + clic, nouvel onglet, téléchargement, lien externe,
  * simple ancre ou changement de modal sur la même page, `data-no-transition`, et « réduire les animations ».
- * Première visite : c'est le loader (FirstLoadLoader) qui ouvre le site, pas cette transition.
+ *
+ * OUVERTURE DU SITE (15 déc. 2026) : à chaque chargement de page (première visite, actualisation, lien partagé), les traits couvrent déjà l'écran dans le HTML
+ * du serveur (classe `is-opening` : aucun clignotement), puis se retirent pour ouvrir le site.
+ *  - Première visite de la session : le loader (FirstLoadLoader) passe devant, quitte l'écran, et les traits se retirent derrière lui (événement `cf:loader-exit`).
+ *  - Actualisation ou visite suivante : pas de loader, les traits se retirent dès que la page est affichée.
+ *  - « Réduire les animations » : aucune ouverture. Sans JavaScript, ou si rien ne se passe : un filet de sécurité CSS retire le calque (ui.css).
  */
 export const TIMING = {
   /** Durée du dessin (couvrir) et du retrait (découvrir), pour chaque trait. */
@@ -32,6 +38,8 @@ export const TIMING = {
   arrivalTimeoutMs: 4000,
   /** Laisse à la nouvelle page le temps de peindre son premier écran avant de retirer les traits. */
   paintDelayMs: 80,
+  /** Ouverture : si le loader n'a jamais annoncé sa sortie (il a un filet de sécurité de 8 s), on ouvre quand même après ce délai. */
+  openingWaitMs: 9000,
 } as const;
 
 /** Événement navigateur qui demande la fermeture du menu mobile (la transition le déclenche avant de recouvrir l'écran). */
@@ -77,7 +85,7 @@ export function PageTransition() {
     const overlay = overlayRef.current;
     if (!overlay) return;
     clearTimers();
-    overlay.classList.remove('is-covering');
+    overlay.classList.remove('is-covering', 'is-opening');
     timeline.current?.kill();
     const tl = gsap.timeline({
       onComplete: () => {
@@ -114,12 +122,48 @@ export function PageTransition() {
     pathsRef.current = Array.from(overlay.querySelectorAll('path'));
     // Longueurs mesurées une fois : le trait est « retiré » quand le décalage vaut sa longueur.
     lengths.current = pathsRef.current.map((path) => path.getTotalLength());
+    // Ouverture du site : les traits partent de l'état « écran couvert » (celui du HTML du serveur) ; sinon, de l'état « retirés ».
+    const opening = !prefersReducedMotion();
     pathsRef.current.forEach((path, index) => {
       const length = lengths.current[index] ?? 0;
       path.style.strokeDasharray = `${length}`;
-      path.style.strokeDashoffset = `${length}`;
-      path.setAttribute('stroke-width', `${TIMING.strokeRevealed}`);
+      path.style.strokeDashoffset = opening ? '0' : `${length}`;
+      path.setAttribute('stroke-width', `${opening ? TIMING.strokeCovered : TIMING.strokeRevealed}`);
     });
+    let openingFrame = 0;
+    let openingWait: number | undefined;
+    let opened = false;
+    const removeOpeningListener = () => window.removeEventListener(LOADER_EXIT_EVENT, openSite);
+    function openSite() {
+      if (opened) return;
+      opened = true;
+      removeOpeningListener();
+      window.clearTimeout(openingWait);
+      // Deux images d'attente : la page a eu le temps de peindre son premier écran derrière les traits.
+      openingFrame = window.requestAnimationFrame(() => {
+        openingFrame = window.requestAnimationFrame(reveal);
+      });
+    }
+    if (opening) {
+      busy.current = true; // aucun clic n'est intercepté pendant l'ouverture
+      overlay.style.visibility = 'visible';
+      overlay.classList.add('is-covering');
+      let storage: Storage | null = null;
+      try {
+        storage = window.sessionStorage;
+      } catch {
+        storage = null;
+      }
+      if (hasSeenIntro(storage)) {
+        openSite(); // pas de loader : actualisation ou visite suivante
+      } else {
+        window.addEventListener(LOADER_EXIT_EVENT, openSite);
+        openingWait = window.setTimeout(openSite, TIMING.openingWaitMs);
+      }
+    } else {
+      overlay.classList.remove('is-opening');
+      overlay.style.visibility = 'hidden';
+    }
 
     const onClick = (event: MouseEvent) => {
       if (busy.current || prefersReducedMotion()) return;
@@ -167,6 +211,7 @@ export function PageTransition() {
     // Retour arrière depuis le cache du navigateur : jamais d'écran recouvert.
     const onPageShow = (event: PageTransitionEvent) => {
       if (event.persisted) {
+        overlay.classList.remove('is-opening', 'is-covering');
         overlay.style.visibility = 'hidden';
         busy.current = false;
       }
@@ -177,6 +222,9 @@ export function PageTransition() {
     return () => {
       document.removeEventListener('click', onClick, true);
       window.removeEventListener('pageshow', onPageShow);
+      removeOpeningListener();
+      window.clearTimeout(openingWait);
+      window.cancelAnimationFrame(openingFrame);
       clearTimers();
       timeline.current?.kill();
     };
@@ -184,15 +232,15 @@ export function PageTransition() {
   }, [router]);
 
   return (
-    <div ref={overlayRef} className="page-transition" aria-hidden="true">
+    <div ref={overlayRef} className="page-transition is-opening" aria-hidden="true">
       <div className="page-transition__stroke page-transition__stroke--gold">
         <svg viewBox="0 0 2453 2273" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
-          <path d={PATH_ONE} strokeLinecap="round" />
+          <path d={PATH_ONE} strokeWidth={TIMING.strokeCovered} strokeLinecap="round" />
         </svg>
       </div>
       <div className="page-transition__stroke page-transition__stroke--green">
         <svg viewBox="0 0 2250 2535" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
-          <path d={PATH_TWO} strokeLinecap="round" />
+          <path d={PATH_TWO} strokeWidth={TIMING.strokeCovered} strokeLinecap="round" />
         </svg>
       </div>
     </div>

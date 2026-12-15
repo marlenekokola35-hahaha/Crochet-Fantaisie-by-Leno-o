@@ -105,3 +105,8 @@
   .cf-content { padding-left: 2rem; padding-right: 2rem; }
   .cf-rules { grid-template-columns: 1fr 1fr; }
 }
+
+/* Vidéo des pages « Sur mesure » et « Photographes » (15 déc. 2026) : pleine largeur de la colonne, d'un bord à l'autre de l'écran sur téléphone. */
+.cf-video { margin: clamp(1.5rem, 4vw, 3rem) calc(-1 * var(--gutter, 1.25rem)); }
+.cf-video__el { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #0C2014; pointer-events: none; }
+@media (min-width: 48rem) { .cf-video { margin-inline: 0; } }

@@ -96,15 +96,45 @@
     "updatedAt": "2026-12-14T07:16:00.536Z"
   },
   "video/processus-poster.webp": {
-    "hash": "0dcedcc9241d3273421fccbc9e6ed1c493aaa9011d7ae1d5e8b74758278cf314",
+    "hash": "9d083ffa4c6523f817b050b82cf182c95ad0a0bc5981d3d7ce42a82ab41fcae1",
     "publicId": "crochet-fantaisie/public/video/processus-poster",
     "resourceType": "image",
-    "updatedAt": "2026-12-14T07:16:11.789Z"
+    "updatedAt": "2026-12-15T07:34:20.642Z"
   },
   "models/crochet-vert.glb": {
     "hash": "b2539c5ab08291f28e8a37855d8e68a253648802860ada8ba55c5911c8206ded",
     "publicId": "crochet-fantaisie/public/models/crochet-vert.glb",
     "resourceType": "raw",
     "updatedAt": "2026-12-15T04:40:47.569Z"
+  },
+  "video/photographes-poster.webp": {
+    "hash": "eda1801129572cc5b8cb486f90f8b71d6a344c516c05347548f4d4f1f9927db1",
+    "publicId": "crochet-fantaisie/public/video/photographes-poster",
+    "resourceType": "image",
+    "updatedAt": "2026-12-15T07:33:12.727Z"
+  },
+  "video/photographes.webm": {
+    "hash": "0a653fa3d0dc66ccd72f99b49461f42ff99abb38de5a1f4f323f03dae187b0c1",
+    "publicId": "crochet-fantaisie/public/video/photographes",
+    "resourceType": "video",
+    "updatedAt": "2026-12-15T07:34:17.586Z"
+  },
+  "video/processus.webm": {
+    "hash": "7a2fe608d18f8ddc06740354e115adf1b1db0c5a5286c4310806d668fdf54d4c",
+    "publicId": "crochet-fantaisie/public/video/processus",
+    "resourceType": "video",
+    "updatedAt": "2026-12-15T07:35:28.347Z"
+  },
+  "video/sur-mesure-poster.webp": {
+    "hash": "0867f6916f47e2352abdc525d526e80ec437fc9e3a1beb85a85060998719b68b",
+    "publicId": "crochet-fantaisie/public/video/sur-mesure-poster",
+    "resourceType": "image",
+    "updatedAt": "2026-12-15T07:35:29.317Z"
+  },
+  "video/sur-mesure.webm": {
+    "hash": "374a231f85f8fd4ac7295cd95a472eea8ad93a4467fd1c6b37814515f00bd2f1",
+    "publicId": "crochet-fantaisie/public/video/sur-mesure",
+    "resourceType": "video",
+    "updatedAt": "2026-12-15T07:36:40.616Z"
   }
 }

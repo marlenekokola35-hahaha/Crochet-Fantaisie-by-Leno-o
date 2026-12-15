@@ -1,0 +1,44 @@
+v0.38 (15 déc. 2026) — transition d'ouverture du site après le loader (aussi à l'actualisation) ; trois vidéos WebM lues depuis Cloudinary.
+CUMULATIF : ce zip contient aussi tout le v0.37 (WhatsApp retiré, page À propos). Aucune migration, rien à installer.
+
+À FAIRE APRÈS AVOIR COPIÉ LES FICHIERS
+1) npm run media:sync        (envoie les 3 vidéos WebM et leurs 3 affiches sur Cloudinary)
+2) supprimer à la main : src/components/shop/WhatsappFloat.tsx   (v0.37)
+Tant que l'envoi n'est pas fait, le site lit les vidéos sur ses propres fichiers (repli automatique) : rien ne casse.
+
+TRANSITION D'OUVERTURE
+- Les deux traits (or, vert) couvrent l'écran dès le HTML du serveur, puis se retirent pour ouvrir le site.
+- Première visite de la session : le loader passe devant, monte, et les traits se retirent derrière lui (événement cf:loader-exit, 0,3 s avant la fin du rideau).
+- Actualisation et visites suivantes : pas de loader, les traits se retirent dès que la page est affichée.
+- « Réduire les animations » : aucune ouverture. Sans JavaScript : le calque disparaît seul (6 s, ou 14 s avec le loader).
+- Réglages : TIMING dans PageTransition.tsx (durée 1,65 s, filet openingWaitMs) ; filets de sécurité dans ui.css.
+
+VIDÉOS (WebM VP9, 1280 × 720, 24 i/s, sans son, 1,2 à 1,4 Mo chacune, muettes et en boucle)
+- Vidéo 1 → Processus (accueil), remplace l'ancienne : public/video/processus.webm
+- Vidéo 2 → page Sur mesure, entre l'introduction et « Une robe sur mesure pour la louer » : public/video/sur-mesure.webm
+  (les 2 premières secondes, qui avaient des bandes noires en haut et en bas, sont coupées)
+- Vidéo 3 → page Photographes, entre « Mariage, portrait… » et « À l'heure ou à la demi-journée » : public/video/photographes.webm
+- Lecture : composant LoopVideo (WebM demandé à Cloudinary en f_webm, repli sur le site) ; elle ne joue que lorsqu'elle est à l'écran.
+
+NOUVEAUX
+public/video/processus.webm
+public/video/processus-poster.webp
+public/video/sur-mesure.webm
+public/video/sur-mesure-poster.webp
+public/video/photographes.webm
+public/video/photographes-poster.webp
+src/components/shop/LoopVideo.tsx
+tests/unit/home-opening-videos.test.tsx
+MANIFESTE-v0.38.txt
+
+MODIFIÉS
+src/components/shop/PageTransition.tsx
+src/components/shop/FirstLoadLoader.tsx
+src/lib/shop/loader.ts
+src/app/(boutique)/layout.tsx
+src/styles/ui.css
+src/styles/content-pages.css
+src/components/landing/ProcessVideo.tsx
+src/components/content/ContentParts.tsx
+src/components/content/ContentViews.tsx
+tests/unit/page-transition.test.ts

@@ -5,6 +5,7 @@ import type { HowStep, RuleItem } from '@/content/how-it-works';
 import { jsonLdScript } from '@/lib/seo/content-json-ld';
 import '@/styles/content-pages.css';
 import { LegalHeader } from '@/components/shop/LegalHeader';
+import { LoopVideo } from '@/components/shop/LoopVideo';
 import { SwashTitle } from '@/components/shop/SwashText';
 
 // Briques des pages de contenu (étape 8). Du HTML simple, sans JavaScript côté navigateur : les réponses de la FAQ sont des <details> natifs,
@@ -38,6 +39,15 @@ export function ContentSection({ title, children }: { title: string; children: R
       <h2><SwashTitle text={title} /></h2>
       {children}
     </section>
+  );
+}
+
+/** Vidéo d'une page de contenu (15 déc. 2026) : WebM lu depuis Cloudinary, muette et en boucle, d'un bord à l'autre sur téléphone. Styles : `content-pages.css`. */
+export function ContentVideo({ name }: { name: 'sur-mesure' | 'photographes' }) {
+  return (
+    <div className="cf-video">
+      <LoopVideo src={`/video/${name}.webm`} poster={`/video/${name}-poster.webp`} className="cf-video__el" />
+    </div>
   );
 }
 

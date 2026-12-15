@@ -20,6 +20,9 @@ export const LOADER_ROTATIONS = [7.5, -2.5, -10, 12.5, -5, 5] as const;
 /** Photos des cartes (600 × 800, WebP), de la plus basse à la plus haute. Entre une carte or (dessous) et la carte du logo (dessus). */
 export const LOADER_PHOTOS = ['/loader/modele-1.webp', '/loader/modele-2.webp', '/loader/modele-3.webp'] as const;
 
+/** Événement lancé par le loader quand il commence à quitter l'écran : la transition d'ouverture (PageTransition) se retire à ce moment-là. */
+export const LOADER_EXIT_EVENT = 'cf:loader-exit';
+
 /** Découpe un nom en mots puis en lettres : un mot ne se coupe jamais au milieu quand le titre passe à la ligne. */
 export function splitTitle(title: string): string[][] {
   return title
