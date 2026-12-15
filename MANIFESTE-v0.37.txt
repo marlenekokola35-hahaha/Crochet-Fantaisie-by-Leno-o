@@ -1,0 +1,24 @@
+v0.37 (15 déc. 2026) — bouton WhatsApp flottant retiré partout ; page « À propos » : N calligraphié, photos épinglées, crochet 3D en fond.
+Aucune migration. Rien à installer.
+
+- Bouton WhatsApp flottant : retiré de tout le site (les autres liens WhatsApp restent).
+  À SUPPRIMER à la main : src/components/shop/WhatsappFloat.tsx
+- Titre « Leno'o » : le N est en calligraphie.
+- Photos épinglées (≥ 48 rem) : Passion (fondatrice) à droite, Vision à gauche, Matière à droite. Téléphone : rien d'épinglé.
+- Fond : crochet 3D qui tournoie avec le défilement (2 tours), rose remplacé par un vert clair, opacité 42 %.
+  Réglages : TURNS dans CrochetBackdrop.tsx, opacity dans a-propos.css.
+
+NOUVEAUX
+public/models/crochet-vert.glb
+src/components/about/CrochetBackdrop.tsx
+src/styles/a-propos.css
+tests/unit/a-propos.test.tsx
+MANIFESTE-v0.37.txt
+
+MODIFIÉS
+src/app/(boutique)/a-propos/page.tsx
+src/content/about.ts
+src/components/shop/LegalHeader.tsx
+src/components/shop/Footer.tsx
+src/styles/uniforme.css
+tests/unit/home-scroll-pin.test.tsx

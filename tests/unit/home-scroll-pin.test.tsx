@@ -9,14 +9,12 @@ import { LenooCta } from '@/components/landing/LenooCta';
 import { ProcessusBlock } from '@/components/landing/ProcessusBlock';
 import { PREVIEW_OFFSET, previewCenter } from '@/components/landing/MomentsList';
 import { CustomTeaser, PhotographersTeaser } from '@/components/landing/StudioTeasers';
-import { WhatsappFloat } from '@/components/shop/WhatsappFloat';
 import { siteRulesFrom } from '@/content/site-rules';
 import { COLLECTIONS_SECTION } from '@/content/purchase';
 import { HOME_CUSTOM, HOME_FAQ, HOME_PHOTOGRAPHERS } from '@/content/home';
 import { RENTAL_SETTINGS_DEFAULTS } from '@/lib/rental/desk/settings';
 
-let pathname: string | null = '/';
-vi.mock('next/navigation', () => ({ usePathname: () => pathname }));
+vi.mock('next/navigation', () => ({ usePathname: () => '/' }));
 vi.mock('next/link', () => ({
   default: ({ href, children, ...rest }: { href: string; children: React.ReactNode } & Record<string, unknown>) => (
     <a href={href} {...(rest as object)}>
@@ -27,14 +25,10 @@ vi.mock('next/link', () => ({
 
 const style = (file: string) => readFileSync(path.join(process.cwd(), 'src/styles', file), 'utf8');
 
-describe('accueil 14 déc. : bouton WhatsApp flottant', () => {
-  it('absent de la page d’accueil, présent sur les autres pages', () => {
-    pathname = '/';
-    expect(renderToStaticMarkup(<WhatsappFloat href="https://wa.me/2250700000000" />)).toBe('');
-    pathname = '/faq';
-    const html = renderToStaticMarkup(<WhatsappFloat href="https://wa.me/2250700000000" />);
-    expect(html).toContain('class="wa-float"');
-    expect(html).toContain('href="https://wa.me/2250700000000"');
+describe('15 déc. : plus de bouton WhatsApp flottant', () => {
+  it('ni dans le pied de page ni dans les styles', () => {
+    expect(readFileSync(path.join(process.cwd(), 'src/components/shop/Footer.tsx'), 'utf8')).not.toMatch(/WhatsappFloat|wa-float/);
+    expect(style('uniforme.css')).not.toContain('wa-float');
   });
 });
 

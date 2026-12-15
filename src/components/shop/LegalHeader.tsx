@@ -1,3 +1,5 @@
+import { SwashText } from '@/components/shop/SwashText';
+import { plainSwash } from '@/lib/shop/swash';
 import { splitLegalTitle } from '@/lib/shop/legal-title';
 
 /**
@@ -9,14 +11,14 @@ export function LegalHeader({ kicker, title, intro, notice }: { kicker?: string;
   return (
     <header className="legal-hero">
       {kicker && <p className="legal-hero__kicker">{kicker}</p>}
-      <h1 className="legal-hero__title" aria-label={title}>
+      <h1 className="legal-hero__title" aria-label={plainSwash(title)}>
         {splitLegalTitle(title).map((part, index) =>
           part.accent ? (
             <span key={index} className="legal-hero__accent">
               {part.text}
             </span>
           ) : (
-            part.text
+            <SwashText key={index} text={part.text} />
           ),
         )}
       </h1>

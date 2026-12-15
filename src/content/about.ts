@@ -2,6 +2,8 @@
 // Titres de section : un mot (mise en page éditoriale). Les « croquis de Famich » sont INTERNES : jamais cités sur le site.
 export const ABOUT = {
   pageTitle: 'Leno’o',
+  /** Le même titre, avec le N en calligraphie (accolades : voir SwashText). */
+  pageTitleSwash: 'Le{n}o’o',
   pageTag: '(À propos de Crochet Fantaisie by Leno’o)',
   tagline: 'Chaque maille raconte une histoire.',
   sections: [
@@ -13,6 +15,8 @@ export const ABOUT = {
         'Au fil du temps, Leno’o apprend, expérimente et laisse son imagination donner naissance à des créations toujours plus originales. Du premier dessin aux dernières finitions, elle développe seule son savoir-faire et façonne progressivement son propre univers créatif.',
         'C’est ainsi qu’est née Crochet Fantaisie by Leno’o : une marque portée par la passion du fait main, l’envie de créer et la volonté de faire du crochet une véritable expression artistique.',
       ],
+      figure: { src: '/brand/lenoo-portrait.webp', alt: 'Portrait de Leno’o' },
+      side: 'droite',
     },
     {
       id: 'vision',
@@ -24,6 +28,7 @@ export const ABOUT = {
         'Mariage, anniversaire, cérémonie, gala ou shooting : chaque occasion devient une invitation à porter une création qui exprime une personnalité et laisse un souvenir.',
       ],
       figure: { src: '/video/robe-fin.jpg', alt: 'Robe verte en crochet, ornée de perles et de franges, présentée sur un mannequin.' },
+      side: 'gauche',
     },
     {
       id: 'matiere',
@@ -35,6 +40,7 @@ export const ABOUT = {
         'Parce que la beauté réside aussi dans le travail que l’on ne voit pas immédiatement, Leno’o accorde une attention particulière à la confection artisanale et à la qualité de ses réalisations.',
       ],
       figure: { src: '/video/robe-maille.jpg', alt: 'Mains en train de crocheter un fil vert, un croquis de robe posé à côté.' },
+      side: 'droite',
     },
   ],
   closing: {

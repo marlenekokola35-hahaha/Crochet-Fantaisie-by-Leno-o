@@ -1,0 +1,25 @@
+/* Page « À propos » (15 déc. 2026) : crochet 3D en fond et photos épinglées en alternance (droite, gauche, droite). */
+
+.apropos { position: relative; isolation: isolate; }
+.apropos__bg { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+/* Opacité basse : le vert clair du manche se fond dans le vert du site et le texte blanc reste lisible. */
+.apropos__canvas { position: sticky; top: 0; display: block; width: 100%; height: 100vh; height: 100svh; opacity: 0.42; }
+
+.apropos__photo img { aspect-ratio: 9 / 16; object-fit: cover; }
+
+/* Ordinateur et tablette : la photo reste sous l'en-tête pendant que le texte de sa section défile. Téléphone : rien d'épinglé. */
+@media (min-width: 48rem) {
+  .apropos__section { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, min(40%, 22.5rem)); column-gap: clamp(2rem, 5vw, 4.5rem); align-items: start; }
+  .apropos__section--gauche { grid-template-columns: minmax(0, min(40%, 22.5rem)) minmax(0, 1fr); }
+  .apropos__text { grid-column: 1; grid-row: 1; }
+  .apropos__section--gauche .apropos__text { grid-column: 2; }
+  .apropos__beat { display: flex; flex-direction: column; justify-content: center; min-height: max(14rem, 46svh); }
+  .apropos__beat:first-child { justify-content: flex-start; }
+
+  html:has(.site-header) .apropos figure.apropos__photo {
+    grid-column: 2; grid-row: 1; justify-self: end; position: sticky; top: calc(var(--header-h, 72px) + 2rem); margin: 0; max-width: 100%;
+  }
+  html:has(.site-header) .apropos .apropos__section--gauche figure.apropos__photo { grid-column: 1; justify-self: start; }
+  /* La photo tient toujours entière sous l'en-tête, même sur un petit écran de portable. */
+  html:has(.site-header) .apropos figure.apropos__photo img { width: auto; max-width: 100%; height: min(40rem, calc(100svh - var(--header-h, 72px) - 4rem)); }
+}

@@ -53,4 +53,3 @@ html:has(.site-header) .cf-list li::marker { color: #c5a15b; }
 .voices-wall ul { display: grid; grid-auto-flow: column; grid-auto-columns: min(78%, 20rem); gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; padding: 1rem 0; margin: 0; list-style: none; }
 .voices-wall li { scroll-snap-align: start; }
 .voices-wall img { display: block; width: 100%; height: auto; border-radius: 1rem; }
-.wa-float { position: fixed; right: 1rem; bottom: calc(1rem + env(safe-area-inset-bottom, 0px)); z-index: 40; display: inline-flex; align-items: center; min-height: 3rem; padding: 0 1.25rem; border-radius: 999px; background: #c5a15b; color: #0c2014; font: 600 .875rem var(--font-body); text-decoration: none; }
