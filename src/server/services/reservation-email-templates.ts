@@ -4,6 +4,7 @@ import { RESERVATION_STATUS_LABELS } from '@/lib/rental/desk/labels';
 import { formatDay, formatHour } from '@/lib/rental/format';
 import type { ReservationEmailType } from '@/lib/rental/reservation-emails';
 import { escapeHtml, toSubject, type EmailContent } from '@/server/services/email-templates';
+import { EMERALD, GOLD, INK, IVORY, MUTED, RULE, SANS, SERIF, button, heading, layout, link, note, paragraph, rows, safeUrl } from '@/server/services/email-kit';
 
 // Gabarits des e-mails de la location (lot C). Fonctions PURES.
 // - Tout ce que la cliente a saisi (nom, adresse, occasion, note) est ÉCHAPPÉ.
@@ -14,14 +15,7 @@ import { escapeHtml, toSubject, type EmailContent } from '@/server/services/emai
 // - La position GPS n'apparaît jamais dans un e-mail (donnée personnelle) : on dit seulement si elle a été donnée.
 // - La caution se remet en main propre à la livraison et se rend au retour (décision du 7 déc. 2026) : aucune échéance de caution ici.
 
-const EMERALD = '#0C2014';
-const GOLD = '#C5A15B';
-const IVORY = '#F8F5EF';
-const INK = '#2B3A33';
-const MUTED = '#55605A';
-const RULE = '#E4DDD0';
-const SERIF = "Georgia,'Times New Roman',serif";
-const SANS = 'Arial,Helvetica,sans-serif';
+
 
 export interface ReservationEmailLine {
   name: string;
@@ -90,35 +84,6 @@ export interface OnlinePaymentInfo {
 const when = (date: Date) => `${formatDay(date)} à ${formatHour(date)}`;
 const firstName = (fullName: string) => fullName.trim().split(/\s+/)[0] ?? fullName;
 
-/** Seuls les liens http(s) passent dans un e-mail. */
-const safeUrl = (value: string | null): string | null => (value && /^https?:\/\//i.test(value) ? value : null);
-
-const paragraph = (html: string) => `<p style="margin:0 0 14px;font-size:15px;line-height:1.55;color:${INK};">${html}</p>`;
-const note = (html: string) => `<p style="margin:0 0 12px;font-size:13px;line-height:1.5;color:${MUTED};">${html}</p>`;
-const heading = (text: string) => `<h2 style="margin:22px 0 8px;font-family:${SERIF};font-size:17px;font-weight:normal;color:${EMERALD};">${escapeHtml(text)}</h2>`;
-
-const button = (href: string | null, label: string): string => {
-  const url = safeUrl(href);
-  if (!url) return '';
-  return `<p style="margin:20px 0;"><a href="${escapeHtml(url)}" style="display:inline-block;background:${EMERALD};color:${IVORY};text-decoration:none;font-weight:bold;font-size:15px;padding:12px 22px;border-radius:6px;">${escapeHtml(label)}</a></p>`;
-};
-
-const link = (href: string | null, label: string): string => {
-  const url = safeUrl(href);
-  return url ? `<a href="${escapeHtml(url)}" style="color:${EMERALD};text-decoration:underline;">${escapeHtml(label)}</a>` : escapeHtml(label);
-};
-
-/** Tableau « libellé / valeur » ; les valeurs sont échappées ici. */
-function rows(entries: Array<[string, string]>): string {
-  const body = entries
-    .map(
-      ([label, value]) =>
-        `<tr><td style="padding:6px 12px 6px 0;vertical-align:top;font-size:14px;color:${MUTED};white-space:nowrap;">${escapeHtml(label)}</td><td style="padding:6px 0;vertical-align:top;font-size:14px;color:${INK};">${escapeHtml(value).replace(/\n/g, '<br>')}</td></tr>`,
-    )
-    .join('');
-  return `<table role="presentation" cellpadding="0" cellspacing="0" style="border-collapse:collapse;width:100%;">${body}</table>`;
-}
-
 const textRows = (entries: Array<[string, string]>) => entries.map(([label, value]) => `${label} : ${value.replace(/\n/g, ', ')}`).join('\n');
 
 const dressLabel = (line: ReservationEmailLine) => [line.name, line.size ? `taille ${line.size}` : null, line.reference ? `réf. ${line.reference}` : null].filter(Boolean).join(' · ');
@@ -149,22 +114,6 @@ function contactLine(data: ReservationEmailData): { html: string; text: string }
   const parts = [whatsapp ? `écrivez-nous sur ${link(whatsapp, 'WhatsApp')}` : 'écrivez-nous sur WhatsApp', data.canReply ? 'ou répondez simplement à cet e-mail' : null].filter(Boolean);
   const textParts = [whatsapp ? `écrivez-nous sur WhatsApp (${whatsapp})` : 'écrivez-nous sur WhatsApp', data.canReply ? 'ou répondez simplement à cet e-mail' : null].filter(Boolean);
   return { html: note(`Une question ? ${parts.join(' ')}, en rappelant la référence ${escapeHtml(data.reference)}.`), text: `Une question ? ${textParts.join(' ')}, en rappelant la référence ${data.reference}.` };
-}
-
-function layout(input: { storeName: string; title: string; preheader: string; body: string; footer: string }): string {
-  return `<!doctype html>
-<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><title>${escapeHtml(input.title)}</title></head>
-<body style="margin:0;padding:0;background:${IVORY};">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0;">${escapeHtml(input.preheader)}</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${IVORY};"><tr><td align="center" style="padding:24px 12px;">
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#FFFFFF;border:1px solid ${RULE};border-radius:12px;overflow:hidden;">
-<tr><td style="background:${EMERALD};border-bottom:3px solid ${GOLD};padding:18px 24px;"><p style="margin:0;font-family:${SERIF};font-size:20px;color:${IVORY};">${escapeHtml(input.storeName)}</p></td></tr>
-<tr><td style="padding:24px;font-family:${SANS};color:${INK};">
-<h1 style="margin:0 0 16px;font-family:${SERIF};font-size:23px;line-height:1.3;font-weight:normal;color:${EMERALD};">${escapeHtml(input.title)}</h1>
-${input.body}
-</td></tr>
-<tr><td style="padding:14px 24px;border-top:1px solid ${RULE};font-family:${SANS};font-size:12px;line-height:1.5;color:${MUTED};">${input.footer}</td></tr>
-</table></td></tr></table></body></html>`;
 }
 
 function compose(data: ReservationEmailData, parts: { subject: string; title: string; preheader: string; html: string; text: string[]; footer?: string }): EmailContent {

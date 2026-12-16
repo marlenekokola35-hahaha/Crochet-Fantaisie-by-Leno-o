@@ -1,6 +1,8 @@
 // Contrat des routes /api/v1/admin côté navigateur : un composant appelle `adminApi.*`, jamais une URL.
 import { deleteJson, postJson, putJson } from '@/lib/api-client';
 import { ADMIN_ORDERS_API_PATH } from '@/lib/constants/admin-orders';
+import { ADMIN_MESSAGES_API_PATH } from '@/lib/constants/messages';
+import type { MessageActionPayload } from '@/lib/validation/message-admin.schema';
 import { ADMIN_BLOCKS_API_PATH, ADMIN_CREATIONS_API_PATH, ADMIN_PAYMENT_NUMBERS_API_PATH, ADMIN_RENTAL_SETTINGS_API_PATH, ADMIN_RESERVATIONS_API_PATH } from '@/lib/constants/reservation-admin';
 import { MONITORING_REFRESH_API_PATH } from '@/lib/constants/service-limits';
 import type { TestimonialCreateInput, TestimonialUpdateInput } from '@/lib/validation/testimonial.schema';
@@ -125,6 +127,10 @@ export const adminApi = {
     act: (id: string, action: ReservationActionPayload) => postJson<ReservationActionResult>(`${ADMIN_RESERVATIONS_API_PATH}/${encodeURIComponent(id)}/actions`, action),
     /** Relance un e-mail abandonné de la réservation (lot C). */
     resendEmail: (id: string, emailId: string) => postJson<{ queued: true }>(`${ADMIN_RESERVATIONS_API_PATH}/${encodeURIComponent(id)}/emails/${encodeURIComponent(emailId)}/resend`),
+  },
+  // Messages des clientes (écran /admin/messages).
+  messages: {
+    act: (id: string, action: MessageActionPayload) => postJson<Record<string, never>>(`${ADMIN_MESSAGES_API_PATH}/${encodeURIComponent(id)}`, action),
   },
   // Blocages manuels d'un exemplaire (écran /admin/calendrier).
   blocks: {

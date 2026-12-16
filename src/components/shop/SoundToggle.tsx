@@ -3,11 +3,12 @@
 import gsap from 'gsap';
 import { useEffect, useRef, useState } from 'react';
 import { cld } from '@/lib/cloudinary-static';
+import { SOUND_STORAGE_KEY, announceSoundChange } from '@/lib/shop/sound';
 
 /** Chemin local du son (public/audio) : lu depuis Cloudinary une fois `npm run media:sync` fait, sinon depuis le site lui-même. */
 const SRC = '/audio/ambiance-glamour.mp3';
-/** Mémoire du choix du visiteur : « on » ou « off ». */
-const KEY = 'cf-sound';
+/** Mémoire du choix du visiteur : « on » ou « off » (partagée avec les petits sons de l'interface, voir lib/shop/sound.ts). */
+const KEY = SOUND_STORAGE_KEY;
 /** Volume de fond (le fichier est déjà masterisé doux, ≈ -22 LUFS). Ignoré par iPhone et iPad, qui imposent le volume de l'appareil. */
 const VOLUME = 0.75;
 const FADE_IN = 2.4;
@@ -96,6 +97,7 @@ export function SoundToggle() {
     wantedRef.current = next;
     setWanted(next);
     write(next ? 'on' : 'off');
+    announceSoundChange(next); // les petits sons (boutons, accordéons) suivent le même choix
     if (next) void start();
     else stop();
   };
@@ -144,6 +146,7 @@ export function SoundToggle() {
       type="button"
       className={`sound-toggle${wanted ? ' is-on' : ''}${playing ? ' is-playing' : ''}${hint && !wanted ? ' is-hint' : ''}`}
       aria-pressed={wanted}
+      data-no-ui-sound
       aria-label={label}
       onClick={() => choose(!wanted)}
     >

@@ -112,6 +112,12 @@ const ICONS: Record<string, ReactNode> = {
       <path d="m4 7.5 8 5.8 8-5.8" />
     </svg>
   ),
+  messages: (
+    <svg {...ICON_PROPS}>
+      <path d="M4.5 5.5h15a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H12l-4.5 3.5V17h-3a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1Z" />
+      <path d="M8 10h8M8 13h5" />
+    </svg>
+  ),
   categories: (
     <svg {...ICON_PROPS}>
       <path d="m12 3.5 8.5 4.6-8.5 4.6-8.5-4.6L12 3.5Z" />
@@ -131,6 +137,8 @@ const ITEMS = [
   { href: '/admin/creations', label: 'Créations', short: 'Créations', exact: false, icon: 'creations', ownerOnly: false, salesOnly: false, group: 'Location' },
   // Catalogue de location : les robes et leurs exemplaires (CDC §7.1).
   { href: '/admin/robes', label: 'Robes', short: 'Robes', exact: false, icon: 'products', ownerOnly: false, salesOnly: false, group: 'Location' },
+  // Échanges : les messages des clientes (la pastille du menu compte ceux qui sont « Nouveau »).
+  { href: '/admin/messages', label: 'Messages', short: 'Messages', exact: false, icon: 'messages', ownerOnly: false, salesOnly: false, group: 'Échanges' },
   // Vente en ligne de la boutique d'origine : code conservé pour la V2 (D-03), entrées masquées tant que NEXT_PUBLIC_SALES_ENABLED n'est pas à 1.
   { href: '/admin/commandes', label: 'Commandes', short: 'Commandes', exact: false, icon: 'orders', ownerOnly: false, salesOnly: true, group: 'Ventes' },
   { href: '/admin/clients', label: 'Clients', short: 'Clients', exact: false, icon: 'customers', ownerOnly: false, salesOnly: false, group: 'Ventes' },
@@ -143,7 +151,7 @@ const ITEMS = [
   { href: '/admin/videos', label: 'Vidéos', short: 'Vidéos', exact: false, icon: 'videos', ownerOnly: false, salesOnly: false, group: 'Boutique' },
   // Abonnées à la newsletter (lot F) : adresses e-mail, donc réservé à la propriétaire.
   { href: '/admin/newsletter', label: 'Newsletter', short: 'Lettre', exact: false, icon: 'newsletter', ownerOnly: true, salesOnly: false, group: 'Boutique' },
-  { href: '/admin/temoignages', label: 'Témoignages', short: 'Avis', exact: false, icon: 'newsletter', ownerOnly: false, salesOnly: false, group: 'Boutique' },
+  { href: '/admin/temoignages', label: 'Témoignages', short: 'Captures', exact: false, icon: 'newsletter', ownerOnly: false, salesOnly: false, group: 'Boutique' },
   { href: '/admin/promotions', label: 'Promotions', short: 'Promos', exact: false, icon: 'newsletter', ownerOnly: true, salesOnly: false, group: 'Boutique' },
   { href: '/admin/livraison', label: 'Livraison', short: 'Livraison', exact: false, icon: 'delivery', ownerOnly: true, salesOnly: false, group: 'Boutique' },
   { href: '/admin/parametres', label: 'Paramètres', short: 'Réglages', exact: false, icon: 'settings', ownerOnly: true, salesOnly: false, group: 'Boutique' },
@@ -153,12 +161,26 @@ const ITEMS = [
   { href: '/admin/infrastructure', label: 'Infrastructure', short: 'Infra', exact: false, icon: 'infrastructure', ownerOnly: true, salesOnly: false, group: 'Boutique' },
 ] as const;
 
-export function AdminNav({ variant = 'side', isOwner = false }: { variant?: Variant; isOwner?: boolean }) {
+/** Pastille de comptage : le nombre est écrit (jamais la couleur seule) et annoncé aux lecteurs d'écran par le texte caché qui suit. */
+function Badge({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <>
+      <span className="admin-nav-badge" aria-hidden="true">
+        {count > 99 ? '99+' : count}
+      </span>
+      <span className="visually-hidden"> ({count} à lire)</span>
+    </>
+  );
+}
+
+export function AdminNav({ variant = 'side', isOwner = false, badges = {} }: { variant?: Variant; isOwner?: boolean; /** Nombre à afficher en pastille, par adresse d'entrée (ex. `/admin/messages`). */ badges?: Record<string, number> }) {
   const pathname = usePathname();
   const items = ITEMS.filter((item) => (isOwner || !item.ownerOnly) && (SALES_ENABLED || !item.salesOnly));
   const [open, setOpen] = useState<string | null>(null);
   useEffect(() => setOpen(null), [pathname]);
   const current = (item: (typeof items)[number]) => (item.exact ? pathname === item.href : pathname.startsWith(item.href));
+  const badgeOf = (item: (typeof items)[number]) => badges[item.href] ?? 0;
 
   // Téléphone (repris de Meëra) : un onglet par groupe ; un appui ouvre ses écrans au-dessus, un second les referme.
   if (variant === 'tabs') {
@@ -172,6 +194,7 @@ export function AdminNav({ variant = 'side', isOwner = false }: { variant?: Vari
                 <Link href={item.href} aria-current={current(item) ? 'page' : undefined} onClick={() => setOpen(null)}>
                   {ICONS[item.icon]}
                   <span>{item.label}</span>
+                  <Badge count={badgeOf(item)} />
                 </Link>
               </li>
             ))}
@@ -183,6 +206,7 @@ export function AdminNav({ variant = 'side', isOwner = false }: { variant?: Vari
               <button type="button" aria-expanded={open === group} aria-controls={`onglet-${i}`} data-current={items.some((item) => item.group === group && current(item))} onClick={() => setOpen(open === group ? null : group)}>
                 {ICONS[items.find((item) => item.group === group)!.icon]}
                 {group}
+                <Badge count={items.filter((item) => item.group === group).reduce((sum, item) => sum + badgeOf(item), 0)} />
               </button>
             </li>
           ))}
@@ -205,9 +229,14 @@ export function AdminNav({ variant = 'side', isOwner = false }: { variant?: Vari
                 </span>
               )}
               {/* Sur petit écran la barre du bas n'affiche que les icônes : le nom complet reste lu et visible au survol. */}
-              <Link href={item.href} aria-current={isCurrent ? 'page' : undefined} aria-label={item.label} title={item.label}>
+              <Link href={item.href} aria-current={isCurrent ? 'page' : undefined} aria-label={badgeOf(item) > 0 ? `${item.label} (${badgeOf(item)} à lire)` : item.label} title={item.label}>
                 {ICONS[item.icon]}
                 <span>{item.label}</span>
+                {badgeOf(item) > 0 && (
+                  <span className="admin-nav-badge" aria-hidden="true">
+                    {badgeOf(item) > 99 ? '99+' : badgeOf(item)}
+                  </span>
+                )}
               </Link>
             </li>
           );

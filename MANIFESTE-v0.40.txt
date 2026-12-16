@@ -1,0 +1,79 @@
+v0.40 (15 déc. 2026) — chantier « communication », livraison 1 : messages des clientes enregistrés + onglet Messages avec pastille, e-mails vers la vendeuse sur un kit commun, petits sons de boutons et accordéons, ouverture des accordéons au survol de la souris.
+CUMULATIF : ce zip contient tout le projet, y compris le v0.37, le v0.38 et le v0.39 (musique d'ambiance + barres de défilement dorées). Plan complet : docs/PLAN-COMMUNICATION.md.
+
+À FAIRE APRÈS AVOIR COPIÉ LES FICHIERS
+1) npx prisma migrate deploy        (nouvelle migration 20261215120000_contact_messages : table ContactMessage + valeur d'e-mail CONTACT_MESSAGE_SELLER)
+   puis npx prisma generate
+2) vérifier l'envoi (le fichier d'état note qu'il n'a jamais été essayé en vrai) : RESEND_API_KEY, EMAIL_FROM (domaine vérifié chez Resend), NEXT_PUBLIC_SITE_URL, et l'adresse « E-mail qui reçoit les alertes » dans Réglages. Puis envoyer un message par le formulaire de l'accueil.
+3) (si pas déjà fait pour la v0.39) npm run media:sync
+
+CE QUI CHANGE POUR LEUNO'O
+- Un message écrit par le formulaire de contact est maintenant ENREGISTRÉ : onglet « Messages » du menu de l'administration (groupe « Échanges »), avec une pastille qui compte les messages pas encore ouverts. Ouvrir un message le passe en « Lu » ; « Marquer traité » une fois la cliente recontactée ; note interne ; boutons « Répondre sur WhatsApp » (réponse déjà écrite) et « Répondre par e-mail ».
+- Même si Resend est en panne, ou si la limite de 25 e-mails par jour est atteinte, le message n'est plus perdu : il est dans l'onglet Messages. (Avant : message perdu, ou cliente renvoyée vers WhatsApp.)
+- L'e-mail d'alerte reçu a la charte des e-mails de réservation (bandeau vert, filet or), avec les boutons « Ouvrir dans l'admin » et « Écrire sur WhatsApp ».
+- L'entrée « Témoignages » du menu téléphone s'appelle « Captures » (le mot « Avis » est gardé pour les retours des clientes, livraison suivante).
+- Conservation : les coordonnées d'un message sont effacées 90 jours après « Traité » et au plus 12 mois après réception (propositions 🟡 à valider avec les textes légaux ; la politique de confidentialité et la page cookies sont mises à jour).
+
+SONS ET ACCORDÉONS (site public)
+- Quand le visiteur a activé le son (même bouton que la musique) : un tintement de cristal sur TOUS les boutons ; une petite phrase qui monte à l'ouverture d'un accordéon, une note qui retombe à sa fermeture ; un accord de bienvenue à l'activation. Son coupé = silence total. Rien ne sonne avant un geste du visiteur.
+- Les accordéons des questions fréquentes s'ouvrent au survol de la souris (écran avec souris seulement ; au doigt et au clavier rien ne change) : après 200 ms de survol, seulement si la souris bouge vraiment, un seul ouvert à la fois, refermé 450 ms après le départ de la souris. Un clic sur un accordéon ouvert par le survol le GARDE ouvert ; le clic suivant le ferme. Les accordéons s'ouvrent au survol même sans le son.
+- Pas de son au survol des boutons (seulement au clic).
+- Réglages : src/lib/sound/ui-plan.ts (notes, volumes), src/lib/shop/hover-accordion.ts (délais). Un accordéon peut refuser le survol avec l'attribut data-no-hover ; un bouton peut refuser le tintement avec data-no-ui-sound.
+
+FUSION AVEC LE v0.39
+- Pris tels quels : SoundToggle.tsx (deux lignes ajoutées : le choix est annoncé aux petits sons, et le bouton ne tinte pas lui-même), sound.css, scrollbars.css, shop.css, (boutique)/layout.tsx (deux composants ajoutés).
+- Le v0.39 et ce chantier avaient chacun écrit un scrollbars.css : celui du v0.39 est gardé pour le site public ; ma version pour l'administration (fond ivoire, pouce vert) est à la fin de admin.css.
+- Supprimé : src/components/shop/WhatsappFloat.tsx (v0.37, plus utilisé).
+
+NOUVEAUX
+prisma/migrations/20261215120000_contact_messages/migration.sql
+docs/PLAN-COMMUNICATION.md
+src/lib/constants/messages.ts
+src/lib/validation/message-admin.schema.ts
+src/lib/shop/sound.ts
+src/lib/shop/hover-accordion.ts
+src/lib/sound/ui-plan.ts
+src/lib/sound/ui-engine.ts
+src/server/services/email-kit.ts
+src/server/services/contact-messages.service.ts
+src/app/admin/(protege)/messages/page.tsx
+src/app/admin/(protege)/messages/[id]/page.tsx
+src/app/api/v1/admin/messages/[id]/route.ts
+src/components/admin/MessageActions.tsx
+src/components/admin/MessageOpener.tsx
+src/components/shop/UiSounds.tsx
+src/components/shop/HoverAccordions.tsx
+tests/unit/contact-messages.service.test.ts
+tests/unit/notifications.message.test.ts
+tests/unit/messages-admin.route.test.ts
+tests/unit/admin-nav.badge.test.tsx
+tests/unit/ui-sound-plan.test.ts
+tests/unit/hover-accordion.test.ts
+tests/unit/ui-sounds-wiring.test.tsx
+
+MODIFIÉS
+prisma/schema.prisma
+docs/CONSERVATION-DONNEES.md
+src/app/(boutique)/layout.tsx
+src/app/admin/(protege)/layout.tsx
+src/app/api/v1/contact/route.ts
+src/components/admin/AdminNav.tsx
+src/components/admin/AdminShell.tsx
+src/components/shop/SoundToggle.tsx
+src/content/cookies.ts
+src/content/privacy.ts
+src/lib/admin-api.ts
+src/lib/constants/email.ts
+src/server/services/contact-email.ts
+src/server/services/contact.service.ts
+src/server/services/daily-job.service.ts
+src/server/services/notifications.service.ts
+src/server/services/reservation-email-templates.ts   (briques déplacées vers email-kit.ts, rendu identique)
+src/styles/admin.css
+tests/unit/contact-email.test.ts
+tests/unit/contact.route.test.ts
+tests/unit/daily-job.test.ts
+tests/unit/legal-pages.test.ts
+
+TESTÉ (sandbox sans base ni public/) : 14 contrôles réels dans Chromium (survol, clic qui garde ouvert, fermeture, sons avec faux lecteur audio, tactile) ; 2 168+ tests unitaires ; les 12 fichiers de test déjà en échec avant ce travail le restent (leurs causes : base absente, fichiers public/ absents).
+NON TESTÉ : envoi réel Resend, migration sur Neon, son sur iPhone, onglet Messages avec de vraies données.

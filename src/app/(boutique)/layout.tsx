@@ -12,7 +12,9 @@ import { MenuModal } from '@/components/shop/MenuModal';
 import { MobileMenu } from '@/components/shop/MobileMenu';
 import { ModalRouteSync } from '@/components/shop/ModalRouteSync';
 import { PageTransition } from '@/components/shop/PageTransition';
+import { HoverAccordions } from '@/components/shop/HoverAccordions';
 import { SoundToggle } from '@/components/shop/SoundToggle';
+import { UiSounds } from '@/components/shop/UiSounds';
 import { PurchaseCartProvider } from '@/components/shop/PurchaseCartProvider';
 import { HOME_ANALYTICS_ENABLED, RESERVATION_ENABLED } from '@/lib/constants/features';
 import { COLLECTION_PATH } from '@/lib/constants/routes';
@@ -97,6 +99,8 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <FooterLogoDock />
       <PageTransition />
       <SoundToggle />
+      <UiSounds />
+      <HoverAccordions />
       <CookieBanner homeAnalytics={HOME_ANALYTICS_ENABLED} />
       <ConsentGatedAnalytics />
       {HOME_ANALYTICS_ENABLED && <AnalyticsTracker />}

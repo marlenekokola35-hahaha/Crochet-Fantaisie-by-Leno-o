@@ -2,6 +2,7 @@ import { logError, logInfo } from '@/server/logger';
 import { recordAudit } from '@/server/services/audit.service';
 import { runRetentionJob } from '@/server/services/customer-data.service';
 import { expireStaleHolds } from '@/server/services/hold-expiry.service';
+import { purgeContactMessageContacts } from '@/server/services/contact-messages.service';
 import { collectMonitoring, purgeOldMonitoring } from '@/server/services/monitoring.service';
 import { runNewsletterDailyStep } from '@/server/services/newsletter-campaign.service';
 import { processOutbox } from '@/server/services/notifications.service';
@@ -38,6 +39,7 @@ interface DailyJobDeps {
   newsletter?: typeof runNewsletterDailyStep;
   retention?: typeof runRetentionJob;
   purgeMonitoring?: typeof purgeOldMonitoring;
+  purgeMessages?: typeof purgeContactMessageContacts;
   audit?: typeof recordAudit;
   purgeCustomers?: boolean;
 }
@@ -60,6 +62,7 @@ export async function runDailyJob(deps: DailyJobDeps = {}): Promise<DailyJobSumm
   const newsletterRun = deps.newsletter ?? runNewsletterDailyStep;
   const retention = deps.retention ?? runRetentionJob;
   const purgeMonitoring = deps.purgeMonitoring ?? purgeOldMonitoring;
+  const purgeMessages = deps.purgeMessages ?? purgeContactMessageContacts;
   const audit = deps.audit ?? recordAudit;
 
   const reservations = await step('reservations', async () => {
@@ -86,7 +89,8 @@ export async function runDailyJob(deps: DailyJobDeps = {}): Promise<DailyJobSumm
   const retentionStep = await step('retention', async () => {
     await retention({ purgeCustomers: deps.purgeCustomers ?? process.env.RETENTION_PURGE_ENABLED === '1', now });
     const purged = await purgeMonitoring(now);
-    return `${purged.snapshots} relevé(s) et ${purged.alerts} alerte(s) de surveillance purgé(s)`;
+    const messages = await purgeMessages(now);
+    return `${purged.snapshots} relevé(s) et ${purged.alerts} alerte(s) de surveillance purgé(s), ${messages} message(s) de clientes anonymisé(s)`;
   });
 
   const steps = { reservations, monitoring, reminders: reminderStep, emails, newsletter, retention: retentionStep };

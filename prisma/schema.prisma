@@ -117,6 +117,8 @@ enum EmailType {
   RESERVATION_DELIVERY_EVE_CUSTOMER    // rappel de la livraison, avec le solde restant (tâche quotidienne)
   RESERVATION_RETURN_REMINDER_CUSTOMER // rappel du retour de la robe (tâche quotidienne)
   RESERVATION_THANKS_CUSTOMER          // remerciement après la clôture
+  // Messages des clientes (livraison 1 du chantier communication). Clé : `message:${id du message}`.
+  CONTACT_MESSAGE_SELLER               // nouveau message (formulaire de contact, bouton WhatsApp), à Leno'o
 }
 
 enum EmailStatus {
@@ -637,6 +639,48 @@ model EmailNotification {
   @@index([status, nextAttemptAt])
   @@index([orderId])
   @@index([reservationId])
+}
+
+// Messages des clientes à Leno'o (formulaire de contact aujourd'hui ; bouton « Écrire à Leno'o » et panier ensuite).
+// Le message est ENREGISTRÉ d'abord, l'alerte e-mail suit : une panne de Resend ne fait jamais perdre un message.
+// Conservation : les coordonnées sont effacées 90 jours après « Traité » et au plus 12 mois après réception (tâche quotidienne).
+enum ContactMessageSource {
+  CONTACT_FORM    // formulaire de la page contact et de l'accueil
+  WHATSAPP_BUTTON // feuille « Écrire à Leno'o » (boutons WhatsApp du site)
+  CART            // « Commander » depuis le panier
+}
+
+enum ContactMessageStatus {
+  NEW  // pas encore ouvert : compté par la pastille du menu
+  READ // ouvert dans l'admin
+  DONE // traité : Leno'o a répondu
+}
+
+model ContactMessage {
+  id              String               @id @default(cuid())
+  // Une même saisie envoyée deux fois (double appui, réseau lent) ne crée qu'un message.
+  idempotencyKey  String               @unique
+  source          ContactMessageSource @default(CONTACT_FORM)
+  topic           String               // PRODUCT, ORDER, AVAILABILITY, OTHER (lib/constants/contact.ts)
+  name            String
+  replyChannel    String               // WHATSAPP ou EMAIL
+  phoneE164       String?
+  email           String?
+  orderReference  String?
+  message         String
+  // Page d'où le client a écrit (chemin seulement, sans paramètre) et contexte facultatif (robe, dates, lignes du panier).
+  pagePath        String?
+  context         Json?
+  status          ContactMessageStatus @default(NEW)
+  readAt          DateTime?
+  doneAt          DateTime?
+  internalNote    String?
+  // Renseigné quand les coordonnées ont été effacées (rétention).
+  contactPurgedAt DateTime?
+  createdAt       DateTime             @default(now())
+
+  @@index([status, createdAt])
+  @@index([createdAt])
 }
 
 // Compteur à fenêtre fixe, en base : un compteur en mémoire ne marche pas sur Vercel

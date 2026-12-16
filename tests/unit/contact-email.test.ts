@@ -44,4 +44,31 @@ describe('courriel du formulaire de contact', () => {
     expect(mail.html).toContain('mailto:awa@example.com');
     expect(mail.text).toContain('E-mail : awa@example.com');
   });
+
+  it('charte By Leno’o : bandeau vert avec filet or, fond ivoire, bouton vert (jamais les couleurs de Meëra)', () => {
+    const mail = buildContactEmail(input(), 'By Leno’o', { adminUrl: 'https://exemple.test/admin/messages/abc' });
+    expect(mail.html).toContain('#0C2014');
+    expect(mail.html).toContain('#C5A15B');
+    expect(mail.html).toContain('#F8F5EF');
+    expect(mail.html).not.toMatch(/#F8EEDC|#4A2210|Poppins/i);
+  });
+
+  it('bouton « Ouvrir dans l’admin » seulement si l’adresse du site est connue ; l’adresse n’est jamais injectée sans contrôle', () => {
+    expect(buildContactEmail(input(), 'By Leno’o').html).not.toContain('Ouvrir dans l’admin');
+    expect(buildContactEmail(input(), 'By Leno’o', { adminUrl: 'https://exemple.test/admin/messages/abc' }).html).toContain('Ouvrir dans l’admin');
+    expect(buildContactEmail(input(), 'By Leno’o', { adminUrl: 'javascript:alert(1)' }).html).not.toContain('javascript:');
+  });
+
+  it('selon l’origine, l’objet et l’introduction changent ; le formulaire garde l’objet historique', () => {
+    expect(buildContactEmail(input(), 'By Leno’o', { source: 'WHATSAPP_BUTTON' }).subject).toMatch(/^Nouveau message WhatsApp : /);
+    expect(buildContactEmail(input(), 'By Leno’o', { source: 'CART' }).subject).toMatch(/^Nouveau message \(panier\) : /);
+    expect(buildContactEmail(input(), 'By Leno’o', { source: 'CONTACT_FORM' }).subject).toMatch(/^Nouveau message : /);
+  });
+
+  it('la page d’origine et la date de réception figurent dans le courriel (texte échappé)', () => {
+    const mail = buildContactEmail(input(), 'By Leno’o', { pagePath: '/contact<x>', receivedAt: new Date('2026-12-15T10:00:00Z') });
+    expect(mail.html).toContain('/contact&lt;x&gt;');
+    expect(mail.text).toContain('Reçu via : Formulaire de contact (/contact<x>)');
+  });
 });
+

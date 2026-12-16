@@ -19,6 +19,8 @@ const RAIL_STORAGE_KEY = 'cf-admin-rail';
 
 interface AdminShellProps {
   isOwner: boolean;
+  /** Pastilles du menu, par adresse d'entrée (ex. messages à lire). */
+  badges?: Record<string, number>;
   name: string;
   initial: string;
   sidebarAccount: ReactNode;
@@ -86,7 +88,7 @@ function AccountMenu({ name, initial, role, children }: { name: string; initial:
   );
 }
 
-export function AdminShell({ isOwner, name, initial, sidebarAccount, sheetAccount, children }: AdminShellProps) {
+export function AdminShell({ isOwner, badges, name, initial, sidebarAccount, sheetAccount, children }: AdminShellProps) {
   const [rail, setRail] = useState(false);
 
   // Préférence de repli : lue après l'affichage (le serveur ne la connaît pas), sans jamais casser si le stockage est bloqué.
@@ -132,7 +134,7 @@ export function AdminShell({ isOwner, name, initial, sidebarAccount, sheetAccoun
           </button>
         </div>
         <div className="admin-side-scroll">
-          <AdminNav variant="side" isOwner={isOwner} />
+          <AdminNav variant="side" isOwner={isOwner} badges={badges} />
         </div>
         <AccountMenu name={name} initial={initial} role={isOwner ? 'Propriétaire' : 'Équipe'}>
           {sidebarAccount}
@@ -162,7 +164,7 @@ export function AdminShell({ isOwner, name, initial, sidebarAccount, sheetAccoun
         </div>
       </div>
 
-      <AdminNav variant="tabs" isOwner={isOwner} />
+      <AdminNav variant="tabs" isOwner={isOwner} badges={badges} />
     </div>
   );
 }

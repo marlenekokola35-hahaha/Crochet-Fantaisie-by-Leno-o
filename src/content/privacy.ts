@@ -1,4 +1,5 @@
 import { ANALYTICS_DETAIL_RETENTION_DAYS, CUSTOMER_RETENTION_DAYS, NEWSLETTER_UNCONFIRMED_RETENTION_DAYS, RATE_LIMIT_FINGERPRINT_MAX_DAYS } from '@/lib/constants/retention';
+import { MESSAGE_RETENTION } from '@/lib/constants/messages';
 import { DATA_AUTHORITY } from '@/content/legal-details';
 import { PUBLIC_ROUTES } from '@/lib/constants/routes';
 import { COOKIES_TITLE, type LegalSection } from '@/content/cookies';
@@ -30,7 +31,7 @@ export function privacySections(options: { homeAnalytics: boolean }): LegalSecti
         'Quand vous réservez une robe : nom et prénom, numéro de téléphone, commune, quartier, adresse précise, position GPS (facultative, seulement si vous touchez le bouton), robe et dates choisies.',
         'À la remise de la robe : votre pièce d’identité est vérifiée en main propre (seul son type est noté, sans copie ni numéro) et vous signez un contrat. L’état de la robe peut être photographié.',
         'Quand vous commandez une création : vos coordonnées, l’adresse de livraison, votre message éventuel et le contenu de la commande.',
-        'Quand vous nous écrivez par le formulaire de contact : votre nom, votre numéro WhatsApp ou votre adresse email et votre message.',
+        'Quand vous nous écrivez par le formulaire de contact : votre nom, votre numéro WhatsApp ou votre adresse email et votre message. Ce message est enregistré dans l’espace de gestion de la boutique, et la boutique en est prévenue par e-mail.',
         'Si vous vous inscrivez à la newsletter : votre adresse e-mail, la date de votre accord et la phrase que vous avez acceptée.',
         'La boutique enregistre aussi le suivi : statuts, paiements (montants et dates) et notes. Le site ne collecte aucun numéro de carte bancaire.',
         `Quand vous visitez le site : des données techniques (adresse IP, date, page demandée) sont traitées par l’hébergeur pour afficher le site et le protéger. Pour limiter les abus, le site garde une empreinte de votre adresse IP et de votre téléphone (et non les valeurs elles-mêmes), supprimée automatiquement au plus tard ${RATE_LIMIT_FINGERPRINT_MAX_DAYS} jours après.`,
@@ -89,6 +90,7 @@ export function privacySections(options: { homeAnalytics: boolean }): LegalSecti
       paragraphs: [
         `Vos données de réservation et de commande (nom, téléphone, email, adresse, position GPS) sont conservées ${CUSTOMER_RETENTION_DAYS} jours après votre dernière réservation ou commande, puis anonymisées : votre nom, votre téléphone, votre email et votre adresse sont effacés. Les montants, les dates et les articles des commandes sont gardés par la boutique, sans rien qui permette de vous identifier.`,
         'Les emails envoyés à votre attention sont effacés en même temps.',
+        `Messages écrits par le formulaire de contact : votre nom, votre téléphone et votre email sont effacés ${MESSAGE_RETENTION.afterDoneDays} jours après le traitement du message et, au plus tard, ${MESSAGE_RETENTION.maxMonths} mois après sa réception. Le texte du message est gardé ensuite, sans rien qui permette de vous identifier.`,
         `Newsletter : une inscription que vous ne confirmez pas par le lien reçu par e-mail est effacée au bout de ${NEWSLETTER_UNCONFIRMED_RETENTION_DAYS} jours. Si vous vous désabonnez, votre adresse est gardée, marquée comme désabonnée, uniquement pour ne plus jamais vous écrire ; vous pouvez demander son effacement complet.`,
         'La mesure d’audience a ses propres durées, indiquées sur la page « ' + COOKIES_TITLE + ' ».',
         ...(homeAnalytics ? [`Le détail des visites mesurées par la boutique est supprimé au bout de ${ANALYTICS_DETAIL_RETENTION_DAYS} jours.`] : []),

@@ -71,6 +71,12 @@
 .admin-root .admin-nav ul { list-style: none; margin: 0; padding: 0; }
 .admin-root .admin-nav a { text-decoration: none; }
 .admin-root .admin-nav-icon { display: block; flex: none; width: 1.5rem; height: 1.5rem; }
+/* Pastille de comptage (messages à lire) : posée sur l'icône ; le nombre est écrit, la couleur n'est jamais seule. Or sur vert : contraste ≥ 7:1. */
+.admin-root .admin-nav-tabs a, .admin-root .admin-nav-tabs button, .admin-root .admin-nav-side a { position: relative; }
+.admin-root .admin-nav-badge { position: absolute; top: 0.15rem; left: calc(50% + 0.35rem); display: inline-flex; align-items: center; justify-content: center; min-width: 1.25rem; height: 1.25rem; padding: 0 0.35rem; border-radius: 999px; background: var(--color-gold); color: var(--color-ink); font-size: 0.6875rem; font-weight: 800; line-height: 1; letter-spacing: 0; }
+.admin-root .admin-nav-side .admin-nav-badge { top: 50%; left: auto; right: 0.9rem; transform: translateY(-50%); }
+.admin-root .admin-app.is-rail .admin-nav-side .admin-nav-badge { top: 0.35rem; right: 0.45rem; transform: none; }
+
 .admin-root .admin-nav-group { display: block; }
 
 /* Barre du bas (téléphone, tablette) : flottante, UNE seule rangée ; la section ouverte passe en beige.
@@ -666,3 +672,20 @@
 .admin-root .trash-row button { display: grid; place-content: center; width: 2.5rem; height: 2.5rem; border: 1px solid currentColor; border-radius: 0.6rem; background: transparent; color: var(--color-reserved); }
 .admin-root .trash-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; margin-block: 0.75rem; }
 .admin-root .trash-bar button { min-height: 2.5rem; padding: 0 1rem; border: 0; border-radius: 999px; background: var(--color-reserved); color: #fff; font-weight: 600; }
+
+/* Barres de défilement de l'administration (la vitrine a les siennes : scrollbars.css, réservé au site public). Fond ivoire : pouce vert adouci.
+   Le panneau latéral vert garde sa propre barre (règle plus précise plus haut). Deux chemins : Chrome 121+ et Firefox lisent `scrollbar-color`,
+   les Safari plus anciens ne connaissent que ::-webkit-scrollbar. Écrans tactiles : barre flottante du système, rien à régler. */
+@media (hover: hover) and (pointer: fine) {
+  @supports (scrollbar-color: auto) {
+    html:has(.admin-root) { scrollbar-width: thin; scrollbar-color: rgb(12 32 20 / 0.55) #efe6d2; }
+    :where(.admin-root) * { scrollbar-width: thin; scrollbar-color: rgb(12 32 20 / 0.55) transparent; }
+  }
+  @supports not (scrollbar-color: auto) {
+    html:has(.admin-root)::-webkit-scrollbar, :where(.admin-root) *::-webkit-scrollbar { width: 0.625rem; height: 0.625rem; }
+    html:has(.admin-root)::-webkit-scrollbar-track { background: #efe6d2; }
+    :where(.admin-root) *::-webkit-scrollbar-track { background: transparent; }
+    html:has(.admin-root)::-webkit-scrollbar-thumb, :where(.admin-root) *::-webkit-scrollbar-thumb { border: 2px solid transparent; border-radius: 999px; background: rgb(12 32 20 / 0.55); background-clip: padding-box; }
+    html:has(.admin-root)::-webkit-scrollbar-thumb:hover, :where(.admin-root) *::-webkit-scrollbar-thumb:hover { background: #0c2014; background-clip: padding-box; }
+  }
+}

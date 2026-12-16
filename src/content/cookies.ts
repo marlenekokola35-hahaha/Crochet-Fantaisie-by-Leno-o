@@ -1,4 +1,5 @@
 import { CART_STORAGE_KEY, CART_TTL_MS } from '@/lib/shop/cart';
+import { SOUND_STORAGE_KEY } from '@/lib/shop/sound';
 import { CONSENT_COOKIE_DAYS, CONSENT_COOKIE_NAME, type ConsentState } from '@/lib/consent';
 import { ANALYTICS_STORAGE_KEYS } from '@/lib/consent';
 import { ANALYTICS_DETAIL_RETENTION_DAYS, ANALYTICS_VISITOR_COOKIE_DAYS } from '@/lib/constants/retention';
@@ -86,6 +87,7 @@ export function cookiesSections(options: { homeAnalytics: boolean }): LegalSecti
     items: [
       `Votre choix (« ${CONSENT_COOKIE_NAME} ») : conservé ${CONSENT_COOKIE_DAYS} jours.`,
       `Votre panier (« ${CART_STORAGE_KEY} ») : les produits et les quantités, conservés ${days(CART_TTL_MS)} jours pour que vous les retrouviez. Il est nécessaire au fonctionnement de la boutique et ne dépend pas de votre choix.`,
+      `Votre choix du son (« ${SOUND_STORAGE_KEY} ») : « activé » ou « coupé », conservé jusqu’à ce que vous le changiez, pour que la musique et les petits sons ne se déclenchent que si vous l’avez voulu. Il ne dépend pas de votre choix sur la mesure d’audience.`,
       'Un repère temporaire, effacé à la fermeture de l’onglet, qui permet de télécharger votre reçu juste après la commande.',
       ...(homeAnalytics
         ? [

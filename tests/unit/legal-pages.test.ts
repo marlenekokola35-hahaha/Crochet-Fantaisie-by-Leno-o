@@ -111,8 +111,9 @@ describe('politique de confidentialité mise à jour', () => {
   });
 
   it('ne parle de la mesure de la boutique (région, appareil, détail supprimé) que si elle existe', () => {
-    expect(home).toContain('90 jours');
-    expect(base).not.toContain('90 jours');
+    expect(home).toContain('Le détail des visites mesurées par la boutique est supprimé au bout de 90 jours');
+    // Pas de « 90 jours » tout court : la conservation des messages du formulaire de contact en cite une autre (90 jours après leur traitement).
+    expect(base).not.toContain('Le détail des visites mesurées par la boutique');
     expect(base).toContain('uniquement si vous l’acceptez');
   });
 

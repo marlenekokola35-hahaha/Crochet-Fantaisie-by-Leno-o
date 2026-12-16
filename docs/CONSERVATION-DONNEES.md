@@ -66,3 +66,17 @@ Durée de conservation ; base juridique et obligations comptables locales sur le
 
 Les abonnées à la newsletter ne sont pas des clientes : la purge d'anonymisation des clientes ne les touche pas.
 
+
+## Messages des clientes (formulaire de contact, puis boutons WhatsApp et panier)
+
+Depuis la livraison 1 du chantier « communication » (v0.39), un message écrit par une cliente est **enregistré** (table `ContactMessage`, onglet « Messages » de l'admin) avant l'envoi de l'alerte e-mail à Leno'o. Avant, le formulaire n'envoyait qu'un e-mail et ne gardait rien.
+
+> ⚠️ Durées **proposées 🟡**, à valider avec les textes légaux (mêmes réserves que ci-dessus).
+
+| Quoi | Quand | Effet |
+| --- | --- | --- |
+| Coordonnées d'un message **traité** | 90 jours après « Traité » | nom → « Cliente », téléphone, e-mail, référence de commande et contexte effacés |
+| Coordonnées de tout message | 12 mois après réception, au plus | idem |
+| Texte et sujet du message | gardés | sans nom ni coordonnées |
+
+L'effacement est fait par l'étape « rétention » de la tâche quotidienne (`purgeContactMessageContacts`). Le texte de la politique de confidentialité (`src/content/privacy.ts`) reprend ces durées depuis `MESSAGE_RETENTION` (`src/lib/constants/messages.ts`) : une seule source.

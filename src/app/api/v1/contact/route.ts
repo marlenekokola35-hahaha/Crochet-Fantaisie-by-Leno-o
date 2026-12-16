@@ -1,4 +1,4 @@
-import { CONTACT_DAILY_LIMIT_MESSAGE, CONTACT_RATE_LIMITED_MESSAGE, CONTACT_FORM_UNAVAILABLE_MESSAGE } from '@/content/contact-messages';
+import { CONTACT_RATE_LIMITED_MESSAGE, CONTACT_FORM_UNAVAILABLE_MESSAGE } from '@/content/contact-messages';
 import { CONTACT_RATE_LIMITS } from '@/lib/constants/contact';
 import { CONTACT_FORM_ENABLED } from '@/lib/constants/features';
 import { contactInputSchema } from '@/lib/validation/contact.schema';
@@ -17,6 +17,16 @@ async function enforceRateLimit(key: string, rule: { limit: number; windowSecond
   }
 }
 
+/** Chemin de la page d'où vient la requête (en-tête Referer), sans domaine ni paramètre ; null si illisible. */
+function pathOfReferer(referer: string | null): string | null {
+  if (!referer) return null;
+  try {
+    return new URL(referer).pathname;
+  } catch {
+    return null;
+  }
+}
+
 /** Champ piège : un humain ne le voit pas, un robot le remplit. */
 function isHoneypotFilled(body: unknown): boolean {
   if (typeof body !== 'object' || body === null) return false;
@@ -26,8 +36,8 @@ function isHoneypotFilled(body: unknown): boolean {
 
 /**
  * Message d'un client à la vendeuse. Garde-fous dans l'ordre : interrupteur, origine, limite par IP, taille et type du
- * corps, champ piège (faux succès, rien d'envoyé), validation, limite par contact, plafond journalier tous visiteurs (protège le quota
- * Resend partagé avec les e-mails de réservation), puis envoi par Resend.
+ * corps, champ piège (faux succès, rien d'envoyé), validation, limite par contact, plafond journalier d'e-mails tous visiteurs (protège le
+ * quota Resend partagé avec les e-mails de réservation), puis enregistrement du message et alerte e-mail.
  */
 export const POST = withApi(async (request) => {
   if (!CONTACT_FORM_ENABLED) throw new HttpError(503, 'SERVICE_UNAVAILABLE', CONTACT_FORM_UNAVAILABLE_MESSAGE);
@@ -42,7 +52,9 @@ export const POST = withApi(async (request) => {
 
   const input = contactInputSchema.parse(body);
   await enforceRateLimit(`contact:who:${hashIdentifier(input.phoneE164 ?? input.email ?? input.name)}`, CONTACT_RATE_LIMITS.perContact);
-  await enforceRateLimit('contact:global', CONTACT_RATE_LIMITS.global, CONTACT_DAILY_LIMIT_MESSAGE);
-  await sendContactMessage(input);
+  // Le plafond quotidien protège le quota d'E-MAILS Resend (partagé avec les réservations), pas la capture : au-delà, le message est
+  // quand même enregistré et visible dans l'admin, seule l'alerte e-mail est sautée.
+  const dailyCap = await consumeRateLimit('contact:global', CONTACT_RATE_LIMITS.global.limit, CONTACT_RATE_LIMITS.global.windowSeconds);
+  await sendContactMessage(input, { emailAllowed: dailyCap.allowed, pagePath: pathOfReferer(request.headers.get('referer')) });
   return jsonOk({ sent: true }, 201);
 });

@@ -1,0 +1,194 @@
+# Plan d’implantation — By Leno’o : retours clients, e-mails, messages et son
+
+*Version 1 · 15 décembre 2026 · lu dans `crochet-fantaisie-9.zip` (By Leno’o) et `boutique-24.zip` (Meëra). Ce fichier est la copie du plan ; l’avancement de chaque livraison est noté en bas.*
+
+## 1. Ce que contiennent les deux projets
+
+- **Contact vers Resend : déjà branché, mais minimal.** `POST /api/v1/contact` envoie à l’e-mail de la vendeuse (réglage `notificationEmail`). Le gabarit est un petit tableau Arial (`contact-email.ts`) et rien n’est gardé en base : si Resend est en panne, le message est perdu (réponse 503). Le fichier d’état du projet note que l’envoi réel n’a jamais été vérifié.
+- **Feedback : absent.** L’onglet « Témoignages » gère des captures WhatsApp ; c’est autre chose.
+- **WhatsApp : une quinzaine de boutons** (accueil, pages d’information, panier, pied de page, menus, bouton flottant) ouvrent `wa.me` directement. Leno’o n’en garde aucune trace.
+- **Son : aucun.** Le loader et la vidéo d’accueil sont volontairement muets.
+- **Chez Meëra, tout existe** : module feedback complet, gabarits e-mail à briques, pastille de comptage dans le menu admin, moteur de sons synthétisés.
+- **Piège : l’habillage de Meëra n’est pas celui de By Leno’o** (marron et orange, coins arrondis irréguliers, Poppins, bouton incliné). On reprend la structure et la logique, jamais l’habillage.
+
+## 2. Règles de design à respecter (valables pour les cinq lots)
+
+Sources : `tokens.css`, `uniforme.css`, cahier des charges §21, état du projet.
+
+| Sujet | Règle |
+|---|---|
+| Couleurs | Vert `#0C2014`, or `#C5A15B`, ivoire `#F8F5EF`. L’or n’est jamais du texte sur ivoire (utiliser `#7A5C24`). Rouge `#9B1C1C` seulement pour « Réservé » et les erreurs. Sur fond vert : les teintes « on-dark » des jetons. |
+| Polices | Bodoni Moda (titres), Pinyon Script (lettres calligraphiées), Manrope (texte). Le cahier §21.2 cite encore Cormorant : le code fait foi. |
+| Boutons | Les classes de `uniforme.css` : principal `.btn` (blanc, texte vert, or au survol), secondaire `.btn-ghost` / `.btn-quiet` (pilule or), lien `.btn-link`. Aucun nouveau style de bouton. |
+| Champs | Fond transparent, filet or dessous, comme le formulaire d’accueil (`.cx`). Pas de boîtes. |
+| Mise en page | Pas de cartes, pas d’ombres, pas d’effet d’entrée sur chaque bloc ; filets fins ; un seul geste vedette par page. |
+| Mouvement | Lent et discret (`--motion-*`, `--ease-brand`) ; « réduire les animations » respecté. |
+| Accessibilité | Zone tactile ≥ 44 px, texte ≥ 13 px, contraste ≥ 4,5:1, état jamais signalé par la couleur seule. |
+| Superposition | `--z-modal` (60) et `--z-toast` (70). |
+| Textes | Français, vouvoiement, ton de Leno’o ; tous les textes dans `src/content/`. |
+| Mobile d’abord | Tout se conçoit à 390 px, puis à 1440 px. |
+
+`tokens.css` cite `docs/design-system-by-lenoo.html` (design system v2.0), mais ce fichier n’est pas dans le zip.
+
+## 3. Le tronc commun
+
+**3.1 Base de données — une migration par livraison.**
+
+- Livraison 1 : `EmailType` + `CONTACT_MESSAGE_SELLER` ; table `ContactMessage` (identifiant, clé d’idempotence unique, `source` : `CONTACT_FORM` / `WHATSAPP_BUTTON` / `CART`, sujet, nom, canal de réponse, téléphone E.164 ou e-mail, référence de réservation facultative, message, page d’origine, contexte, statut Nouveau / Lu / Traité, dates de lecture et de traitement, note interne, `contactPurgedAt`, date de création ; index sur (statut, date)).
+- Livraison 3 : `EmailType` + `FEEDBACK_ALERT_SELLER` ; table `Feedback` et ses énumérations, reprise de Meëra, avec la relation « cliente vérifiée » pointée sur `Reservation` au lieu de `Order`.
+
+**3.2 File d’e-mails.** On réutilise `EmailNotification`, comme pour les alertes de visite (`NEW_VISITOR`). Clé anti-doublon `message:<id>` ou `feedback:<id>` ; branche ajoutée dans `composeEmail` ; envoi immédiat par `sendMessageAlertNow` et `sendFeedbackAlertNow` (calqués sur `sendVisitorAlertNow`) ; reprise par la tâche quotidienne. Cette tâche ne passe qu’une fois par jour : l’envoi immédiat reste le chemin normal.
+
+**3.3 Principe directeur : la capture ne dépend jamais de l’e-mail.** Le message est enregistré d’abord, l’e-mail suit. Si Resend est en panne, ou si le plafond quotidien est atteint (100 e-mails par jour, partagés avec les réservations), le message apparaît quand même dans l’admin avec sa pastille, et le client est quand même redirigé vers WhatsApp. Avant ce plan, c’était l’inverse : 503 si Resend échouait.
+
+**3.4 Admin : un groupe « Échanges »** (Messages, puis Retours), placé juste après « Location ». Sur téléphone, la barre du bas a un onglet par groupe et Meëra additionne les pastilles par groupe : la pastille se voit sans ouvrir le menu. Mécanisme `badges` de l’`AdminNav` de Meëra (`Record<href, number>`), alimenté dans `(protege)/layout.tsx` par `countNewMessages()` (qui ne lève jamais d’erreur : un compteur ne doit pas casser une page), transmis par `AdminShell` aux deux variantes du menu. Style `.admin-nav-badge` dans `admin.css`. L’entrée « Témoignages » change son libellé court « Avis » en « Captures », pour ne pas se confondre avec « Retours ».
+
+## 4. Lot A — E-mails HTML vers la vendeuse (demande 2)
+
+Objectif : tout ce que Leno’o reçoit a la même structure que chez Meëra, dans la charte de By Leno’o.
+
+**Repris de Meëra** (`email-templates.ts`) : le gabarit `layout` (bande de couleur en haut, ligne du logo, grand titre avec pastille de référence, texte d’aperçu caché, pied de page, styles pour téléphone), les briques `intro`, `card`, `callout`, `button`, `keyValueRows`, `stepList`, `referencePill`, et les modèles `buildContactMessageEmail` et `buildFeedbackAlertEmail`.
+
+| Meëra | By Leno’o |
+|---|---|
+| Fond beige `#F8EEDC`, surface `#FFF9F0` | Ivoire `#F8F5EF`, surface blanche |
+| Bande de trois couleurs (or, orange, marron) | Bande fine vert `#0C2014` et or `#C5A15B` |
+| Texte marron `#4A2210`, secondaire `#96664D` | Encre `#10241D`, secondaire `#5B6661` |
+| Cartes blanches à coins arrondis | Blocs séparés par des filets fins `#DDD6C6`, sans ombre ni boîte |
+| Encadré orange (`callout`) | Encadré `#EFE6D2` avec filet or à gauche |
+| Bouton orange à coins irréguliers, incliné de 2° | Pilule verte, texte ivoire (un bouton blanc serait invisible sur l’ivoire), sans inclinaison |
+| Poppins | Georgia (titres) et Arial (texte), comme les e-mails de réservation de Leno’o : Bodoni et Manrope ne se chargent pas dans les messageries |
+| Logo Meëra via Cloudinary | Logo PNG de By Leno’o (jamais WebP : Outlook ne le lit pas), adresse absolue construite avec `NEXT_PUBLIC_SITE_URL` |
+
+**Où.** `src/server/services/email-kit.ts` (briques partagées), `email-assets.ts`, gabarit `contact-email.ts` (livraison 1, fichier existant réécrit sur le kit) et `feedback-email.ts` (livraison 3). Les gabarits de réservation existants ne sont pas réécrits d’un coup : à la fin du lot, les trois alertes vendeuse (nouvelle demande, acompte en ligne, paiement à vérifier), l’alerte de visite et l’alerte de consommation passent sur le kit. Les e-mails adressés aux clientes ne changent pas (hors périmètre).
+
+**Contrôle.** Un test par gabarit (texte saisi échappé, objet sur une ligne, version texte présente), aperçu HTML des e-mails, un envoi réel à la boîte de Leno’o avant mise en ligne.
+
+## 5. Lot B — Formulaire de contact vers Resend (demande 3)
+
+**Déjà en place :** interrupteur, contrôle de l’origine, limite par IP et par contact, champ piège, plafond de 25 messages par jour, validation partagée navigateur et serveur, `replyTo` = e-mail du client.
+
+**À faire :**
+
+1. Vérifier la configuration d’envoi : `RESEND_API_KEY`, `EMAIL_FROM` (domaine vérifié chez Resend), `NEXT_PUBLIC_SITE_URL`, adresse « E-mail qui reçoit les alertes » dans Réglages.
+2. Remplacer `buildContactEmail` par le gabarit du lot A : fiche du client, boutons « Écrire sur WhatsApp » et « Répondre par e-mail », bouton « Ouvrir dans l’admin ».
+3. Passer de « envoyer directement » à « enregistrer puis envoyer » (§3.3). Le message apparaît dans l’onglet Messages et la pastille s’allume.
+4. Le plafond de 25 par jour devient un plafond d’**e-mails** : au-delà, le message est gardé et visible dans l’admin, seul l’e-mail est sauté.
+5. Les deux formulaires (`LandingContactForm` et `ContactForm`) gardent leur apparence.
+
+## 6. Lot C — Messages WhatsApp et onglet Messages (demande 4)
+
+**Le parcours.** Le client touche un bouton « Écrire à Leno’o » → une feuille s’ouvre, déjà préremplie selon la page (robe regardée, dates, panier) → il donne son nom et son WhatsApp ou e-mail → « Envoyer ». Le site fait alors trois choses d’un coup :
+
+1. il **enregistre** le message dans l’onglet Messages de l’admin ;
+2. il **envoie l’alerte e-mail** à Leno’o (Resend) ;
+3. il **ouvre WhatsApp** sur le numéro de Leno’o avec le message prérempli.
+
+**La feuille.** Mêmes champs que le formulaire d’accueil : un seul champ « WhatsApp ou e-mail » (un « @ » = e-mail, sinon numéro ivoirien, via `contact-minimal.ts`), le nom, le message (prérempli, modifiable), le consentement. Styles `.cx`, boîte de dialogue native `<dialog>`, panneau vert, filets or. Un lien « Passer directement sur WhatsApp » reste toujours visible.
+
+**Message prérempli.** Fonction pure `buildLenooMessage` dans `src/lib/shop/`, testée. Pour le panier, le récapitulatif existant est repris.
+
+**La route.** `POST /api/v1/messages`, même chaîne de garde-fous que `/api/v1/contact` (les deux appellent le même service `createContactMessage`). Réponse : `{ saved: true, whatsappUrl }`. Le lien WhatsApp est construit côté serveur depuis le numéro des Réglages (repli : numéro de la marque).
+
+**Ouverture de WhatsApp.** Après la réponse, navigation dans le même onglet vers le lien, et pilule « Continuer sur WhatsApp ». Si l’enregistrement échoue ou dépasse 8 s : message clair et lien WhatsApp construit côté navigateur. WhatsApp reste toujours accessible.
+
+**Où brancher.** Chaque lien garde son `href` `wa.me` : sans JavaScript rien ne change ; avec JavaScript, le clic est capté.
+
+- Accueil : `HomeIntro`, `LenooCta`, `FinalCta`, `ProcessBlock`, `ProcessJourney`.
+- Pages d’information : les boutons `WhatsAppButton` de `ContentViews`.
+- Le lien de repli des deux formulaires de contact. (Le bouton flottant WhatsApp a été retiré en v0.37 : il n'est plus à brancher.)
+- `CartDrawer` (« Commander ») : source `CART`.
+- Pied de page, menu à rideaux, menu du téléphone.
+- **Hors périmètre :** le bouton de `ReservationConfirmation` et les mentions légales.
+
+**Admin : onglet Messages.** `/admin/messages` : liste en lignes (pas de cartes), filtres Nouveau / Lu / Traité / Tous. `/admin/messages/[id]` : coordonnées, message, contexte, « Répondre sur WhatsApp », « Répondre par e-mail », « Marquer traité », note interne. Ouvrir un message le passe en « Lu » et la pastille baisse.
+
+**Analytique.** Liste fermée de `events.ts` : `write_sheet_open` et `write_sheet_send`.
+
+**Données personnelles.** Conservation 🟡 : coordonnées effacées 90 jours après « Traité » et au plus 12 mois après réception. Mise à jour de `CONSERVATION-DONNEES.md` et de la politique de confidentialité.
+
+**Interrupteur.** `NEXT_PUBLIC_WRITE_SHEET_ENABLED` (actif par défaut).
+
+## 7. Lot D — Feedback (demande 1)
+
+**Repris de Meëra :** constantes et seuils, schéma zod partagé, service (enregistrer, résumé public, liste admin, comptage « Nouveau », rétention), route `POST /api/v1/feedback` (interrupteur, origine, 5 par heure et par appareil, champ piège, clé d’idempotence), route admin, fenêtre `FeedbackForm` avec `StarRating`, invitation `FeedbackInvite`, page admin, alerte e-mail à la vendeuse avec ⚠️ pour une note ≤ 2 (jamais les coordonnées de la cliente dans l’e-mail).
+
+| Meëra | By Leno’o |
+|---|---|
+| Référence de commande `CMD-…` | Référence de réservation `LOC-…` : cliente « vérifiée » |
+| Sujets : présentation, rapidité, produits, prix, commander, paiement, livraison, accueil Meëra, autre | Présentation du site · Rapidité · Choix des robes · Prix · Réserver une robe · Acompte et paiement · Livraison et retour · Échanges avec Leno’o · Création sur mesure · Autre chose |
+| Bouton flottant « Avis » | Pas de bouton flottant : lien « Donner votre avis » dans le pied de page, invitation sur la confirmation de réservation, bouton dans l’e-mail de remerciement avec `?avis=LOC-…` |
+| `feedback.css` aux couleurs de Meëra | Réécrit avec les jetons de By Leno’o |
+| Étoiles et citations sur la landing | Phase finale, pas avant 5 retours |
+
+**Admin.** `/admin/retours` : filtre « notes basses », Nouveau / Lu / Traité. **Conservation** 🟡 : coordonnées effacées 90 jours après « Traité », 24 mois au plus. Interrupteur `NEXT_PUBLIC_FEEDBACK_ENABLED`.
+
+## 8. Lot E — Son glamour avec bouton activé / coupé (demande 5)
+
+> **Fait autrement.** Le zip v0.39 a livré une musique d'ambiance (boucle MP3 originale) avec un bouton « Activer le son / Couper le son » (`SoundToggle`). La livraison v0.40 y ajoute les **petits sons de l'interface** (tintement sur tous les boutons, phrase à l'ouverture et à la fermeture des accordéons) sur le même réglage, et l'**ouverture des accordéons au survol de la souris**. Le plan ci-dessous (palette, règles de conduite) reste la référence pour les petits sons ; la musique d'ambiance et l'emplacement du bouton sont ceux de la v0.39.
+
+**Principe.** Sons **synthétisés** avec l’API Web Audio (aucun fichier, aucun droit), en deux étages : fonctions pures qui décrivent chaque son, et un lecteur.
+
+| Son | Quand | Recette |
+|---|---|---|
+| Ouverture | Le client active le son | Arpège de harpe montant (4 notes) et halo brillant, environ 1,4 s |
+| Tintement | Toucher d’un bouton principal | Une note de cristal, environ 0,35 s |
+| Soie | Changement de page, menu, panier | Souffle filtré, environ 0,4 s, calé sur les deux traits de `PageTransition` |
+| Carillon | Message, avis ou demande envoyés | Deux notes de cristal en quinte, environ 0,9 s |
+| Erreur | — | Aucun son |
+
+**Le bouton.** Lettres « SON » et trois petits traits qui bougent lentement quand c’est activé, barrés quand c’est coupé ; `aria-pressed` ; zone tactile 44 px ; `currentColor`. Emplacements : en-tête (≥ 700 px), menu du téléphone, pied de page.
+
+**Règles.** Coupé par défaut ; rien ne sonne avant un geste du visiteur ; choix mémorisé (`localStorage`, clé `lenoo-son`) et ajouté à la page Cookies ; onglet masqué = son suspendu ; aucun son dans l’admin ; interrupteur `NEXT_PUBLIC_SOUND_ENABLED`. Sur iPhone, le commutateur silencieux coupe en général aussi ce type de son.
+
+## 9. Ordre de livraison
+
+Chaque livraison est un zip complet.
+
+| # | Contenu | Pourquoi dans cet ordre |
+|---|---|---|
+| 1 | Tronc (migration, file d’e-mails) + lot A + lot B + admin Messages (liste, fiche, pastille) | Le contact enregistre désormais des messages : il faut l’onglet pour les voir. |
+| 2 | Lot C (feuille « Écrire à Leno’o », route, boutons) | Réutilise tout de la livraison 1 ; touche le plus de fichiers. |
+| 3 | Lot D (feedback) | Indépendant du lot C ; réutilise le kit e-mail et la pastille. |
+| 4 | Lot E (son) | Indépendant ; en dernier car il s’appuie sur des composants des livraisons 2 et 3. |
+
+## 10. Risques
+
+1. **Quota Resend (100 e-mails par jour)**, partagé avec les réservations : la capture ne dépend pas de l’e-mail (§3.3).
+2. **Données personnelles gardées** : durées 🟡 et textes légaux à valider.
+3. **Friction avant WhatsApp** : feuille courte, lien « directement sur WhatsApp », interrupteur de secours.
+4. **Ouverture de WhatsApp bloquée** après un appel réseau : même onglet et pilule manuelle.
+5. **Spam :** mêmes garde-fous que le contact.
+6. **Pastille pas « en direct » :** mise à jour à chaque navigation ; les vraies alertes restent l’e-mail et WhatsApp.
+
+## 11. Décisions : défauts retenus
+
+| # | Question | Défaut retenu |
+|---|---|---|
+| D1 | Bouton d’avis flottant ? | Non : lien de pied de page et invitations |
+| D2 | Son dès l’arrivée ou sur demande ? | Sur demande (coupé par défaut) |
+| D3 | Les messages du formulaire de contact vont aussi dans l’onglet Messages ? | Oui : une seule boîte |
+| D4 | « Commander » du panier passe par la feuille ? | Oui (source `CART`) : seul un message est gardé, jamais une commande |
+| D5 | Bouton WhatsApp de la confirmation de réservation | Reste direct |
+| D6 | Durées de conservation | Messages : 90 jours après traité, 12 mois au plus. Avis : 24 mois au plus 🟡 |
+| D7 | Objet de l’alerte e-mail | « Nouveau message — … » |
+| D8 | Onglet Messages visible à toute l’équipe ? | Oui |
+
+## 12. Avancement
+
+### Livraison v0.40 (15 déc. 2026) — tronc, e-mails vers la vendeuse, contact, onglet Messages, petits sons, survol des accordéons
+
+Faite : base de données (migration `20261215120000_contact_messages`), kit d'e-mail, e-mail « nouveau message » sur le kit, contact enregistré puis alerte e-mail, plafond d'e-mails (le message est gardé au-delà), onglet Messages et pastille du menu, rétention des coordonnées, texte de confidentialité, petits sons des boutons, accordéons au survol.
+Fusionnée avec le zip v0.39 (musique d'ambiance et barres de défilement dorées du site public).
+
+**Écarts avec la version 1 du plan, et pourquoi :**
+- **Aspect des e-mails.** Le plan proposait des « filets sans boîte ». Les trois e-mails de réservation que Leno'o reçoit déjà ont leur propre charte (bandeau vert avec filet or, carte blanche arrondie sur fond ivoire) : on s'aligne dessus plutôt que d'en créer une deuxième. Pas d'image de logo dans les e-mails : le dossier `public/` n'était pas dans le zip, le nom de la boutique en lettres du bandeau reste (comme les e-mails existants).
+- **Kit d'e-mail.** Les briques ont été *extraites* de `reservation-email-templates.ts` vers `email-kit.ts` sans changer leur rendu (les tests des e-mails de réservation passent inchangés). Les alertes de visite et de consommation (anciens gabarits) ne sont **pas encore** passées sur le kit : à faire.
+- **Migrations.** Une par livraison (voir §3.1) : la valeur `FEEDBACK_ALERT_SELLER` et la table `Feedback` viendront avec la livraison 3.
+- **Bouton flottant WhatsApp** retiré en v0.37 : plus à brancher dans le lot C.
+- **Son.** Voir l'encadré du §8.
+- **Barre de défilement de l'admin** : le zip v0.39 réserve la sienne au site public ; une variante pour l'admin (fond ivoire, pouce vert) est dans `admin.css`.
+
+**Pas vérifié ici :** un vrai envoi Resend, la migration sur Neon, le son sur iPhone (le commutateur silencieux le coupe en général), l'écoute réelle des sons (testés avec un faux lecteur audio qui compte les notes), l'affichage de l'onglet Messages avec des données réelles (pas de base dans mon environnement : testé par les tests unitaires et le typage seulement).
+
+**Reste à faire :** livraison 2 (feuille « Écrire à Leno'o », route `POST /api/v1/messages`, boutons WhatsApp), livraison 3 (feedback), passage des deux alertes restantes sur le kit.

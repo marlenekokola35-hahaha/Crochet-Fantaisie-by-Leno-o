@@ -87,19 +87,29 @@ describe('POST /api/v1/contact', () => {
     expect(sendContactMessage).not.toHaveBeenCalled();
   });
 
-  it('429 : plafond journalier tous visiteurs atteint (protège le quota Resend), message qui renvoie vers WhatsApp', async () => {
+  it('plafond journalier d’e-mails atteint : 201, le message est quand même enregistré, seule l’alerte e-mail est sautée', async () => {
     consumeRateLimit
       .mockResolvedValueOnce({ allowed: true, retryAfterSeconds: 0 })
       .mockResolvedValueOnce({ allowed: true, retryAfterSeconds: 0 })
       .mockResolvedValueOnce({ allowed: false, retryAfterSeconds: 40_000 });
     const post = await loadPost();
     const { response, json } = await call(post, request(validBody()));
-    expect(response.status).toBe(429);
-    expect(json.error.code).toBe('RATE_LIMITED');
-    expect(json.error.message).toContain('WhatsApp');
-    expect(json.error.message).not.toContain('quelques minutes');
+    expect(response.status).toBe(201);
+    expect(json.data.sent).toBe(true);
     expect(consumeRateLimit.mock.calls[2]![0]).toBe('contact:global');
-    expect(sendContactMessage).not.toHaveBeenCalled();
+    expect(sendContactMessage).toHaveBeenCalledTimes(1);
+    expect(sendContactMessage.mock.calls[0]![1]).toMatchObject({ emailAllowed: false });
+  });
+
+  it('sous le plafond : l’alerte e-mail est autorisée, et la page d’origine (en-tête Referer) est transmise sans paramètre', async () => {
+    const post = await loadPost();
+    const withReferer = new Request('http://localhost/api/v1/contact', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-forwarded-for': IP, referer: 'http://localhost/contact?utm=1' },
+      body: JSON.stringify(validBody()),
+    });
+    await call(post, withReferer);
+    expect(sendContactMessage.mock.calls[0]![1]).toEqual({ emailAllowed: true, pagePath: '/contact' });
   });
 
   it('le plafond journalier ne compte que les messages valides : champ piège et saisie refusée ne l’usent pas', async () => {

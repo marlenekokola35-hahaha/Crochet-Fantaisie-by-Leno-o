@@ -17,6 +17,11 @@ export const RESERVATION_EMAIL_TYPE_LABELS = {
   RESERVATION_THANKS_CUSTOMER: 'Remerciement (cliente)',
 } as const;
 
+/** Messages des clientes (livraison 1 du chantier communication). */
+export const MESSAGE_EMAIL_TYPE_LABELS = {
+  CONTACT_MESSAGE_SELLER: 'Alerte « nouveau message » (Leno’o)',
+} as const;
+
 export const EMAIL_STATUS_LABELS = {
   PENDING: 'En attente d’envoi',
   PROCESSING: 'Envoi en cours',
@@ -27,4 +32,4 @@ export const EMAIL_STATUS_LABELS = {
 export type EmailStatusValue = keyof typeof EMAIL_STATUS_LABELS;
 
 export const emailTypeLabel = (type: string): string =>
-  (ORDER_EMAIL_TYPE_LABELS as Record<string, string>)[type] ?? (RESERVATION_EMAIL_TYPE_LABELS as Record<string, string>)[type] ?? 'Email automatique';
+  (ORDER_EMAIL_TYPE_LABELS as Record<string, string>)[type] ?? (RESERVATION_EMAIL_TYPE_LABELS as Record<string, string>)[type] ?? (MESSAGE_EMAIL_TYPE_LABELS as Record<string, string>)[type] ?? 'Email automatique';

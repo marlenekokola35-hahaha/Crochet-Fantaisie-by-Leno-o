@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import { AdminShell } from '@/components/admin/AdminShell';
+import { ADMIN_MESSAGES_PATH } from '@/lib/constants/messages';
 import { requireAdminPage } from '@/server/auth/guards';
+import { countNewContactMessages } from '@/server/services/contact-messages.service';
 import { AdminAccount } from './AdminAccount';
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
@@ -16,9 +18,11 @@ export default async function ProtectedAdminLayout({ children }: { children: Rea
   const admin = await requireAdminPage();
   const isOwner = admin.role === 'OWNER';
   const initial = admin.name.trim().charAt(0) || '?';
+  // Pastille du menu : messages « Nouveau ». Le compteur ne lève jamais d'erreur (0 si la base ne répond pas).
+  const badges = { [ADMIN_MESSAGES_PATH]: await countNewContactMessages() };
 
   return (
-    <AdminShell isOwner={isOwner} name={admin.name} initial={initial} sidebarAccount={<AdminAccount name={admin.name} isOwner={isOwner} />} sheetAccount={<AdminAccount name={admin.name} isOwner={isOwner} />}>
+    <AdminShell isOwner={isOwner} badges={badges} name={admin.name} initial={initial} sidebarAccount={<AdminAccount name={admin.name} isOwner={isOwner} />} sheetAccount={<AdminAccount name={admin.name} isOwner={isOwner} />}>
       {children}
     </AdminShell>
   );
