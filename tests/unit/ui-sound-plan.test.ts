@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MAX_ACTIVE_VOICES, MAX_SOUND_SECONDS, MAX_VOICE_GAIN, MIN_INTERVAL_MS, planLength, planUiSound, type UiSoundKind } from '@/lib/sound/ui-plan';
 
-const KINDS: UiSoundKind[] = ['click', 'open', 'close'];
+const KINDS: UiSoundKind[] = ['click', 'open', 'close', 'sent'];
 
 describe('petits sons de l’interface — plan', () => {
   it.each(KINDS)('« %s » : notes valides, jamais fortes, jamais longues', (kind) => {

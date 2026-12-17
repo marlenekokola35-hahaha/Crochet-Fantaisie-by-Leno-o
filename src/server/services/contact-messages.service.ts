@@ -1,7 +1,9 @@
 import { Prisma, type ContactMessage } from '@prisma/client';
 import { CONTACT_FORM_UNAVAILABLE_MESSAGE } from '@/content/contact-messages';
+import { BRAND_CONTACT } from '@/content/teaser';
 import { MESSAGE_LIST_LIMIT, MESSAGE_NOTE_MAX, MESSAGE_RETENTION, messageDedupeKey, type MessageSource, type MessageStatus } from '@/lib/constants/messages';
 import { STORE_SETTINGS_ID } from '@/lib/constants/store';
+import { whatsappLink } from '@/lib/shop/whatsapp';
 import type { ContactInput } from '@/lib/validation/contact.schema';
 import { prisma } from '@/server/db';
 import { HttpError } from '@/server/http';
@@ -88,6 +90,21 @@ export async function createContactMessage(input: ContactInput, options: CreateM
   if (options.emailAllowed === false) logInfo('contact.email_skipped_daily_cap');
   else await queueAlert(id);
   return { id, duplicate: false };
+}
+
+/**
+ * Lien WhatsApp vers Leno'o avec le message déjà écrit. Le numéro vient des Réglages (le changer là suffit, rien n'est écrit en dur dans les
+ * boutons) ; repli sur le numéro de la marque si les Réglages n'en ont pas ou si la base ne répond pas. Null seulement si aucun numéro n'est valide.
+ */
+export async function resolveSellerWhatsappUrl(text: string): Promise<string | null> {
+  try {
+    const settings = await prisma.storeSettings.findUnique({ where: { id: STORE_SETTINGS_ID }, select: { sellerWhatsApp: true } });
+    const link = whatsappLink(settings?.sellerWhatsApp, text);
+    if (link) return link;
+  } catch (error) {
+    logError('contact.whatsapp_lookup_failed', {}, error);
+  }
+  return whatsappLink(BRAND_CONTACT.phone, text);
 }
 
 // ---------------------------------------------------------------------------

@@ -1,0 +1,62 @@
+v0.41 (16 déc. 2026) — chantier « communication », livraison 2 : feuille « Écrire à Leno'o » sur tous les boutons WhatsApp du site.
+CUMULATIF : ce zip contient tout le projet, y compris v0.37 à v0.40. Plan complet et avancement : docs/PLAN-COMMUNICATION.md.
+
+À FAIRE APRÈS AVOIR COPIÉ LES FICHIERS
+Rien de nouveau en base (la migration 20261215120000_contact_messages de la v0.40 suffit : si elle n'est pas encore passée, npx prisma migrate deploy puis npx prisma generate).
+Pour essayer : toucher n'importe quel bouton WhatsApp du site (pied de page, accueil, pages d'information, panier) ; remplir ; envoyer ; ouvrir ensuite l'onglet « Messages » de l'administration.
+
+CE QUI CHANGE POUR LES CLIENTES
+- Un bouton WhatsApp du site ouvre d'abord une petite feuille « Écrire à Leno'o » : nom, « WhatsApp ou e-mail » (même champ que le formulaire de l'accueil), message DÉJÀ ÉCRIT par le bouton touché (la robe et les dates, ou le panier), consentement. Un lien « Passer directement sur WhatsApp » reste toujours visible : personne n'est bloqué.
+- « Envoyer et ouvrir WhatsApp » : le message est enregistré (onglet « Messages » de l'admin, avec la pastille), Leno'o est prévenue par e-mail, puis WhatsApp s'ouvre sur son numéro avec le message. Écran de réussite avec un bouton « Continuer sur WhatsApp » pour les téléphones qui refusent l'ouverture automatique.
+- Si l'enregistrement échoue (réseau, plus de 8 s, limite atteinte, service coupé) : message clair et lien « Ouvrir WhatsApp quand même » (le lien du bouton touché). WhatsApp reste toujours accessible.
+- Ctrl, Cmd, Maj, Alt ou clic du milieu sur un bouton WhatsApp : comportement normal (nouvel onglet), pas de feuille.
+- Sans JavaScript : les boutons restent de simples liens WhatsApp.
+- Si le son est activé : un carillon à l'envoi du message.
+
+CE QUI CHANGE POUR LEUNO'O
+- Les messages venus des boutons WhatsApp arrivent dans l'onglet « Messages » (source « Bouton WhatsApp », ou « Panier » pour « Commander »), avec le bouton d'origine dans la fiche (ex. « bouton Pied de page »). L'e-mail d'alerte porte l'objet « Nouveau message WhatsApp : … » ou « Nouveau message (panier) : … ».
+- Le numéro WhatsApp ouvert vient des Réglages (numéro de la boutique) ; si les Réglages n'en ont pas, celui de la marque. Changer le numéro dans Réglages suffit.
+- Les messages du panier : seul un MESSAGE est gardé, jamais une commande (rien n'est créé avant que Leno'o confirme).
+- Limites : mêmes garde-fous que le formulaire de contact (même origine obligatoire, champ piège, limites par adresse et par contact), avec leurs propres compteurs ; le plafond de 25 e-mails par jour est partagé avec le formulaire : au-delà, le message est gardé et visible dans l'admin, seule l'alerte e-mail est sautée.
+
+INTERRUPTEUR DE SECOURS
+NEXT_PUBLIC_WRITE_SHEET_ENABLED=0 : plus de feuille, tous les boutons redeviennent des liens WhatsApp directs, la route est fermée (503).
+
+LIENS QUI RESTENT DIRECTS (attribut data-wa-direct)
+Confirmation de réservation, confirmation de commande, mentions légales, et les liens de secours des deux formulaires de contact et de la feuille. Pour garder un autre bouton direct : lui ajouter l'attribut data-wa-direct.
+
+CE QUI N'A PAS CHANGÉ DANS LES STATISTIQUES
+Aucun nouvel évènement : le clic sur chaque bouton WhatsApp est compté comme avant (la feuille ne bloque pas le comptage).
+
+NOUVEAUX
+src/components/shop/WriteSheet.tsx
+src/content/write-sheet.ts
+src/lib/write-sheet.ts
+src/server/contact-guards.ts
+src/app/api/v1/messages/route.ts
+src/styles/write-sheet.css
+tests/unit/write-sheet.test.ts
+tests/unit/write-sheet-wiring.test.tsx
+tests/unit/messages.route.test.ts
+MANIFESTE-v0.41.txt
+
+MODIFIÉS
+docs/PLAN-COMMUNICATION.md
+src/app/(boutique)/layout.tsx                         (feuille montée derrière son interrupteur ; styles du formulaire d'accueil chargés partout)
+src/app/admin/(protege)/messages/[id]/page.tsx        (bouton d'origine)
+src/app/api/v1/contact/route.ts                       (garde-fous déplacés dans contact-guards.ts, comportement identique)
+src/components/landing/LandingContactForm.tsx         (lien de secours direct ; commentaire mis à jour)
+src/components/shop/ContactForm.tsx                   (lien de secours direct)
+src/components/shop/LegalDocument.tsx                 (lien direct)
+src/components/shop/OrderConfirmation.tsx             (lien direct)
+src/components/shop/ReservationConfirmation.tsx       (lien direct)
+src/components/shop/UiSounds.tsx                      (écoute les demandes de petits sons : carillon d'envoi)
+src/lib/constants/features.ts                         (WRITE_SHEET_ENABLED)
+src/lib/shop/sound.ts                                 (requestUiSound)
+src/lib/sound/ui-plan.ts                              (son « sent »)
+src/server/services/contact-messages.service.ts       (resolveSellerWhatsappUrl)
+tests/unit/contact-messages.service.test.ts
+tests/unit/ui-sound-plan.test.ts
+
+TESTÉ (sandbox sans base ni public/) : 24 contrôles réels dans Chromium (ouverture au clic, message prérempli, erreurs champ par champ, envoi, ouverture de WhatsApp, carillon, échecs limite / service coupé / réseau coupé, Ctrl + clic, panier, téléphone 390 px) ; 2 203 tests unitaires passent ; les 12 fichiers déjà en échec avant ce travail le restent, plus le test du MP3 de la v0.39 (le fichier public/audio/… n'était pas dans le zip reçu : il devrait passer chez vous).
+NON TESTÉ : ouverture réelle de l'application WhatsApp, envoi réel de l'e-mail, feuille sur un vrai téléphone, vrai bouton « Commander » du panier (testé avec un lien de même forme).

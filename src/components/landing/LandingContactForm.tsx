@@ -19,7 +19,9 @@ const emptyValues = (): MinimalContactValues => ({ name: '', contact: '', messag
 /**
  * Formulaire de contact de l'accueil (bloc « Contact »), version minimale : nom, « WhatsApp ou e-mail », message, une case, un bouton.
  * Il ne crée aucune page : il vit dans la section #contact de l'accueil et envoie par la route existante `POST /api/v1/contact`
- * (même origine obligatoire, limites de débit, champ piège, schéma partagé, envoi par Resend, rien gardé en base).
+ * (même origine obligatoire, limites de débit, champ piège, schéma partagé). Depuis la v0.40 le message est enregistré (onglet « Messages » de
+ * l'admin) avant l'alerte e-mail à Leno'o par Resend. Le lien de secours vers WhatsApp reste direct (`data-wa-direct`) : il apparaît
+ * justement quand l'enregistrement a échoué.
  *
  * Précautions propres au navigateur :
  *  - le bouton reste grisé tant que le script n'a pas démarré, et le formulaire est en `method="post"` : sans JavaScript, Entrée ne peut
@@ -200,7 +202,7 @@ export function LandingContactForm({ whatsappHref }: { whatsappHref: string | nu
           <p>{alert}</p>
           {whatsappHref ? (
             <p>
-              <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+              <a href={whatsappHref} target="_blank" rel="noopener noreferrer" data-wa-direct>
                 {copy.whatsappFallback}
               </a>
             </p>

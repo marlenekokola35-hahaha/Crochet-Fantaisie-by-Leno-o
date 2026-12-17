@@ -90,7 +90,7 @@ Objectif : tout ce que Leno’o reçoit a la même structure que chez Meëra, da
 
 **La route.** `POST /api/v1/messages`, même chaîne de garde-fous que `/api/v1/contact` (les deux appellent le même service `createContactMessage`). Réponse : `{ saved: true, whatsappUrl }`. Le lien WhatsApp est construit côté serveur depuis le numéro des Réglages (repli : numéro de la marque).
 
-**Ouverture de WhatsApp.** Après la réponse, navigation dans le même onglet vers le lien, et pilule « Continuer sur WhatsApp ». Si l’enregistrement échoue ou dépasse 8 s : message clair et lien WhatsApp construit côté navigateur. WhatsApp reste toujours accessible.
+**Ouverture de WhatsApp.** Après la réponse, WhatsApp s’ouvre dans un nouvel onglet (comme les liens d’origine : le site reste ouvert) et l’écran de réussite garde une pilule « Continuer sur WhatsApp » pour les téléphones qui refusent l’ouverture automatique. Si l’enregistrement échoue ou dépasse 8 s : message clair et lien du bouton touché (le même lien `wa.me` que sans la feuille). WhatsApp reste toujours accessible.
 
 **Où brancher.** Chaque lien garde son `href` `wa.me` : sans JavaScript rien ne change ; avec JavaScript, le clic est capté.
 
@@ -103,7 +103,7 @@ Objectif : tout ce que Leno’o reçoit a la même structure que chez Meëra, da
 
 **Admin : onglet Messages.** `/admin/messages` : liste en lignes (pas de cartes), filtres Nouveau / Lu / Traité / Tous. `/admin/messages/[id]` : coordonnées, message, contexte, « Répondre sur WhatsApp », « Répondre par e-mail », « Marquer traité », note interne. Ouvrir un message le passe en « Lu » et la pastille baisse.
 
-**Analytique.** Liste fermée de `events.ts` : `write_sheet_open` et `write_sheet_send`.
+**Analytique.** Aucun nouvel évènement : le clic sur chaque bouton WhatsApp est déjà compté par son identifiant (`whatsapp_hero`, `whatsapp_footer`, `cart_checkout`…) et la feuille ne bloque pas ce comptage. L’identifiant du bouton est gardé avec le message (fiche du message, dans l’admin).
 
 **Données personnelles.** Conservation 🟡 : coordonnées effacées 90 jours après « Traité » et au plus 12 mois après réception. Mise à jour de `CONSERVATION-DONNEES.md` et de la politique de confidentialité.
 
@@ -192,3 +192,18 @@ Fusionnée avec le zip v0.39 (musique d'ambiance et barres de défilement dorée
 **Pas vérifié ici :** un vrai envoi Resend, la migration sur Neon, le son sur iPhone (le commutateur silencieux le coupe en général), l'écoute réelle des sons (testés avec un faux lecteur audio qui compte les notes), l'affichage de l'onglet Messages avec des données réelles (pas de base dans mon environnement : testé par les tests unitaires et le typage seulement).
 
 **Reste à faire :** livraison 2 (feuille « Écrire à Leno'o », route `POST /api/v1/messages`, boutons WhatsApp), livraison 3 (feedback), passage des deux alertes restantes sur le kit.
+
+### Livraison v0.41 (16 déc. 2026) — lot 2 : feuille « Écrire à Leno'o »
+
+Faite : la feuille (fenêtre native, champs du formulaire d'accueil, message prérempli par le bouton touché), la route `POST /api/v1/messages`, le lien WhatsApp construit côté serveur depuis le numéro des Réglages, l'interrupteur `NEXT_PUBLIC_WRITE_SHEET_ENABLED`, la provenance (bouton ou panier) et le bouton d'origine dans la fiche du message, le carillon « message envoyé » (si le son est activé), les garde-fous partagés entre les deux routes (`contact-guards.ts`).
+
+**Écarts avec la version 1 du plan, et pourquoi :**
+- **Aucun bouton à modifier.** Le plan parlait de brancher une quinzaine de composants. Les liens `wa.me` restent de vrais liens (sans JavaScript, rien ne change) et un seul écouteur de clic les capte : les boutons futurs sont couverts d'office. Seuls les liens qui doivent rester directs portent `data-wa-direct` : confirmations de réservation et de commande, mentions légales, liens de secours des deux formulaires de contact et de la feuille.
+- **Le message prérempli vient du bouton.** Les boutons de robe, de réservation et du panier portent déjà leur texte (paramètre `text` du lien) : la feuille le reprend tel quel, coupé à la limite de 1 200 caractères sur une ligne complète s'il est trop long. Sans texte : « Bonjour Leno'o, j'aimerais avoir des informations. », avec le nom de la robe sur une fiche de robe.
+- **WhatsApp s'ouvre dans un nouvel onglet** et non dans l'onglet courant : c'est le comportement des liens d'origine, et le site (panier compris) reste ouvert.
+- **Pas de nouvel évènement de statistiques.** Voir §6.
+- **Messages « Panier »** : seul un message est gardé, jamais une commande (décision D4).
+
+**Pas vérifié ici :** l'ouverture réelle de l'application WhatsApp, l'envoi réel de l'e-mail d'alerte, la feuille sur un vrai téléphone (testée dans Chromium à 390 px et 1280 px), le clic sur le vrai bouton « Commander » du tiroir du panier (testé avec un lien de même forme placé dans `.cd-root`).
+
+**Reste à faire :** livraison 3 (feedback), passage des alertes de visite et de consommation sur le kit d'e-mail.

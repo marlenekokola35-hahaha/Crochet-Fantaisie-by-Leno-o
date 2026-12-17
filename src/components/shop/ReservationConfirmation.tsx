@@ -88,7 +88,7 @@ export function ReservationConfirmation({ reservation, variant = 'page', onConti
         {!inactive && reservation.whatsappUrl ? (
           <>
             <p>Envoyez votre demande à Leno’o sur WhatsApp : le message est déjà rédigé, il ne reste qu’à l’envoyer. Elle vous donnera les modalités de paiement.</p>
-            <a className="btn btn-block" href={reservation.whatsappUrl} target="_blank" rel="noopener noreferrer" data-track="whatsapp_reservation">
+            <a className="btn btn-block" href={reservation.whatsappUrl} target="_blank" rel="noopener noreferrer" data-wa-direct data-track="whatsapp_reservation">
               Envoyer ma demande sur WhatsApp
             </a>
           </>

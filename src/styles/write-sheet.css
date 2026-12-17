@@ -1,0 +1,54 @@
+/* Feuille « Écrire à Leno'o » (15 déc. 2026) : fenêtre native <dialog>, ouverte par les boutons WhatsApp du site.
+   Panneau vert profond, filet or, champs soulignés : les champs et boutons sont ceux du formulaire de l'accueil (`.cx`, `.btn`), aucun style de
+   bouton nouveau. Téléphone : feuille ancrée en bas de l'écran ; à partir de 700 px : fenêtre centrée. Pas d'ombre ; un seul mouvement lent (fondu
+   et léger glissement du panneau), supprimé si la personne a demandé de réduire les animations.
+   Contrastes sur #0C2014 : texte blanc 17:1, texte secondaire 74 % de blanc ≈ 9:1, filet or ≈ 4:1 (commande : seuil de 3:1).
+   Le défilement de l'arrière-plan est bloqué par la règle du site `body:has(dialog[open])` ; Lenis ignore les <dialog>. */
+
+.ws {
+  --ed-fg: #fff;
+  --ed-muted: rgb(255 255 255 / 0.74);
+  --ed-line: rgb(197 161 91 / 0.5);
+  --ws-gold: var(--color-gold, #c5a15b);
+  position: fixed;
+  inset: auto 0 0 0;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  max-height: 92dvh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-top: 1px solid rgb(197 161 91 / 0.75);
+  background: #0c2014;
+  color: var(--ed-fg);
+  font-family: var(--font-body);
+}
+.ws::backdrop { background: rgb(5 14 9 / 0.78); }
+
+.ws__panel { position: relative; padding: 1.75rem 1.25rem calc(1.75rem + env(safe-area-inset-bottom, 0px)); }
+.ws__title { margin: 0 3.25rem 0.75rem 0; font-family: var(--font-title, Georgia, serif); font-weight: 400; font-size: clamp(1.625rem, 6vw, 2.25rem); line-height: 1.15; color: var(--ed-fg); }
+.ws__text { margin: 0 0 0.25rem; max-width: 32rem; font-size: 0.9375rem; line-height: 1.6; color: var(--ed-muted); text-align: left; hyphens: manual; }
+.ws .cx { max-width: none; margin: 1.25rem 0 0; }
+.ws .cx--done { margin-top: 1rem; }
+.ws .cx--done .cx__done-text { font-size: clamp(1.35rem, 5vw, 1.75rem); }
+.ws .ws__direct { text-decoration: none; }
+
+/* Fermer : rond de 44 px, filet or ; or plein au survol. */
+.ws__close { position: absolute; top: 0.9rem; right: 0.9rem; display: inline-flex; align-items: center; justify-content: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 1px solid rgb(197 161 91 / 0.6); border-radius: 50%; background: transparent; color: var(--ed-fg); cursor: pointer; transition: background-color 0.25s ease, color 0.25s ease; }
+.ws__close:hover { background: var(--ws-gold); color: #0c2014; }
+.ws__close:focus-visible { outline: 2px solid var(--ws-gold); outline-offset: 3px; }
+
+@media (min-width: 43.75rem) {
+  .ws { inset: 0; width: min(36rem, calc(100% - 3rem)); max-height: calc(100dvh - 3rem); margin: auto; border: 1px solid rgb(197 161 91 / 0.45); }
+  .ws__panel { padding: 2.25rem 2.25rem 2.5rem; }
+  .ws__close { top: 1.25rem; right: 1.25rem; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ws[open] { animation: ws-in 0.4s var(--ease-brand, ease) both; }
+  .ws[open]::backdrop { animation: ws-fade 0.4s ease both; }
+  @keyframes ws-in { from { opacity: 0; transform: translateY(0.75rem); } to { opacity: 1; transform: none; } }
+  @keyframes ws-fade { from { opacity: 0; } to { opacity: 1; } }
+}

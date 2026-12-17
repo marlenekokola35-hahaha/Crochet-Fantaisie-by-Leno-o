@@ -1,38 +1,15 @@
-import { CONTACT_RATE_LIMITED_MESSAGE, CONTACT_FORM_UNAVAILABLE_MESSAGE } from '@/content/contact-messages';
+import { CONTACT_FORM_UNAVAILABLE_MESSAGE } from '@/content/contact-messages';
 import { CONTACT_RATE_LIMITS } from '@/lib/constants/contact';
 import { CONTACT_FORM_ENABLED } from '@/lib/constants/features';
 import { contactInputSchema } from '@/lib/validation/contact.schema';
 import { hashIdentifier } from '@/server/auth/tokens';
+import { enforceRateLimit, isHoneypotFilled, pathOfReferer } from '@/server/contact-guards';
 import { HttpError, assertSameOrigin, getClientIp, jsonOk, readJson, withApi } from '@/server/http';
 import { logInfo } from '@/server/logger';
 import { sendContactMessage } from '@/server/services/contact.service';
 import { consumeRateLimit } from '@/server/services/rate-limit';
 
 export const dynamic = 'force-dynamic';
-
-async function enforceRateLimit(key: string, rule: { limit: number; windowSeconds: number }, message: string = CONTACT_RATE_LIMITED_MESSAGE): Promise<void> {
-  const result = await consumeRateLimit(key, rule.limit, rule.windowSeconds);
-  if (!result.allowed) {
-    throw new HttpError(429, 'RATE_LIMITED', message, { retryable: true, retryAfterSeconds: result.retryAfterSeconds });
-  }
-}
-
-/** Chemin de la page d'où vient la requête (en-tête Referer), sans domaine ni paramètre ; null si illisible. */
-function pathOfReferer(referer: string | null): string | null {
-  if (!referer) return null;
-  try {
-    return new URL(referer).pathname;
-  } catch {
-    return null;
-  }
-}
-
-/** Champ piège : un humain ne le voit pas, un robot le remplit. */
-function isHoneypotFilled(body: unknown): boolean {
-  if (typeof body !== 'object' || body === null) return false;
-  const value = (body as { companyFax?: unknown }).companyFax;
-  return typeof value === 'string' && value.trim() !== '';
-}
 
 /**
  * Message d'un client à la vendeuse. Garde-fous dans l'ordre : interrupteur, origine, limite par IP, taille et type du

@@ -8,6 +8,13 @@ export const CHECKOUT_ENABLED = process.env.NEXT_PUBLIC_CHECKOUT_ENABLED === '1'
  */
 export const HOME_ANALYTICS_ENABLED = process.env.NEXT_PUBLIC_HOME_ANALYTICS_ENABLED !== '0';
 
+/**
+ * Feuille « Écrire à Leno'o » : les boutons WhatsApp du site ouvrent d'abord une petite feuille (nom, WhatsApp ou e-mail, message prérempli)
+ * qui enregistre le message dans l'admin, prévient Leno'o par e-mail, puis ouvre WhatsApp. Actif par défaut ; `NEXT_PUBLIC_WRITE_SHEET_ENABLED=0`
+ * la retire : tous les boutons redeviennent des liens WhatsApp directs, et la route est fermée.
+ */
+export const WRITE_SHEET_ENABLED = process.env.NEXT_PUBLIC_WRITE_SHEET_ENABLED !== '0';
+
 /** Formulaire de contact (envoi par Resend). Actif par défaut ; `NEXT_PUBLIC_CONTACT_FORM_ENABLED=0` le masque et ferme la route. */
 export const CONTACT_FORM_ENABLED = process.env.NEXT_PUBLIC_CONTACT_FORM_ENABLED !== '0';
 

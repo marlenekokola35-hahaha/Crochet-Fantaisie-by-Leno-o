@@ -14,12 +14,14 @@ vi.mock('@/server/db', () => ({ prisma: db }));
 vi.mock('@/server/logger', () => ({ logInfo: vi.fn(), logError: vi.fn() }));
 vi.mock('@/server/services/notifications.service', () => ({ sendMessageAlertNow }));
 
+import { BRAND_CONTACT } from '@/content/teaser';
 import {
   cleanPagePath,
   countNewContactMessages,
   createContactMessage,
   markContactMessageRead,
   purgeContactMessageContacts,
+  resolveSellerWhatsappUrl,
   setContactMessageNote,
   setContactMessageStatus,
 } from '@/server/services/contact-messages.service';
@@ -173,5 +175,21 @@ describe('rétention des coordonnées', () => {
     expect(call.data).toMatchObject({ name: 'Cliente', phoneE164: null, email: null, orderReference: null, contactPurgedAt: now });
     expect(call.data).not.toHaveProperty('message');
     expect(call.data).not.toHaveProperty('topic');
+  });
+});
+
+describe('resolveSellerWhatsappUrl', () => {
+  it('utilise le numéro des Réglages, avec le message de la cliente encodé (changer le numéro là suffit)', async () => {
+    db.storeSettings.findUnique.mockResolvedValueOnce({ sellerWhatsApp: '+225 05 11 22 33 44' });
+    const url = await resolveSellerWhatsappUrl('Bonjour Leno’o, une robe en 40 ?');
+    expect(url).toBe(`https://wa.me/2250511223344?text=${encodeURIComponent('Bonjour Leno’o, une robe en 40 ?')}`);
+  });
+
+  it('retombe sur le numéro de la marque si les Réglages n’en ont pas, ou si la base ne répond pas', async () => {
+    const brand = BRAND_CONTACT.phone.replace(/\D/g, '');
+    db.storeSettings.findUnique.mockResolvedValueOnce({ sellerWhatsApp: null });
+    expect(await resolveSellerWhatsappUrl('Bonjour')).toBe(`https://wa.me/${brand}?text=Bonjour`);
+    db.storeSettings.findUnique.mockRejectedValueOnce(new Error('base'));
+    expect(await resolveSellerWhatsappUrl('Bonjour')).toBe(`https://wa.me/${brand}?text=Bonjour`);
   });
 });

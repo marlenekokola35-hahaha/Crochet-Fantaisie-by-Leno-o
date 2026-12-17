@@ -18,7 +18,7 @@ function ContactLines({ settings }: { settings: Pick<ContactSettings, 'whatsappL
     <ul>
       {whatsappLink && (
         <li>
-          WhatsApp : <a href={whatsappLink} target="_blank" rel="noopener noreferrer">écrire à la boutique</a>
+          WhatsApp : <a href={whatsappLink} target="_blank" rel="noopener noreferrer" data-wa-direct>écrire à la boutique</a>
         </li>
       )}
       {contactEmail && (

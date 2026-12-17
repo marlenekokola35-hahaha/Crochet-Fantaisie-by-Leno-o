@@ -76,7 +76,7 @@ export function OrderConfirmation({
         {order.whatsappUrl ? (
           <>
             <p>Envoyez votre commande à la vendeuse sur WhatsApp : le message est déjà rédigé, il ne reste qu’à l’envoyer.</p>
-            <a className="btn btn-block" href={order.whatsappUrl} target="_blank" rel="noopener noreferrer">
+            <a className="btn btn-block" href={order.whatsappUrl} target="_blank" rel="noopener noreferrer" data-wa-direct>
               Envoyer ma commande sur WhatsApp
             </a>
           </>

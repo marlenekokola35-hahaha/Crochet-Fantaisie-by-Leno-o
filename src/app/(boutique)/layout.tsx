@@ -15,8 +15,9 @@ import { PageTransition } from '@/components/shop/PageTransition';
 import { HoverAccordions } from '@/components/shop/HoverAccordions';
 import { SoundToggle } from '@/components/shop/SoundToggle';
 import { UiSounds } from '@/components/shop/UiSounds';
+import { WriteSheet } from '@/components/shop/WriteSheet';
 import { PurchaseCartProvider } from '@/components/shop/PurchaseCartProvider';
-import { HOME_ANALYTICS_ENABLED, RESERVATION_ENABLED } from '@/lib/constants/features';
+import { HOME_ANALYTICS_ENABLED, RESERVATION_ENABLED, WRITE_SHEET_ENABLED } from '@/lib/constants/features';
 import { COLLECTION_PATH } from '@/lib/constants/routes';
 import { hasContactSection } from '@/lib/shop/contact';
 import { buildHeaderLinks, buildMenuItems } from '@/lib/shop/menu';
@@ -51,6 +52,8 @@ import '@/styles/uniforme.css';
 // 15 déc. 2026 : bouton du son d'ambiance et barres de défilement dorées.
 import '@/styles/sound.css';
 import '@/styles/scrollbars.css';
+import '@/styles/contact-minimal.css';
+import '@/styles/write-sheet.css';
 import '@/styles/design-system.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -100,6 +103,8 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <PageTransition />
       <SoundToggle />
       <UiSounds />
+      {/* Feuille « Écrire à Leno'o » : capte les clics sur les liens WhatsApp (interrupteur : NEXT_PUBLIC_WRITE_SHEET_ENABLED=0). */}
+      {WRITE_SHEET_ENABLED && <WriteSheet />}
       <HoverAccordions />
       <CookieBanner homeAnalytics={HOME_ANALYTICS_ENABLED} />
       <ConsentGatedAnalytics />

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import { MessageActions } from '@/components/admin/MessageActions';
 import { MessageOpener } from '@/components/admin/MessageOpener';
 import { LANDING } from '@/content/landing';
+import { TARGET_LABELS, isTrackTarget } from '@/lib/analytics/events';
 import { ADMIN_MESSAGES_PATH, MESSAGE_SOURCE_LABELS, MESSAGE_STATUS_LABELS, replyGreeting } from '@/lib/constants/messages';
 import { dateTime } from '@/lib/rental/desk/display';
 import { formatPhoneDisplay } from '@/lib/shop/phone';
@@ -30,6 +31,9 @@ export default async function MessagePage({ params }: { params: { id: string } }
   const topic = (LANDING.contact.form.topics as Record<string, string>)[message.topic] ?? message.topic;
   const waReply = message.phoneE164 ? whatsappLink(message.phoneE164, replyGreeting(message.name)) : null;
   const purged = message.contactPurgedAt !== null;
+  // Identifiant du bouton touché (feuille « Écrire à Leno'o »), s'il fait partie de la liste connue des statistiques.
+  const originId = typeof message.context === 'object' && message.context !== null && 'origin' in message.context ? String((message.context as { origin: unknown }).origin) : null;
+  const originLabel = originId && isTrackTarget(originId) ? TARGET_LABELS[originId] : null;
 
   return (
     <main>
@@ -44,6 +48,7 @@ export default async function MessagePage({ params }: { params: { id: string } }
       <p className="help-text">
         Reçu le {dateTime(message.createdAt.toISOString())} · {MESSAGE_SOURCE_LABELS[message.source]}
         {message.pagePath ? ` · page ${message.pagePath}` : ''}
+        {originLabel ? ` · bouton « ${originLabel} »` : ''}
       </p>
 
       <section className="card" aria-labelledby="message-texte">

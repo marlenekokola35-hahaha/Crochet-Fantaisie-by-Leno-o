@@ -33,3 +33,11 @@ export const UI_SOUND_BUTTON_SELECTOR = 'button, [role="button"], input[type="bu
 
 /** Éléments qui ne jouent jamais de son de bouton : désactivés, ou marqués `data-no-ui-sound` (bouton du son lui-même). */
 export const UI_SOUND_MUTED_SELECTOR = ':disabled, [aria-disabled="true"], [data-no-ui-sound], [data-no-ui-sound] *';
+
+/** Évènement pour demander un petit son depuis un composant (`detail.kind`) : il ne sonne que si le visiteur a activé le son (voir UiSounds). */
+export const UI_SOUND_EVENT = 'cf-ui-sound';
+
+export function requestUiSound(kind: 'click' | 'open' | 'close' | 'sent'): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent(UI_SOUND_EVENT, { detail: { kind } }));
+}
