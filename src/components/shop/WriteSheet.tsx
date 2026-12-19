@@ -8,6 +8,7 @@ import { buildMinimalContactPayload, MINIMAL_FIELD_ORDER, toMinimalErrors, valid
 import { createIdempotencyKey } from '@/lib/shop/checkout-form';
 import { requestUiSound } from '@/lib/shop/sound';
 import { cleanOrigin, parseWhatsappLink, prefillMessage, sourceOfLink, type SheetSource } from '@/lib/write-sheet';
+import { trapDomId, trapDomProps } from '@/lib/shop/honeypot';
 
 const copy = WRITE_SHEET;
 /** Au-delà, la cliente est prévenue et garde un accès direct à WhatsApp : la feuille ne la retient jamais plus longtemps. */
@@ -278,8 +279,8 @@ export function WriteSheet() {
 
                 {/* Champ piège : hors de l'écran, hors du parcours clavier et ignoré des lecteurs d'écran ; un robot le remplit, pas une personne. */}
                 <div className="cx__trap" aria-hidden="true">
-                  <label htmlFor={id('companyFax')}>Ne pas remplir</label>
-                  <input id={id('companyFax')} type="text" name="companyFax" tabIndex={-1} autoComplete="off" value={values.companyFax} onChange={(event) => change('companyFax', event.target.value)} />
+                  <label htmlFor={trapDomId(id('trap'))}>Ne pas remplir</label>
+        <input id={trapDomId(id('trap'))} {...trapDomProps} value={values.companyFax} onChange={(event) => change('companyFax', event.target.value)} />
                 </div>
 
                 {alert ? (

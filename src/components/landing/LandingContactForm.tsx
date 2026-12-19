@@ -6,6 +6,7 @@ import { postJson } from '@/lib/api-client';
 import { CONTACT_LIMITS } from '@/lib/constants/contact';
 import { buildMinimalContactPayload, MINIMAL_FIELD_ORDER, toMinimalErrors, validateMinimalContact, type MinimalContactValues, type MinimalErrors, type MinimalField } from '@/lib/contact-minimal';
 import { createIdempotencyKey } from '@/lib/shop/checkout-form';
+import { trapDomId, trapDomProps } from '@/lib/shop/honeypot';
 
 const copy = HOME_CONTACT;
 const SEND_TIMEOUT_MS = 15_000;
@@ -193,8 +194,8 @@ export function LandingContactForm({ whatsappHref }: { whatsappHref: string | nu
 
       {/* Champ piège : hors de l'écran, hors du parcours clavier et ignoré des lecteurs d'écran ; un robot le remplit, pas une personne. */}
       <div className="cx__trap" aria-hidden="true">
-        <label htmlFor={id('companyFax')}>Ne pas remplir</label>
-        <input id={id('companyFax')} type="text" name="companyFax" tabIndex={-1} autoComplete="off" value={values.companyFax} onChange={(event) => change('companyFax', event.target.value)} />
+        <label htmlFor={trapDomId(id('trap'))}>Ne pas remplir</label>
+        <input id={trapDomId(id('trap'))} {...trapDomProps} value={values.companyFax} onChange={(event) => change('companyFax', event.target.value)} />
       </div>
 
       {alert ? (

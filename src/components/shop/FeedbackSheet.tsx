@@ -9,6 +9,7 @@ import { buildFeedbackPayload, cleanReference, emptyFeedbackValues, FEEDBACK_FIE
 import { FEEDBACK_REFERENCE_ATTRIBUTE, OPEN_FEEDBACK_EVENT } from '@/lib/shop/feedback-events';
 import { requestUiSound } from '@/lib/shop/sound';
 import { StarRating } from './StarRating';
+import { trapDomId, trapDomProps } from '@/lib/shop/honeypot';
 
 type Status = 'idle' | 'sending' | 'done';
 const SEND_TIMEOUT_MS = 15_000;
@@ -302,8 +303,8 @@ function FeedbackForm({ initialReference, onClose }: { initialReference: string;
 
         {/* Champ piège : hors de l'écran, hors du parcours clavier et ignoré des lecteurs d'écran ; un robot le remplit, pas une personne. */}
         <div className="cx__trap" aria-hidden="true">
-          <label htmlFor={fieldId('companyFax')}>Ne pas remplir</label>
-          <input id={fieldId('companyFax')} type="text" tabIndex={-1} autoComplete="off" value={values.companyFax} onChange={(event) => set('companyFax', event.target.value)} />
+          <label htmlFor={trapDomId(fieldId('trap'))}>Ne pas remplir</label>
+          <input id={trapDomId(fieldId('trap'))} {...trapDomProps} value={values.companyFax} onChange={(event) => set('companyFax', event.target.value)} />
         </div>
 
         {problem ? (

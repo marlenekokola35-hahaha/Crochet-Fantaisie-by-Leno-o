@@ -1,0 +1,27 @@
+v0.43 (19 déc. 2026) — chantier « communication », fin du lot A : alertes de visite et de consommation sur le kit d'e-mail.
+DIFFÉRENTIEL : ce zip ne contient que les fichiers nouveaux ou modifiés depuis la v0.42. Copier par-dessus le projet. Plan et état « fait / pas encore fait » : docs/PLAN-COMMUNICATION.md (en tête).
+
+À FAIRE APRÈS AVOIR COPIÉ LES FICHIERS
+1) Rien côté base de données : aucune migration. (Les deux migrations de la v0.40 et de la v0.42 restent à passer si ce n'est pas fait : voir MANIFESTE-v0.42.txt.)
+2) npm test (les gabarits de visite et de consommation ont changé de fichier).
+
+CE QUI CHANGE
+- E-mail « Nouvelle visite » : même habillage que les autres e-mails reçus par Leno'o (bandeau vert avec filet or, fond ivoire, titre Georgia, tableau libellé / valeur). Textes, objet et version texte inchangés.
+- E-mail d'alerte de consommation d'un service : même habillage ; le niveau reste écrit en toutes lettres ; bouton « Ouvrir l'infrastructure » (absent sans NEXT_PUBLIC_SITE_URL). Textes, objet et version texte inchangés.
+- Les deux gabarits quittent src/server/services/email-templates.ts (un fichier par alerte, comme le contact et les avis). Aucun autre fichier ne les importait que notifications.service.ts et les tests.
+
+NOUVEAUX
+src/server/services/visitor-email.ts
+src/server/services/monitor-alert-email.ts
+tests/unit/visitor-email.test.ts
+MANIFESTE-v0.43-alertes.txt
+
+MODIFIÉS
+src/server/services/email-templates.ts      (les deux gabarits retirés ; import du niveau d'alerte retiré)
+src/server/services/notifications.service.ts (deux lignes d'import)
+tests/unit/email-templates.test.ts           (bloc « Nouvelle visite » déplacé dans visitor-email.test.ts)
+tests/unit/monitoring-email.test.ts          (import, + 3 tests : charte, texte d'aperçu, lien non http)
+docs/PLAN-COMMUNICATION.md                   (état au 19 déc., avancement v0.43)
+
+TESTÉ (sandbox sans base ni public/) : 57 tests des e-mails (visite 8, consommation 11, autres gabarits) et 25 du service de notifications passent ; aperçu des deux e-mails rendu dans Chromium à 390 px ; suite complète lancée avant et après le changement : mêmes 52 échecs (client Prisma non généré dans ma sandbox), 7 tests de plus qui passent.
+NON TESTÉ : rendu dans de vraies messageries (Gmail, Outlook, Apple Mail), envoi réel par Resend, typage complet du dépôt (Prisma non généré chez moi).

@@ -13,7 +13,7 @@ import { AdminNav } from './AdminNav';
  *   un menu), repliable en rail d'icônes ; le choix est mémorisé dans le navigateur. L'en-tête ne garde que « Boutique ».
  * - Téléphone et tablette : en-tête identique à celui de la landing (logo à gauche, bouton orange, bouton rond) et barre de
  *   navigation flottante en bas.
- * Les contenus du compte (liens, déconnexion) sont rendus côté serveur et passés en `sidebarAccount` / `sheetAccount`.
+ * Les contenus du compte (liens, déconnexion) sont rendus côté serveur et passés en `sidebarAccount` / `sheetAccount` (+ `sheetFoot` pour le pied du tiroir).
  */
 const RAIL_STORAGE_KEY = 'cf-admin-rail';
 
@@ -25,6 +25,8 @@ interface AdminShellProps {
   initial: string;
   sidebarAccount: ReactNode;
   sheetAccount: ReactNode;
+  /** Pied du tiroir du compte (téléphone) : bouton « Se déconnecter ». */
+  sheetFoot?: ReactNode;
   children: ReactNode;
 }
 
@@ -88,7 +90,7 @@ function AccountMenu({ name, initial, role, children }: { name: string; initial:
   );
 }
 
-export function AdminShell({ isOwner, badges, name, initial, sidebarAccount, sheetAccount, children }: AdminShellProps) {
+export function AdminShell({ isOwner, badges, name, initial, sidebarAccount, sheetAccount, sheetFoot, children }: AdminShellProps) {
   const [rail, setRail] = useState(false);
 
   // Préférence de repli : lue après l'affichage (le serveur ne la connaît pas), sans jamais casser si le stockage est bloqué.
@@ -154,7 +156,9 @@ export function AdminShell({ isOwner, badges, name, initial, sidebarAccount, she
                 Boutique
                 <span className="sr-only"> (s’ouvre dans un nouvel onglet)</span>
               </Link>
-              <AdminMobileMenu initial={initial}>{sheetAccount}</AdminMobileMenu>
+              <AdminMobileMenu initial={initial} foot={sheetFoot}>
+                {sheetAccount}
+              </AdminMobileMenu>
             </div>
           </div>
         </header>

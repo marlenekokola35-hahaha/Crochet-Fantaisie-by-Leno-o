@@ -91,11 +91,20 @@ describe('POST /api/v1/messages', () => {
     expect(createContactMessage.mock.calls[0]![1]).toMatchObject({ emailAllowed: false });
   });
 
-  it('champ piège rempli : faux succès sans rien enregistrer ni lien (la feuille garde alors le lien du bouton)', async () => {
+  it('champ piège rempli sur un message valide : pas de lien (la feuille garde celui du bouton) mais le message est GARDÉ, « suspect », sans alerte', async () => {
     const post = await loadPost();
-    const { response, json } = await call(post, request(validBody({ companyFax: 'http://spam.example' })));
+    const { response, json } = await call(post, request(validBody({ companyFax: 'AKATech Studio' })));
     expect(response.status).toBe(201);
     expect(json.data).toEqual({ saved: true, whatsappUrl: null });
+    expect(createContactMessage).toHaveBeenCalledTimes(1);
+    expect(createContactMessage.mock.calls[0]![1]).toMatchObject({ source: 'WHATSAPP_BUTTON', suspect: true, context: { origin: 'whatsapp_hero' } });
+    expect(createContactMessage.mock.calls[0]![1]).not.toHaveProperty('emailAllowed');
+  });
+
+  it('champ piège rempli sur un corps invalide : faux succès, rien n’est gardé', async () => {
+    const post = await loadPost();
+    const { response } = await call(post, request({ companyFax: 'x', message: 'x' }));
+    expect(response.status).toBe(201);
     expect(createContactMessage).not.toHaveBeenCalled();
   });
 

@@ -45,8 +45,11 @@ describe('formulaire de contact de l’accueil : sécurité côté navigateur', 
   });
 
   it('champ piège : hors du parcours clavier, caché aux lecteurs d’écran, vide, jamais en display:none', () => {
-    expect(html).toMatch(/aria-hidden="true"[^>]*><label[^>]*>Ne pas remplir<\/label><input[^>]*name="companyFax"[^>]*tabindex="-1"/i);
-    expect(html).toMatch(/name="companyFax"[^>]*value=""/);
+    // Nom neutre « cf-extra-note » (et non plus « companyFax » : le remplissage automatique du navigateur le remplissait, et le message était pris pour un robot).
+    expect(html).toMatch(/aria-hidden="true"[^>]*><label[^>]*>Ne pas remplir<\/label><input[^>]*name="cf-extra-note"[^>]*tabindex="-1"/i);
+    expect(html).toMatch(/name="cf-extra-note"[^>]*value=""/);
+    expect(html).not.toMatch(/companyFax|fax/i);
+    expect(html).toMatch(/data-1p-ignore="true"/);
     const css = readFileSync(path.resolve(__dirname, '../../src/styles/contact-minimal.css'), 'utf-8');
     const trap = /\.cx \.cx__trap \{([^}]*)\}/.exec(css)?.[1] ?? '';
     expect(trap).toContain('left: -10000px');

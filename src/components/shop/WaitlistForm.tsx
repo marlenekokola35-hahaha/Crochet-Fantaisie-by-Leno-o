@@ -6,6 +6,7 @@ import { postJson } from '@/lib/api-client';
 import { DEFAULT_DIAL_CODE } from '@/lib/shop/phone';
 import { waitlistInputSchema } from '@/lib/validation/waitlist.schema';
 import { PhoneInput } from './PhoneInput';
+import { trapDomId, trapDomProps } from '@/lib/shop/honeypot';
 
 interface Values {
   firstName: string;
@@ -138,8 +139,8 @@ export function WaitlistForm() {
 
       {/* Champ piège : invisible pour une personne, rempli par un robot. */}
       <div aria-hidden="true" style={{ position: 'absolute', left: '-9999px' }}>
-        <label htmlFor={id('companyFax')}>Ne pas remplir</label>
-        <input id={id('companyFax')} type="text" name="companyFax" tabIndex={-1} autoComplete="off" value={values.companyFax} onChange={(event) => change('companyFax', event.target.value)} />
+        <label htmlFor={trapDomId(id('trap'))}>Ne pas remplir</label>
+        <input id={trapDomId(id('trap'))} {...trapDomProps} value={values.companyFax} onChange={(event) => change('companyFax', event.target.value)} />
       </div>
 
       <div className="field">

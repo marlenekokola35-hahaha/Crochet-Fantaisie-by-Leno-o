@@ -22,6 +22,13 @@ export const MESSAGE_STATUS_LABELS: Record<MessageStatus, string> = {
 export const MESSAGE_RETENTION = { afterDoneDays: 90, maxMonths: 12 } as const;
 
 export const MESSAGE_NOTE_MAX = 1000;
+
+/**
+ * Note posée sur un message reçu avec le champ anti-robots rempli. Un vrai message peut arriver ainsi (remplissage automatique du navigateur) : on le
+ * GARDE, rangé en « Traité » (donc sans pastille ni alerte e-mail), et la fiche l'annonce. Rien n'est jamais perdu en silence.
+ */
+export const SUSPECT_MESSAGE_NOTE = 'Suspect : champ anti-robots rempli (aucune alerte envoyée).';
+export const isSuspectNote = (note: string | null | undefined): boolean => note === SUSPECT_MESSAGE_NOTE;
 /** Nombre de messages listés d'un coup dans l'admin. */
 export const MESSAGE_LIST_LIMIT = 100;
 

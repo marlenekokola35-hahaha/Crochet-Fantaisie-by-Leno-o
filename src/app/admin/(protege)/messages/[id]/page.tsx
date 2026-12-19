@@ -5,7 +5,7 @@ import { MessageActions } from '@/components/admin/MessageActions';
 import { MessageOpener } from '@/components/admin/MessageOpener';
 import { LANDING } from '@/content/landing';
 import { TARGET_LABELS, isTrackTarget } from '@/lib/analytics/events';
-import { ADMIN_MESSAGES_PATH, MESSAGE_SOURCE_LABELS, MESSAGE_STATUS_LABELS, replyGreeting } from '@/lib/constants/messages';
+import { ADMIN_MESSAGES_PATH, MESSAGE_SOURCE_LABELS, MESSAGE_STATUS_LABELS, isSuspectNote, replyGreeting } from '@/lib/constants/messages';
 import { dateTime } from '@/lib/rental/desk/display';
 import { formatPhoneDisplay } from '@/lib/shop/phone';
 import { whatsappLink } from '@/lib/shop/whatsapp';
@@ -50,6 +50,12 @@ export default async function MessagePage({ params }: { params: { id: string } }
         {message.pagePath ? ` · page ${message.pagePath}` : ''}
         {originLabel ? ` · bouton « ${originLabel} »` : ''}
       </p>
+
+      {isSuspectNote(message.internalNote) && (
+        <p className="alert-error" role="status">
+          Ce message est arrivé avec le champ anti-robots rempli : c’est le plus souvent un robot, mais ce peut être une vraie cliente dont le navigateur a rempli ce champ tout seul. Rien n’a été perdu : s’il a l’air vrai, répondez-lui.
+        </p>
+      )}
 
       <section className="card" aria-labelledby="message-texte">
         <h2 id="message-texte">{topic}</h2>

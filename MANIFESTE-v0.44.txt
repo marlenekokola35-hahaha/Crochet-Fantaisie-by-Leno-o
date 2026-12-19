@@ -1,0 +1,31 @@
+v0.44 (19 déc. 2026) — retouches : le son démarre après le loader, barre de navigation de l'admin lisible, tiroir du compte identique à celui de la landing.
+DIFFÉRENTIEL : ce zip ne contient que les fichiers nouveaux ou modifiés depuis la v0.43. Copier par-dessus le projet. Détail : docs/PLAN-COMMUNICATION.md (section « Livraison v0.44 »).
+
+À FAIRE APRÈS AVOIR COPIÉ LES FICHIERS
+1) Rien côté base de données : aucune migration.
+2) npm test.
+3) À regarder sur le téléphone : (a) activer le son, recharger dans un nouvel onglet : la musique doit démarrer seulement quand l'écran du loader a disparu ; (b) barre du bas de l'admin : les quatre groupes (Location, Échanges, Ventes, Boutique) lisibles, ouverts ou non ; (c) bouton rond « L » : le tiroir vert, le logo à gauche, la croix à droite.
+
+CE QUI CHANGE
+- Son : la musique d'un visiteur qui avait activé le son ne démarre plus pendant le loader. Elle attend la fin du loader (signal cf:loader-done), puis monte en fondu. Visites suivantes de la session ou animations réduites : elle part tout de suite. Filet de sécurité : 9 s.
+- Barre du bas de l'admin : le nom et l'icône des groupes non ouverts avaient la couleur du fond (vert foncé sur vert foncé) ; ils sont maintenant en ivoire.
+- Tiroir du compte (téléphone, tablette) : même habillage et même mouvement que le menu de la landing (panneaux verts, liens numérotés en capitales, pied avec la mention de droits). Le logo remplace le titre « Mon compte ». « Se déconnecter » est dans le pied (bouton secondaire de la charte).
+
+NOUVEAUX
+tests/unit/loader-sound.test.ts
+tests/unit/admin-drawer.test.tsx
+MANIFESTE-v0.44.txt
+
+MODIFIÉS
+src/lib/shop/loader.ts                       (signal de fin du loader, attente avec filet de sécurité)
+src/components/shop/FirstLoadLoader.tsx      (lance cf:loader-done quand il a disparu)
+src/components/shop/SoundToggle.tsx          (le choix mémorisé n'est lancé qu'après le loader)
+src/components/admin/AdminMobileMenu.tsx     (nouveau tiroir, mouvement GSAP comme MobileMenu)
+src/components/admin/AdminShell.tsx          (prop sheetFoot : pied du tiroir)
+src/app/admin/(protege)/AdminAccount.tsx     (variante « drawer » : liens numérotés)
+src/app/admin/(protege)/layout.tsx           (variante drawer + bouton de déconnexion dans le pied)
+src/styles/admin.css                         (styles .admin-drawer* à la place de l'ancien rideau .admin-sheet*, couleur des groupes de la barre du bas)
+docs/PLAN-COMMUNICATION.md                   (section « Livraison v0.44 »)
+
+TESTÉ (sandbox sans base ni public/) : 28 tests ajoutés passent ; suite complète avant/après : mêmes 49 échecs (client Prisma non généré, public/ absent), aucun nouvel échec. Essais dans Chromium : démarrage de la musique mesuré avant (61 ms, pendant le loader) et après (1 ms après la fin du loader) ; tiroir à 390 px et 320 px.
+NON TESTÉ : vrai téléphone (son sur iPhone, barre du navigateur), vrais logo et polices du site, typage complet du dépôt.

@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { EmptyState } from '@/components/admin/EmptyState';
-import { ADMIN_MESSAGES_PATH, MESSAGE_FILTER_PARAMS, MESSAGE_SOURCE_LABELS, MESSAGE_STATUS_LABELS, adminMessagePath, type MessageFilterKey } from '@/lib/constants/messages';
+import { ADMIN_MESSAGES_PATH, MESSAGE_FILTER_PARAMS, MESSAGE_SOURCE_LABELS, MESSAGE_STATUS_LABELS, adminMessagePath, isSuspectNote, type MessageFilterKey } from '@/lib/constants/messages';
 import { shortDateTime } from '@/lib/rental/desk/display';
 import { formatPhoneDisplay } from '@/lib/shop/phone';
 import { requireAdminPage } from '@/server/auth/guards';
@@ -88,6 +88,7 @@ export default async function MessagesPage({ searchParams }: Props) {
                   <span className="order-row-meta">
                     <span className="badge-row">
                       <span className={`badge ${item.status === 'NEW' ? 'badge-warn' : item.status === 'DONE' ? 'badge-ok' : ''}`}>{MESSAGE_STATUS_LABELS[item.status]}</span>
+                      {isSuspectNote(item.internalNote) && <span className="badge">Suspect</span>}
                     </span>
                     <span className="help-text">{shortDateTime(item.createdAt.toISOString())}</span>
                   </span>

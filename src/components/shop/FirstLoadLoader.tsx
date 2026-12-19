@@ -2,7 +2,7 @@
 
 import { gsap } from 'gsap';
 import { useEffect, useRef } from 'react';
-import { LOADER_EXIT_EVENT, LOADER_PHOTOS, LOADER_ROTATIONS, LOADER_TIMING, hasSeenIntro, markIntroSeen, skipScript } from '@/lib/shop/loader';
+import { LOADER_DONE_EVENT, LOADER_EXIT_EVENT, LOADER_PHOTOS, LOADER_ROTATIONS, LOADER_TIMING, hasSeenIntro, markIntroSeen, skipScript } from '@/lib/shop/loader';
 import { prefersReducedMotion } from '@/lib/shop/motion';
 
 interface FirstLoadLoaderProps {
@@ -17,6 +17,7 @@ interface FirstLoadLoaderProps {
  * Depuis le 13 déc. 2026 le nom de la marque n'est plus écrit en grand, lettre par lettre : seules les cartes et la petite ligne restent.
  *
  * - Après lui, la transition de page (PageTransition) ouvre le site : elle attend l'événement `cf:loader-exit`.
+ * - À sa fin il lance `cf:loader-done` : le son d'ambiance attend ce signal pour démarrer (voir SoundToggle).
  * - Une seule fois par session (clé `cf-intro-seen`) : un script en ligne placé AVANT le loader le masque tout de suite aux visites suivantes.
  * - « Réduire les animations » : pas de loader du tout (règle CSS, aucun JavaScript nécessaire).
  * - Sans JavaScript, ou si l'animation ne démarre pas : le loader disparaît tout seul au bout de 6 s (animation CSS de secours).
@@ -53,6 +54,8 @@ export function FirstLoadLoader({ kicker, logoSrc }: FirstLoadLoaderProps) {
       root.style.display = 'none';
       markIntroSeen(storage);
       announceExit();
+      // Le loader a disparu : le son d'ambiance (SoundToggle) peut démarrer maintenant, pas avant.
+      window.dispatchEvent(new CustomEvent(LOADER_DONE_EVENT));
     };
 
     const context = gsap.context(() => {

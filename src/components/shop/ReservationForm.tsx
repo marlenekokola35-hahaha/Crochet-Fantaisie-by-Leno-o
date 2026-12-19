@@ -10,6 +10,7 @@ import type { ReservationQuoteView } from '@/lib/shop/reservation-types';
 import { GpsButton } from '@/components/reservation/GpsButton';
 import '@/styles/gps-button.css';
 import { PhoneInput } from './PhoneInput';
+import { trapDomId, trapDomProps } from '@/lib/shop/honeypot';
 
 export type ReservationStatus = 'idle' | 'sending' | 'done';
 
@@ -202,8 +203,8 @@ export function ReservationForm(props: ReservationFormProps) {
 
       {/* Champ piège : invisible et hors du parcours clavier ; un robot le remplit, pas un humain. */}
       <div className="hp-field" aria-hidden="true">
-        <label htmlFor={id('companyFax')}>Ne pas remplir</label>
-        <input id={id('companyFax')} type="text" tabIndex={-1} autoComplete="off" {...text('companyFax')} />
+        <label htmlFor={trapDomId(idPrefix)}>Ne pas remplir</label>
+        <input id={trapDomId(idPrefix)} {...trapDomProps} value={values.companyFax} onChange={(event) => onChange('companyFax', event.target.value)} />
       </div>
 
       <section className="checkout-recap" aria-label="Montants" aria-live="polite">

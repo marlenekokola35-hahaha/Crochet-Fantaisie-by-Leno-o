@@ -7,6 +7,6 @@ import { createContactMessage } from '@/server/services/contact-messages.service
  * est quand même gardé et visible. La cliente n'est pas relancée par e-mail automatique (cela ferait de la boutique un relais de spam vers
  * n'importe quelle adresse).
  */
-export async function sendContactMessage(input: ContactInput, options: { emailAllowed?: boolean; pagePath?: string | null } = {}): Promise<void> {
-  await createContactMessage(input, { source: 'CONTACT_FORM', emailAllowed: options.emailAllowed, pagePath: options.pagePath });
+export async function sendContactMessage(input: ContactInput, options: { emailAllowed?: boolean; pagePath?: string | null; suspect?: boolean } = {}): Promise<void> {
+  await createContactMessage(input, { source: 'CONTACT_FORM', emailAllowed: options.emailAllowed, pagePath: options.pagePath, suspect: options.suspect });
 }

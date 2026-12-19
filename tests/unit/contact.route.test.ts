@@ -62,12 +62,29 @@ describe('POST /api/v1/contact', () => {
     expect(sendContactMessage).not.toHaveBeenCalled();
   });
 
-  it('champ piège rempli : faux succès, rien n’est envoyé', async () => {
+  it('champ piège rempli sur un message VALIDE (remplissage automatique du navigateur) : le visiteur voit « envoyé » et le message est GARDÉ, marqué « suspect »', async () => {
     const post = await loadPost();
-    const { response, json } = await call(post, request(validBody({ companyFax: 'http://spam.example' })));
+    const { response, json } = await call(post, request(validBody({ companyFax: 'AKATech Studio' })));
     expect(response.status).toBe(201);
     expect(json.data.sent).toBe(true);
+    expect(sendContactMessage).toHaveBeenCalledTimes(1);
+    expect(sendContactMessage.mock.calls[0]![1]).toMatchObject({ suspect: true });
+    // Pas de compteur de limite par contact ni de plafond d'e-mails consommé : un message suspect ne coûte rien à Leno'o.
+    expect(consumeRateLimit).toHaveBeenCalledTimes(1);
+  });
+
+  it('champ piège rempli sur un corps invalide (robot qui remplit tout) : faux succès, rien n’est gardé', async () => {
+    const post = await loadPost();
+    const { response } = await call(post, request({ companyFax: 'http://spam.example', message: 'x' }));
+    expect(response.status).toBe(201);
     expect(sendContactMessage).not.toHaveBeenCalled();
+  });
+
+  it('champ piège rempli : même si l’enregistrement échoue, la réponse reste un faux succès (un robot n’apprend rien)', async () => {
+    sendContactMessage.mockRejectedValueOnce(new Error('base'));
+    const post = await loadPost();
+    const { response } = await call(post, request(validBody({ companyFax: 'x' })));
+    expect(response.status).toBe(201);
   });
 
   it('429 : trop de messages depuis la même adresse', async () => {

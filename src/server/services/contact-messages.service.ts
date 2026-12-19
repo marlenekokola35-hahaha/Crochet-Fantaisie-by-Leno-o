@@ -1,7 +1,7 @@
 import { Prisma, type ContactMessage } from '@prisma/client';
 import { CONTACT_FORM_UNAVAILABLE_MESSAGE } from '@/content/contact-messages';
 import { BRAND_CONTACT } from '@/content/teaser';
-import { MESSAGE_LIST_LIMIT, MESSAGE_NOTE_MAX, MESSAGE_RETENTION, messageDedupeKey, type MessageSource, type MessageStatus } from '@/lib/constants/messages';
+import { MESSAGE_LIST_LIMIT, MESSAGE_NOTE_MAX, MESSAGE_RETENTION, SUSPECT_MESSAGE_NOTE, messageDedupeKey, type MessageSource, type MessageStatus } from '@/lib/constants/messages';
 import { STORE_SETTINGS_ID } from '@/lib/constants/store';
 import { whatsappLink } from '@/lib/shop/whatsapp';
 import type { ContactInput } from '@/lib/validation/contact.schema';
@@ -24,6 +24,8 @@ export interface CreateMessageOptions {
   context?: Prisma.InputJsonValue;
   /** false : le plafond quotidien d'e-mails est atteint ; le message est gardé, seule l'alerte e-mail est sautée. */
   emailAllowed?: boolean;
+  /** Reçu avec le champ anti-robots rempli : gardé mais rangé en « Traité » avec une note, sans pastille ni alerte e-mail. */
+  suspect?: boolean;
 }
 
 /** Garde seulement le chemin d'une page (jamais de paramètre ni d'adresse complète) ; null si ce n'est pas un chemin du site. */
@@ -73,6 +75,7 @@ export async function createContactMessage(input: ContactInput, options: CreateM
         message: input.message,
         pagePath: cleanPagePath(options.pagePath),
         ...(options.context !== undefined ? { context: options.context } : {}),
+        ...(options.suspect ? { status: 'DONE' as const, readAt: new Date(), doneAt: new Date(), internalNote: SUSPECT_MESSAGE_NOTE } : {}),
       },
       select: { id: true },
     });
@@ -86,7 +89,8 @@ export async function createContactMessage(input: ContactInput, options: CreateM
     throw new HttpError(503, 'SERVICE_UNAVAILABLE', CONTACT_FORM_UNAVAILABLE_MESSAGE, { retryable: true });
   }
 
-  logInfo('contact.stored', { topic: input.topic, channel: input.replyChannel, source: options.source ?? 'CONTACT_FORM' });
+  logInfo('contact.stored', { topic: input.topic, channel: input.replyChannel, source: options.source ?? 'CONTACT_FORM', suspect: options.suspect === true });
+  if (options.suspect) return { id, duplicate: false }; // pas d'alerte pour un message suspect
   if (options.emailAllowed === false) logInfo('contact.email_skipped_daily_cap');
   else await queueAlert(id);
   return { id, duplicate: false };

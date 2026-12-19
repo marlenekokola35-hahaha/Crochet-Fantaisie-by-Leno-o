@@ -1,0 +1,48 @@
+v0.43 (19 déc. 2026) — correction : des messages saisis dans le formulaire de contact n'arrivaient pas dans l'onglet « Messages ».
+ZIP DIFFÉRENTIEL depuis la v0.42 : seuls les fichiers nouveaux ou modifiés sont dedans, avec leur chemin. Copier par-dessus le projet v0.42. Aucune migration, aucune dépendance nouvelle.
+
+CAUSE (trouvée par rejeu de la chaîne complète)
+Chaque formulaire a un « champ piège » anti-robots, caché hors de l'écran. Il s'appelait « companyFax ». Les navigateurs remplissent automatiquement les champs dont le nom ressemble à « entreprise » / « fax », même cachés : le champ arrivait rempli, le serveur prenait le message pour un robot et répondait « envoyé » SANS RIEN ENREGISTRER. Le visiteur voyait un succès, Leno'o ne recevait ni message dans l'admin ni e-mail. (Je n'ai pas pu confirmer que c'est ce qui s'est passé chez vous : voir « À vérifier ».)
+
+CORRECTION
+1) Champ piège à nom neutre (« cf-extra-note », sans « company », « fax », « phone », « address »…), ignoré des gestionnaires de mots de passe, dans les HUIT formulaires qui en avaient un : contact de l'accueil, page contact, feuille « Écrire à Leno'o », fenêtre d'avis, réservation, commande, lettre d'information, liste d'attente. Les réservations et commandes pouvaient subir la même perte. (Seul le DOM change : la clé « companyFax » du corps de la requête reste celle que lisent les routes.)
+2) Messages (formulaire de contact + feuille « Écrire à Leno'o ») : si le champ piège est rempli mais que le message est VALIDE, il est GARDÉ, rangé en « Traité » avec la note « Suspect : champ anti-robots rempli », sans pastille et sans e-mail. Le visiteur voit toujours « envoyé ». Un corps invalide avec le piège rempli (robot) reste ignoré.
+3) Admin : badge « Suspect » dans la liste des messages, bandeau sur la fiche (« rien n'a été perdu : s'il a l'air vrai, répondez-lui »).
+
+À VÉRIFIER APRÈS LA MISE EN LIGNE
+- Les deux migrations sont passées (npx prisma migrate deploy, puis npx prisma generate). Sinon : le formulaire affiche une erreur « momentanément indisponible » et l'onglet « Messages » ne s'ouvre pas.
+- Recharger la page du site avant d'essayer (une page ouverte avant garde l'ancien champ).
+- Envoyer un vrai message par le formulaire de l'accueil, puis le retrouver dans « Messages » (pastille + e-mail d'alerte).
+- Dans « Messages », filtre « Traités » : chercher des messages marqués « Suspect ». S'il y en a de vrais, c'est la confirmation de la cause.
+- Journaux Vercel : la ligne « contact.honeypot » compte les déclenchements du piège.
+
+NOUVEAUX
+src/lib/shop/honeypot.ts
+tests/unit/honeypot.test.ts
+tests/unit/contact-chain.test.ts
+MANIFESTE-v0.43-champ-piege.txt
+
+MODIFIÉS
+docs/PLAN-COMMUNICATION.md
+src/app/admin/(protege)/messages/page.tsx            (badge « Suspect »)
+src/app/admin/(protege)/messages/[id]/page.tsx       (bandeau « Suspect »)
+src/app/api/v1/contact/route.ts                      (message valide + piège rempli : gardé en « Suspect »)
+src/app/api/v1/messages/route.ts                     (idem pour la feuille « Écrire à Leno'o »)
+src/components/landing/LandingContactForm.tsx        (champ piège durci)
+src/components/shop/ContactForm.tsx                  (idem)
+src/components/shop/WriteSheet.tsx                   (idem)
+src/components/shop/FeedbackSheet.tsx                (idem)
+src/components/shop/ReservationForm.tsx              (idem)
+src/components/shop/CheckoutForm.tsx                 (idem)
+src/components/shop/NewsletterForm.tsx               (idem)
+src/components/shop/WaitlistForm.tsx                 (idem)
+src/lib/constants/messages.ts                        (note « Suspect »)
+src/server/services/contact-messages.service.ts      (option suspect)
+src/server/services/contact.service.ts               (option suspect)
+tests/unit/contact.route.test.ts
+tests/unit/messages.route.test.ts
+tests/unit/contact-messages.service.test.ts
+tests/unit/landing-contact-form.test.tsx
+
+TESTÉ (sandbox sans base ni public/) : chaîne complète rejouée (message normal enregistré « Nouveau » ; piège rempli : gardé « Suspect » sans alerte) ; formulaire d'accueil vérifié dans Chromium (plus aucun champ « companyFax » ou « fax » dans la page, piège neutre caché et hors clavier, envoi normal réussi) ; 2 301 tests unitaires passent ; les fichiers de test déjà en échec avant ce chantier le restent, plus le test du MP3 de la v0.39 (public/ absent de mon zip).
+NON TESTÉ : le navigateur réel qui remplit tout seul le champ (je ne peux pas reproduire le remplissage automatique ici), la base réelle, l'envoi réel de l'e-mail.

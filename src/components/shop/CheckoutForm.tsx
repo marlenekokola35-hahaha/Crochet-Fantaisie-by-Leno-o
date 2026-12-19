@@ -8,6 +8,7 @@ import { deliveryNoticeLines, type DeliveryNotes } from '@/lib/shop/delivery-del
 import { delayForDestination, type PublicZones } from '@/lib/shop/zones';
 import { OrderNotice, OrderTotals } from './OrderSummary';
 import { PhoneInput } from './PhoneInput';
+import { trapDomId, trapDomProps } from '@/lib/shop/honeypot';
 
 export type CheckoutStatus = 'idle' | 'sending' | 'done';
 
@@ -201,8 +202,8 @@ export function CheckoutForm(props: CheckoutFormProps) {
 
       {/* Champ piège : invisible et hors du parcours clavier ; un robot le remplit, pas un humain. */}
       <div className="hp-field" aria-hidden="true">
-        <label htmlFor={id('companyFax')}>Ne pas remplir</label>
-        <input id={id('companyFax')} type="text" tabIndex={-1} autoComplete="off" {...text('companyFax')} />
+        <label htmlFor={trapDomId(idPrefix)}>Ne pas remplir</label>
+        <input id={trapDomId(idPrefix)} {...trapDomProps} value={values.companyFax} onChange={(event) => onChange('companyFax', event.target.value)} />
       </div>
 
       <OrderTotals subtotal={recap.subtotal} zoneType={values.zoneType} estimated {...amounts} />

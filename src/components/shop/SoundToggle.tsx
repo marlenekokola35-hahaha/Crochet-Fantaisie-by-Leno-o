@@ -3,6 +3,7 @@
 import gsap from 'gsap';
 import { useEffect, useRef, useState } from 'react';
 import { cld } from '@/lib/cloudinary-static';
+import { whenLoaderDone } from '@/lib/shop/loader';
 import { SOUND_STORAGE_KEY, announceSoundChange } from '@/lib/shop/sound';
 
 /** Chemin local du son (public/audio) : lu depuis Cloudinary une fois `npm run media:sync` fait, sinon depuis le site lui-même. */
@@ -41,6 +42,7 @@ const write = (value: 'on' | 'off') => {
  *  - Son qui monte et descend en douceur (fondu). Le choix est retenu : au retour, la musique reprend dès le premier toucher ou clic.
  *  - Le bouton est dans la mise en page du site : la musique continue d'une page à l'autre sans coupure.
  *  - Elle s'arrête quand l'onglet passe en arrière-plan, et reprend au retour.
+ *  - Elle ne démarre jamais pendant le loader (19 déc. 2026) : un choix mémorisé attend la fin du loader (`whenLoaderDone`), puis la musique monte en fondu.
  *  - Le fichier n'est téléchargé qu'à la première activation. Styles : `sound.css`.
  */
 export function SoundToggle() {
@@ -48,6 +50,8 @@ export function SoundToggle() {
   const fade = useRef<gsap.core.Tween | null>(null);
   const wantedRef = useRef(false);
   const usedFallback = useRef(false);
+  /** Le loader est terminé (ou n'a pas lieu) : la musique peut démarrer toute seule. Avant, seul un geste explicite du visiteur la lance. */
+  const loaderDoneRef = useRef(false);
   const [wanted, setWanted] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [hint, setHint] = useState(false);
@@ -107,26 +111,33 @@ export function SoundToggle() {
     if (saved === null) setHint(true); // jamais choisi : petit rappel discret sur le bouton
     const cleanups: Array<() => void> = [];
 
+    // Le bouton reflète tout de suite le choix mémorisé, mais la musique n'est lancée qu'une fois le loader terminé.
     if (saved === 'on') {
       wantedRef.current = true;
       setWanted(true);
-      // Retour d'un visiteur qui avait activé le son : on essaie tout de suite ; sans geste préalable le navigateur refuse, on reprend au premier toucher.
-      void start().then((ok) => {
-        if (ok || !wantedRef.current) return;
-        const resume = () => {
-          if (wantedRef.current) void start();
-        };
-        const events = ['pointerdown', 'keydown', 'touchend'] as const;
-        events.forEach((name) => window.addEventListener(name, resume, { once: true, passive: true }));
-        cleanups.push(() => events.forEach((name) => window.removeEventListener(name, resume)));
-      });
     }
+    cleanups.push(
+      whenLoaderDone(() => {
+        loaderDoneRef.current = true;
+        if (!wantedRef.current) return;
+        // Retour d'un visiteur qui avait activé le son : on essaie dès la fin du loader ; sans geste préalable le navigateur refuse, on reprend au premier toucher.
+        void start().then((ok) => {
+          if (ok || !wantedRef.current) return;
+          const resume = () => {
+            if (wantedRef.current) void start();
+          };
+          const events = ['pointerdown', 'keydown', 'touchend'] as const;
+          events.forEach((name) => window.addEventListener(name, resume, { once: true, passive: true }));
+          cleanups.push(() => events.forEach((name) => window.removeEventListener(name, resume)));
+        });
+      }),
+    );
 
     const onVisibility = () => {
       const audio = audioRef.current;
       if (!audio || !wantedRef.current) return;
       if (document.hidden) audio.pause();
-      else void start();
+      else if (loaderDoneRef.current) void start();
     };
     document.addEventListener('visibilitychange', onVisibility);
 

@@ -2,13 +2,13 @@
 
 *Version 1 · 15 décembre 2026 · lu dans `crochet-fantaisie-9.zip` (By Leno’o) et `boutique-24.zip` (Meëra). Ce fichier est la copie du plan ; l’avancement de chaque livraison est noté en bas.*
 
-## État au 19 décembre 2026 (v0.43) — fait / pas encore fait
+## État au 19 décembre 2026 (v0.45) — fait / pas encore fait
 
 | Demande | État | Livré en | Reste à faire ou à vérifier |
 |---|---|---|---|
 | 1. Feedback (retours clientes) | **Fait** | v0.42 | Voir ci-dessous « Pas encore fait » |
 | 2. E-mails HTML vers la vendeuse (gabarits de Meëra, charte By Leno'o) | **Fait** (code, tests, aperçu 390 px) | v0.40, v0.42 et v0.43 (alertes de visite et de consommation) | Envoi réel à essayer (ligne 3) |
-| 3. Messages du formulaire de contact → Resend → e-mail de la vendeuse | **Fait** (code et tests) | v0.40 | Envoi réel jamais essayé : à vérifier |
+| 3. Messages du formulaire de contact → Resend → e-mail de la vendeuse | **Fait** (code et tests) ; **perte de messages corrigée** | v0.40, correction en v0.43 (champ anti-robots) | Envoi réel jamais essayé : à vérifier. Après cette correction, envoyer un vrai message et le retrouver dans « Messages » |
 | 4. Boutons WhatsApp → feuille → onglet Messages + pastille + e-mail + WhatsApp | **Fait** (code, tests, Chromium) | v0.40 et v0.41 | Essai sur un vrai téléphone |
 | 5. Son glamour avec bouton activé / coupé | **Fait** | v0.39 (musique), v0.40 (sons de boutons et accordéons), v0.41 (carillon d'envoi), v0.42 (bouton en icône seule) | Essai sur iPhone |
 | Divers : barres de défilement | **Fait** | v0.39 (site), v0.40 (admin) | — |
@@ -252,7 +252,7 @@ Faite : la feuille (fenêtre native, champs du formulaire d'accueil, message pr�
 
 **Testé :** une vingtaine de contrôles dans Chromium pour la fenêtre d'avis (ouverture par le pied de page et par `?avis=`, notes au clavier, sujets, envoi, échecs, rouverture avec nouvelle clé, téléphone 390 px) ; 2 283 tests unitaires passent ; les fichiers de test déjà en échec avant ce chantier le restent.
 
-### Livraison v0.43 (19 déc. 2026) — fin du lot A : alertes de visite et de consommation sur le kit d'e-mail
+### Livraison v0.43 (19 déc. 2026, 1 sur 2) — fin du lot A : alertes de visite et de consommation sur le kit d'e-mail
 
 **Fait :**
 - Alerte « Nouvelle visite » (`NEW_VISITOR`) : nouveau fichier `visitor-email.ts`, sur le kit (bandeau vert avec filet or, fond ivoire, titre en Georgia, tableau libellé / valeur, note de confidentialité, pied de page avec le nom de la marque et l'heure d'arrivée). Texte d'aperçu : zone et provenance.
@@ -266,3 +266,48 @@ Faite : la feuille (fenêtre native, champs du formulaire d'accueil, message pr�
 
 **Testé :** 8 tests pour la visite (déplacés puis étendus : charte, échappement du contenu venu du navigateur, objet sur une ligne), 3 tests ajoutés pour la consommation (charte, texte d'aperçu, lien non http(s) refusé) ; aperçu des deux e-mails rendu dans Chromium à 390 px ; toute la suite lancée avant et après : mêmes 52 échecs dans mon environnement (client Prisma non généré), 7 tests de plus qui passent.
 **Pas vérifié :** le rendu dans de vraies messageries (Gmail, Outlook, Apple Mail) ; l'envoi réel par Resend ; le typage complet du dépôt (Prisma non généré chez moi : les seules erreurs de `notifications.service.ts` sont celles du client Prisma absent).
+
+### Livraison v0.43 (19 déc. 2026, 2 sur 2) — correction : des messages du formulaire de contact n'arrivaient pas dans « Messages »
+
+**Ce qui se passait.** Tous les formulaires du site portent un « champ piège » anti-robots, caché hors de l'écran, qu'un humain ne remplit pas. Il s'appelait `companyFax`. Les navigateurs remplissent automatiquement les champs dont le nom ressemble à « entreprise » ou « fax », même cachés : le champ piège arrivait rempli, le serveur prenait le message pour un robot et répondait « envoyé » **sans rien enregistrer**. Le visiteur voyait un succès, Leno'o ne recevait rien (ni dans « Messages », ni par e-mail). Reproduit par un test qui rejoue la chaîne complète (route et service réels, base simulée) : message normal enregistré ; même message avec le piège rempli : rien d'enregistré. C'est la seule façon que j'aie trouvée de perdre un message sans le dire. Je n'ai pas pu confirmer que c'est bien ce qui s'est produit chez toi (voir « À vérifier »).
+
+**Ce qui est corrigé :**
+- **Champ piège à nom neutre** (`cf-extra-note`, sans « company », « fax », « phone », « address »…), ignoré des gestionnaires de mots de passe, dans les **huit** formulaires qui en avaient un : contact de l'accueil, page contact, feuille « Écrire à Leno'o », fenêtre d'avis, réservation, commande, lettre d'information, liste d'attente. Les réservations et commandes pouvaient subir la même perte.
+- **Plus aucune perte silencieuse côté serveur** pour les messages (formulaire de contact et feuille « Écrire à Leno'o ») : si le champ piège est rempli mais que le message est valide, il est **gardé**, rangé en « Traité » avec la note « Suspect : champ anti-robots rempli », **sans pastille et sans e-mail**. Un robot n'y gagne rien ; une vraie cliente n'y perd rien. Le visiteur voit toujours « envoyé ». Un message invalide avec le piège rempli (robot) reste ignoré.
+- **Admin :** badge « Suspect » dans la liste et bandeau sur la fiche (« rien n'a été perdu : s'il a l'air vrai, répondez-lui »).
+- **Garde-fous de test :** la chaîne complète est maintenant testée de façon permanente ; un test interdit tout nom « companyFax » ou « fax » dans le navigateur.
+
+**Pas corrigé / à savoir :** les réservations, commandes, liste d'attente, lettre d'information et avis gardent leur comportement serveur (faux succès si le piège est rempli), mais le champ n'est plus reconnu par le remplissage automatique, ce qui supprime la cause. Si tu veux la même garantie « jamais perdu » sur ces routes, il faut un état « suspect » dans leurs tables.
+
+**À vérifier de ton côté :**
+1. Les deux migrations sont passées sur Neon (`npx prisma migrate deploy`) : sinon le formulaire affiche une erreur « momentanément indisponible » et l'onglet Messages ne marche pas.
+2. Une page déjà ouverte avant la mise en ligne garde l'ancien champ : recharger la page.
+3. Dans « Messages » (filtre « Traités »), chercher des messages « Suspect » : s'il y en a de vrais, c'est la confirmation de la cause.
+4. Dans les journaux Vercel, la ligne `contact.honeypot` montre combien de fois le piège s'est déclenché.
+
+### Livraison v0.44 (19 déc. 2026) — retouches : son après le loader, barre de l'admin lisible, tiroir du compte comme celui de la landing
+
+**Demandes (captures de la cliente) :** la musique ne doit démarrer qu'une fois le loader terminé ; dans la navigation de l'admin sur téléphone, des noms et icônes se confondent avec le fond ; le tiroir « Mon compte » doit être le même que celui de la landing, avec le logo à la place du titre.
+
+**Fait :**
+- **Son.** Avant, un visiteur qui avait activé le son entendait la musique dès le chargement, pendant le loader (mesuré dans Chromium avec un faux lecteur : lecture à 61 ms, loader fini à 3,7 s). Maintenant `SoundToggle` attend `whenLoaderDone` (`lib/shop/loader.ts`) : la lecture part 1 ms après `cf:loader-done`, lancé par `FirstLoadLoader` quand il a disparu de l'écran. Aux visites suivantes de la session (loader sauté) ou avec « Réduire les animations », elle part tout de suite. Un minuteur de secours (9 s) évite qu'un signal perdu garde le son muet. Le bouton affiche tout de suite le choix mémorisé ; seul le lancement de la musique attend. Au retour dans l'onglet, la musique ne repart pas tant que le loader n'est pas fini.
+- **Barre du bas de l'admin.** Cause : le bouton de chaque groupe (Location, Échanges, Ventes, Boutique) avait `color: inherit`, donc la couleur du texte de la page (vert foncé #10241D), identique au fond de la barre : les groupes non ouverts (Échanges et Ventes sur la capture) étaient invisibles, texte et icône. Ils sont maintenant en ivoire (contraste ≈ 15:1) ; un test compare la couleur au fond (≥ 4,5:1) pour que ça ne revienne pas.
+- **Tiroir du compte** (`AdminMobileMenu.tsx`, `AdminAccount variant="drawer"`, styles `.admin-drawer*` dans `admin.css`) : même habillage et même mouvement que le menu plein écran de la landing (`MobileMenu`) : deux panneaux verts qui se déploient, liens numérotés 01/ 02/… en capitales Bodoni qui montent un à un (mêmes durées et même vitesse de fermeture, vérifiées par un test), pied avec la mention de droits. Le logo est à gauche à la place de « Mon compte » (il ramène au tableau de bord) ; croix en or à droite. « Se déconnecter » est dans le pied, en bouton secondaire de la charte (pilule or sans contour, transparente au survol). Échap et la croix referment avec le mouvement ; « Réduire les animations » : ouverture et fermeture sans mouvement ; la page ne défile pas derrière.
+
+**Écarts avec la demande, et pourquoi :**
+- Le tiroir de la landing sous 700 px est le menu plein écran ; je l'ai repris tel quel, y compris sur tablette (jusqu'à 900 px, là où la barre latérale prend le relais), alors que la landing garde ses rideaux entre 700 et 960 px. Un seul tiroir pour tout l'admin mobile.
+- Les liens du tiroir sont un peu moins grands que ceux de la landing (« Export des commandes » est long et serait passé à la ligne sur trois lignes).
+
+**Testé :** 13 tests pour le son et le loader (attente, signal unique, minuteur de secours, annulation, branchement) et 15 pour le tiroir et la barre du bas ; mesure du démarrage de la musique, avant et après, dans Chromium ; tiroir essayé dans Chromium à 390 px et 320 px (ouverture, Échap, croix, réouverture qui rejoue le mouvement, animations réduites, compte « équipe » à deux liens, aucun débordement) ; suite complète avant et après : mêmes 49 échecs dans mon environnement (client Prisma non généré, dossier `public/` absent), 28 tests de plus qui passent.
+**Pas vérifié :** sur un vrai téléphone (le son sur iPhone, la barre du navigateur qui se masque) ; avec la vraie police et le vrai logo (j'ai utilisé les polices Bodoni Moda et Manrope et un logo de remplacement pour les captures) ; typage complet du dépôt (Prisma non généré chez moi : aucune erreur sur les fichiers touchés).
+
+### Livraison v0.45 (19 déc. 2026) — fusion : le projet complet en un seul zip
+
+Deux livraisons « v0.43 » ont été faites en parallèle à partir de la v0.42, dans deux conversations : (1) les alertes de visite et de consommation sur le kit d'e-mail, (2) la correction du champ anti-robots. La v0.44 (son, barre de l'admin, tiroir du compte) est venue après la première. La v0.45 réunit la v0.42, ces trois livraisons et la v0.44 en un seul projet complet.
+
+**Fusion :** les fichiers des deux v0.43 ne se recouvrent pas (aucun fichier modifié par les deux) ; seul ce plan l'était : les deux sections « v0.43 » sont gardées, numérotées 1 sur 2 et 2 sur 2. Les anciens manifestes sont conservés ; les deux v0.43 ont été renommés `MANIFESTE-v0.43-alertes.txt` et `MANIFESTE-v0.43-champ-piege.txt` (même nom de fichier dans les deux zips).
+
+**Un test corrigé à la fusion :** `tests/unit/checkout-render.test.tsx` vérifiait encore l'ancien nom du champ piège (`companyFax`) dans le formulaire de commande ; la correction du champ anti-robots l'avait renommé en `cf-extra-note` sans mettre ce test à jour (il était déjà en échec pour une autre raison, donc le nouvel écart passait inaperçu). Il attend maintenant le nom neutre et vérifie qu'aucun « fax » ne reste dans la page. Son autre échec (« Merci pour votre confiance ! » coupé par les lettres calligraphiées du titre) date d'avant la fusion et n'a pas été touché.
+
+**Testé :** suite complète sur la v0.42 d'origine puis sur le projet fusionné : aucun échec en plus, à une exception près qui tient à mon environnement (les 2 tests de `contact-chain` demandent le client Prisma généré, que je ne peux pas produire ici ; avec un faux client Prisma, ils passent, ainsi que les 67 autres tests de la chaîne de contact). Typage : mêmes 298 erreurs que la v0.42, toutes dues au client Prisma absent. **Pas vérifié :** `npm install`, `prisma generate`, `npm run build`, et tout ce qui a besoin de la base ou de `public/`.
+

@@ -13,7 +13,7 @@ export const dynamic = 'force-dynamic';
 
 /**
  * Message d'un client à la vendeuse. Garde-fous dans l'ordre : interrupteur, origine, limite par IP, taille et type du
- * corps, champ piège (faux succès, rien d'envoyé), validation, limite par contact, plafond journalier d'e-mails tous visiteurs (protège le
+ * corps, champ piège (faux succès ; le message, s'il est valide, est quand même gardé et rangé en « Suspect »), validation, limite par contact, plafond journalier d'e-mails tous visiteurs (protège le
  * quota Resend partagé avec les e-mails de réservation), puis enregistrement du message et alerte e-mail.
  */
 export const POST = withApi(async (request) => {
@@ -24,6 +24,12 @@ export const POST = withApi(async (request) => {
   const body = await readJson(request);
   if (isHoneypotFilled(body)) {
     logInfo('contact.honeypot');
+    // Un vrai message peut arriver ainsi (remplissage automatique du navigateur) : s'il est valide, on le GARDE rangé en « Traité » avec une note
+    // « Suspect », sans pastille ni alerte e-mail. Un robot n'y gagne rien (aucune alerte), une cliente n'y perd rien. Le visiteur voit « envoyé ».
+    const suspect = contactInputSchema.safeParse(body);
+    if (suspect.success) {
+      await sendContactMessage(suspect.data, { suspect: true, pagePath: pathOfReferer(request.headers.get('referer')) }).catch(() => undefined);
+    }
     return jsonOk({ sent: true }, 201);
   }
 

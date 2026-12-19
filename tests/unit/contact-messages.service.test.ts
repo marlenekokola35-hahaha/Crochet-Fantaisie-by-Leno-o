@@ -110,6 +110,25 @@ describe('createContactMessage', () => {
   });
 });
 
+describe('message suspect (champ anti-robots rempli)', () => {
+  it('est gardé, rangé en « Traité » avec la note « Suspect », sans pastille et sans alerte e-mail', async () => {
+    const result = await createContactMessage(input(), { suspect: true });
+    expect(result).toEqual({ id: 'msg1', duplicate: false });
+    const data = db.contactMessage.create.mock.calls[0]![0].data;
+    expect(data).toMatchObject({ status: 'DONE', internalNote: 'Suspect : champ anti-robots rempli (aucune alerte envoyée).', name: 'Awa Koné', message: 'Bonjour, la robe Aria est-elle disponible ?' });
+    expect(data.doneAt).toBeInstanceOf(Date);
+    expect(db.emailNotification.create).not.toHaveBeenCalled();
+    expect(sendMessageAlertNow).not.toHaveBeenCalled();
+  });
+
+  it('un message normal n’a ni statut ni note imposés (il reste « Nouveau »)', async () => {
+    await createContactMessage(input());
+    const data = db.contactMessage.create.mock.calls[0]![0].data;
+    expect(data).not.toHaveProperty('status');
+    expect(data).not.toHaveProperty('internalNote');
+  });
+});
+
 describe('cleanPagePath', () => {
   it('garde le chemin seulement, jamais de paramètre ni d’adresse complète', () => {
     expect(cleanPagePath('/contact?utm=1#haut')).toBe('/contact');

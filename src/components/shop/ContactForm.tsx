@@ -8,6 +8,7 @@ import { createIdempotencyKey } from '@/lib/shop/checkout-form';
 import { DEFAULT_DIAL_CODE } from '@/lib/shop/phone';
 import { contactInputSchema } from '@/lib/validation/contact.schema';
 import { PhoneInput } from './PhoneInput';
+import { trapDomId, trapDomProps } from '@/lib/shop/honeypot';
 
 const copy = LANDING.contact.form;
 
@@ -265,8 +266,8 @@ export function ContactForm({ whatsappHref }: { whatsappHref: string | null }) {
 
       {/* Champ piège : invisible et hors du parcours clavier ; un robot le remplit, pas un humain. */}
       <div className="hp-field" aria-hidden="true">
-        <label htmlFor={id('companyFax')}>Ne pas remplir</label>
-        <input id={id('companyFax')} type="text" name="companyFax" tabIndex={-1} autoComplete="off" value={values.companyFax} onChange={(event) => change('companyFax', event.target.value)} />
+        <label htmlFor={trapDomId(id('trap'))}>Ne pas remplir</label>
+        <input id={trapDomId(id('trap'))} {...trapDomProps} value={values.companyFax} onChange={(event) => change('companyFax', event.target.value)} />
       </div>
 
       {alert && (

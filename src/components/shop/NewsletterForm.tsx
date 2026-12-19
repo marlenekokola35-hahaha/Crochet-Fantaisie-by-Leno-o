@@ -6,6 +6,7 @@ import { postJson } from '@/lib/api-client';
 import { NEWSLETTER_API_PATH, NEWSLETTER_CONSENT_TEXT, type NewsletterSource } from '@/lib/constants/newsletter';
 import { PUBLIC_ROUTES } from '@/lib/constants/routes';
 import { newsletterSubscribeSchema } from '@/lib/validation/newsletter.schema';
+import { trapDomId, trapDomProps } from '@/lib/shop/honeypot';
 
 // Inscription à la newsletter (lot F), dans le pied de page. La case de consentement n'est JAMAIS cochée d'avance ; la phrase affichée est celle
 // qui est enregistrée avec l'inscription. Le serveur répond pareil que l'adresse soit nouvelle ou déjà inscrite : on n'annonce donc jamais « déjà
@@ -95,8 +96,8 @@ export function NewsletterForm({ source = 'footer' }: { source?: NewsletterSourc
 
       {/* Champ piège : invisible pour une personne, rempli par un robot. */}
       <div className="newsletter__trap" aria-hidden="true">
-        <label htmlFor={`${id}-fax`}>Ne pas remplir</label>
-        <input id={`${id}-fax`} name="companyFax" tabIndex={-1} autoComplete="off" value={trap} onChange={(event) => setTrap(event.target.value)} />
+        <label htmlFor={trapDomId(id)}>Ne pas remplir</label>
+        <input id={trapDomId(id)} {...trapDomProps} value={trap} onChange={(event) => setTrap(event.target.value)} />
       </div>
 
       <label className="newsletter__consent">

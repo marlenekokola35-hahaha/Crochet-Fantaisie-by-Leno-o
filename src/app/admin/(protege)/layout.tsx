@@ -6,6 +6,7 @@ import { requireAdminPage } from '@/server/auth/guards';
 import { countNewContactMessages } from '@/server/services/contact-messages.service';
 import { countNewFeedback } from '@/server/services/feedback.service';
 import { AdminAccount } from './AdminAccount';
+import { LogoutButton } from './LogoutButton';
 
 export const metadata: Metadata = { robots: { index: false, follow: false } };
 export const dynamic = 'force-dynamic';
@@ -25,7 +26,7 @@ export default async function ProtectedAdminLayout({ children }: { children: Rea
   const badges = { [ADMIN_MESSAGES_PATH]: newMessages, [FEEDBACK_ADMIN_PATH]: newFeedback };
 
   return (
-    <AdminShell isOwner={isOwner} badges={badges} name={admin.name} initial={initial} sidebarAccount={<AdminAccount name={admin.name} isOwner={isOwner} />} sheetAccount={<AdminAccount name={admin.name} isOwner={isOwner} />}>
+    <AdminShell isOwner={isOwner} badges={badges} name={admin.name} initial={initial} sidebarAccount={<AdminAccount name={admin.name} isOwner={isOwner} />} sheetAccount={<AdminAccount name={admin.name} isOwner={isOwner} variant="drawer" />} sheetFoot={<LogoutButton />}>
       {children}
     </AdminShell>
   );

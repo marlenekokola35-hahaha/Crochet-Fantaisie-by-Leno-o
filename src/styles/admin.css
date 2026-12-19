@@ -167,31 +167,51 @@
   .admin-root .admin-app, .admin-root .admin-side { transition: none; }
 }
 
-/* ============================ Rideau du compte (téléphone) : même mécanisme que le menu de la vitrine ============================ */
-.admin-root .admin-sheet { --sheet-w: min(22rem, calc(100% - 1.5rem)); width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; color: var(--color-brown); }
-.admin-root .admin-sheet:not([open]) { display: none; }
-.admin-root .admin-sheet::backdrop { background: rgb(127 63 32 / 0.55); }
-.admin-root .admin-sheet[open]::backdrop { animation: admin-fade 0.3s ease-out both; }
-.admin-root .admin-sheet-layer, .admin-root .admin-sheet-panel { position: absolute; top: 0.5rem; right: 0.5rem; bottom: 0.5rem; border-radius: 1.25rem; }
-.admin-root .admin-sheet[open] .admin-sheet-layer, .admin-root .admin-sheet[open] .admin-sheet-panel { animation: admin-slide 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-.admin-root .admin-sheet[open] .admin-sheet-layer-2 { animation-delay: 0.05s; }
-.admin-root .admin-sheet[open] .admin-sheet-panel { animation-delay: 0.1s; }
-.admin-root .admin-sheet-layer-1 { width: calc(var(--sheet-w) + 0.9rem); background: var(--color-terracotta); }
-.admin-root .admin-sheet-layer-2 { width: calc(var(--sheet-w) + 0.45rem); background: var(--color-orange); }
-.admin-root .admin-sheet-panel { display: flex; flex-direction: column; gap: var(--space-4); width: var(--sheet-w); padding: 1rem 1.25rem 1.25rem; overflow-y: auto; background: var(--color-beige); }
-.admin-root .admin-sheet-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
-.admin-root .admin-sheet-title { margin: 0; font-family: var(--font-brand); font-size: 2.25rem; line-height: 1; color: var(--color-terracotta); }
-.admin-root .admin-sheet-close { display: inline-grid; flex: none; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 2px solid var(--color-brown); border-radius: 0.75rem; background: transparent; color: var(--color-brown); cursor: pointer; }
-.admin-root .admin-sheet-close:hover { background: var(--color-brown); color: var(--color-beige); }
-.admin-root .admin-sheet .admin-account-name { font-size: 1.5rem; letter-spacing: -0.01em; }
-.admin-root .admin-sheet .admin-account-links { margin-top: var(--space-2); border-top: 1.5px dashed var(--a-dashed); }
-.admin-root .admin-sheet .admin-account-links li { border-bottom: 1.5px dashed var(--a-dashed); }
-.admin-root .admin-sheet .admin-account-links a { min-height: 3.5rem; padding: 0 0.25rem; font-size: 1.125rem; font-weight: 800; }
-.admin-root .admin-sheet .admin-account-links a:hover { color: var(--color-terracotta); }
-@keyframes admin-fade { from { opacity: 0; } }
-@keyframes admin-slide { from { transform: translateX(110%); } }
+/* ============================ Tiroir du compte (téléphone, tablette) : le même que le menu de la landing ============================
+   Deux panneaux verts qui se déploient comme un coffre, liens numérotés en capitales Bodoni qui montent un à un, pied avec la mention de droits
+   (mobile-menu.css de la vitrine, mêmes couleurs, mêmes durées). Le mouvement est piloté par GSAP (AdminMobileMenu.tsx) ; le logo remplace l'ancien titre « Mon compte ». */
+html:has(.admin-drawer[open]) { overflow: hidden; }
+.admin-root .admin-drawer { width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; color: var(--color-ivory); }
+.admin-root .admin-drawer[open] { display: flex; flex-direction: column; }
+.admin-root .admin-drawer::backdrop { background: transparent; }
+.admin-root .admin-drawer-panels { position: absolute; inset: 0; z-index: 0; }
+.admin-root .admin-drawer-panel { position: absolute; left: 0; width: 100%; height: 50.5%; background: var(--color-green); will-change: transform; }
+.admin-root .admin-drawer-panel-top { top: 0; transform-origin: top; border-bottom: 1px solid color-mix(in srgb, var(--color-gold) 18%, transparent); }
+.admin-root .admin-drawer-panel-bottom { bottom: 0; transform-origin: bottom; }
+
+/* Barre du haut : le logo à gauche (à la place de « Mon compte »), la croix en or à droite */
+.admin-root .admin-drawer-bar { position: relative; z-index: 2; flex: none; display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: max(0.75rem, env(safe-area-inset-top, 0px)) 1rem 0.5rem 1.25rem; }
+.admin-root .admin-drawer-logo { display: inline-flex; align-items: center; border-radius: 0.5rem; }
+.admin-root .admin-drawer-logo img { display: block; width: 4rem; height: 4rem; object-fit: contain; }
+.admin-root .admin-drawer-close { position: relative; display: inline-block; flex: none; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; color: var(--color-gold); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color 0.3s; }
+.admin-root .admin-drawer-close:hover { color: var(--color-ivory); }
+.admin-root .admin-drawer-line { position: absolute; left: 50%; top: 50%; display: block; width: 1.75rem; height: 2px; margin: -1px 0 0 -0.875rem; border-radius: 2px; background: currentColor; }
+.admin-root .admin-drawer-line-1 { transform: rotate(45deg); }
+.admin-root .admin-drawer-line-2 { transform: rotate(-45deg); }
+.admin-root :is(.admin-drawer-logo, .admin-drawer-close, .admin-drawer-link):focus-visible { outline: 2px solid var(--color-gold); outline-offset: 4px; }
+
+/* Corps : nom du compte puis liens numérotés */
+.admin-root .admin-drawer-body { position: relative; z-index: 1; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; justify-content: center; padding: 0.5rem 1.5rem 1rem; }
+.admin-root .admin-drawer-who { display: grid; gap: 0.2rem; margin: 0 0 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid color-mix(in srgb, var(--color-gold) 22%, transparent); }
+.admin-root .admin-drawer-name { font-family: var(--font-body); font-size: 1.125rem; font-weight: 700; color: var(--color-ivory); overflow-wrap: anywhere; }
+.admin-root .admin-drawer-role { font-family: var(--font-body); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--color-gold); }
+.admin-root .admin-drawer-links { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(0.35rem, 1.8vh, 0.9rem); }
+.admin-root .admin-drawer-mask { overflow: hidden; }
+.admin-root .admin-drawer-link { display: flex; align-items: baseline; gap: 0.75rem; padding: 0.15rem 0; font-family: var(--font-title); font-weight: 500; font-size: clamp(1.45rem, 6.4vw, 2.4rem); line-height: 1.08; letter-spacing: 0.005em; text-transform: uppercase; text-decoration: none; color: var(--color-ivory); overflow-wrap: anywhere; transition: color 0.3s; }
+.admin-root .admin-drawer-link:hover, .admin-root .admin-drawer-link:focus-visible { color: var(--color-gold); }
+.admin-root .admin-drawer-num { flex: 0 0 auto; min-width: 2.2em; font-family: var(--font-body); font-size: 0.8125rem; font-weight: 600; letter-spacing: 0.08em; color: var(--color-gold); }
+.admin-root .admin-drawer-ext { align-self: center; flex: none; width: 1.1rem; height: 1.1rem; color: var(--color-gold); }
+
+/* Pied : déconnexion (bouton secondaire de la charte : pilule or sans contour, transparente au survol) puis mention de droits */
+.admin-root .admin-drawer-foot { position: relative; z-index: 1; flex: none; display: grid; justify-items: start; gap: 1rem; padding: 1rem 1.5rem calc(1.25rem + env(safe-area-inset-bottom, 0px)); border-top: 1px solid color-mix(in srgb, var(--color-gold) 22%, transparent); }
+.admin-root .admin-drawer-foot .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; padding: 0 1.75rem; border: 0; border-radius: 999px; background: var(--color-gold); color: var(--color-green); font: 700 0.9375rem var(--font-body); cursor: pointer; transition: background-color 0.3s, color 0.3s, box-shadow 0.3s; }
+.admin-root .admin-drawer-foot .btn:hover:not(:disabled) { background: transparent; color: var(--color-gold); box-shadow: inset 0 0 0 1.5px var(--color-gold); }
+.admin-root .admin-drawer-foot .btn:focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+.admin-root .admin-drawer-foot .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.admin-root .admin-drawer-meta { margin: 0; font-family: var(--font-body); font-size: 0.75rem; letter-spacing: 0.04em; color: color-mix(in srgb, var(--color-ivory) 62%, transparent); }
 @media (prefers-reduced-motion: reduce) {
-  .admin-root .admin-sheet[open]::backdrop, .admin-root .admin-sheet[open] .admin-sheet-layer, .admin-root .admin-sheet[open] .admin-sheet-panel { animation: none; }
+  .admin-root .admin-drawer-close, .admin-root .admin-drawer-link, .admin-root .admin-drawer-foot .btn { transition: none; }
+}
 }
 
 /* ============================ Titres, en-têtes de page ============================ */
@@ -659,7 +679,10 @@
 .admin-root .admin-nav-tabs .admin-nav-sheet:not([hidden]) { grid-template-columns: repeat(3, minmax(0, 1fr)); max-height: 55vh; overflow-y: auto; padding-bottom: 0.5rem; margin-bottom: 0.35rem; border-bottom: 1px solid rgb(248 238 220 / 0.25); }
 .admin-root .admin-nav-tabs .admin-nav-sheet[hidden] { display: none; }
 .admin-root .admin-nav-tabs .admin-nav-sheet a span { position: static; width: auto; height: auto; clip: auto; font-size: 0.72rem; }
-.admin-root .admin-nav-groups button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; width: 100%; min-height: 3.25rem; border: 0; border-radius: 0.85rem; background: transparent; color: inherit; font: 600 0.75rem var(--font-body); }
+.admin-root .admin-nav-groups button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; width: 100%; min-height: 3.25rem; border: 0; border-radius: 0.85rem; background: transparent; color: var(--color-beige); font: 600 0.75rem var(--font-body); cursor: pointer; }
+/* Avant le 19 déc. 2026 le bouton héritait la couleur du texte de la page (vert foncé) : sur la barre vert foncé, l'icône et le nom d'un groupe non ouvert étaient invisibles. */
+.admin-root .admin-nav-groups button:not([data-current='true'], [aria-expanded='true']):active { background: rgb(248 238 220 / 0.16); }
+.admin-root .admin-nav-groups button:focus-visible { outline: 2px solid var(--color-gold); outline-offset: -2px; }
 .admin-root .admin-nav-groups button[data-current='true'], .admin-root .admin-nav-groups button[aria-expanded='true'] { background: var(--color-beige); color: var(--color-brown); }
 
 /* Témoignages */

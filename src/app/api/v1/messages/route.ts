@@ -38,6 +38,12 @@ export const POST = withApi(async (request) => {
   const body = await readJson(request);
   if (isHoneypotFilled(body)) {
     logInfo('messages.honeypot');
+    // Même principe que le formulaire de contact : un message valide n'est jamais perdu (rangé en « Traité », note « Suspect », sans alerte).
+    const suspect = contactInputSchema.safeParse(body);
+    const meta = sheetMetaSchema.safeParse(body);
+    if (suspect.success && meta.success) {
+      await createContactMessage(suspect.data, { source: meta.data.source, suspect: true, pagePath: pathOfReferer(request.headers.get('referer')), ...(meta.data.origin ? { context: { origin: meta.data.origin } } : {}) }).catch(() => undefined);
+    }
     return jsonOk({ saved: true, whatsappUrl: null }, 201);
   }
 

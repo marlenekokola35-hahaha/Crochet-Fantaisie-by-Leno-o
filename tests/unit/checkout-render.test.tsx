@@ -106,7 +106,9 @@ describe('formulaire de commande — champs', () => {
 
   it('cache le champ piège aux humains et aux lecteurs d’écran, hors du parcours clavier', () => {
     expect(html).toMatch(/class="hp-field" aria-hidden="true"/);
-    expect(html).toContain('name="companyFax"');
+    // Nom neutre depuis le 19 déc. 2026 (v0.43, champ anti-robots) : « companyFax » était rempli tout seul par le navigateur. La clé du corps de la requête, elle, ne change pas.
+    expect(html).toContain('name="cf-extra-note"');
+    expect(html).not.toMatch(/companyFax|fax/i);
     expect(html).toContain('tabindex="-1"');
   });
 
