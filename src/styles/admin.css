@@ -212,7 +212,6 @@ html:has(.admin-drawer[open]) { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .admin-root .admin-drawer-close, .admin-root .admin-drawer-link, .admin-root .admin-drawer-foot .btn { transition: none; }
 }
-}
 
 /* ============================ Titres, en-têtes de page ============================ */
 .admin-root h1, .admin-root h2, .admin-root h3 { margin: 0 0 var(--space-3); color: var(--color-brown); line-height: 1.12; letter-spacing: -0.015em; overflow-wrap: anywhere; }
