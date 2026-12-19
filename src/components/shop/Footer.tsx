@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { copyrightLine } from '@/content/copyright';
 import { BRAND_SLOGAN } from '@/content/teaser';
+import { FEEDBACK_TEXT } from '@/content/feedback';
+import { FEEDBACK_ENABLED, FEEDBACK_OPEN_ATTRIBUTE, FEEDBACK_REFERENCE_PARAM } from '@/lib/constants/feedback';
 import { COLLECTION_PATH, PUBLIC_ROUTES } from '@/lib/constants/routes';
 import { hasContactChannels } from '@/lib/shop/contact';
 import { buildSocialLinks } from '@/lib/shop/socials';
@@ -30,7 +32,7 @@ export function Footer({ settings, reservationEnabled }: { settings: PublicSetti
   const showContact = hasContactChannels(settings);
 
   const link = (href: string, label: string) => (
-    <li key={href}><Link href={href} data-track="footer_link">{label}</Link></li>
+    <li key={href}><Link href={href}>{label}</Link></li>
   );
   const band = [BRAND_SLOGAN, 'Crochet fait main', 'Chaque maille raconte une histoire'];
 
@@ -65,7 +67,17 @@ export function Footer({ settings, reservationEnabled }: { settings: PublicSetti
           </nav>
           <nav aria-label="La maison">
             <h2>La maison</h2>
-            <ul>{link(PUBLIC_ROUTES.home, 'Accueil')}{link(PUBLIC_ROUTES.about, 'À propos')}{(reservationEnabled || showContact) && link('/#contact', 'Contact')}</ul>
+            <ul>
+              {link(PUBLIC_ROUTES.home, 'Accueil')}{link(PUBLIC_ROUTES.about, 'À propos')}{(reservationEnabled || showContact) && link('/#contact', 'Contact')}
+              {/* Sans JavaScript le lien recharge la page avec `?avis=1`, qui ouvre la fenêtre ; avec JavaScript un seul écouteur capte le clic. */}
+              {FEEDBACK_ENABLED && (
+                <li>
+                  <a href={`?${FEEDBACK_REFERENCE_PARAM}=1`} {...{ [FEEDBACK_OPEN_ATTRIBUTE]: '' }} data-track="footer_link">
+                    {FEEDBACK_TEXT.footerLink}
+                  </a>
+                </li>
+              )}
+            </ul>
           </nav>
           <nav aria-label="Informations légales">
             <h2>Légal</h2>

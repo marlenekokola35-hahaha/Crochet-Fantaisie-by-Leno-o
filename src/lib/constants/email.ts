@@ -20,6 +20,7 @@ export const RESERVATION_EMAIL_TYPE_LABELS = {
 /** Messages des clientes (livraison 1 du chantier communication). */
 export const MESSAGE_EMAIL_TYPE_LABELS = {
   CONTACT_MESSAGE_SELLER: 'Alerte « nouveau message » (Leno’o)',
+  FEEDBACK_ALERT_SELLER: 'Alerte « nouvel avis » (Leno’o)',
 } as const;
 
 export const EMAIL_STATUS_LABELS = {

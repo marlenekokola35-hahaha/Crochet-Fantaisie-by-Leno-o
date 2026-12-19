@@ -1,6 +1,7 @@
 // Contrat des routes /api/v1/admin côté navigateur : un composant appelle `adminApi.*`, jamais une URL.
 import { deleteJson, postJson, putJson } from '@/lib/api-client';
 import { ADMIN_ORDERS_API_PATH } from '@/lib/constants/admin-orders';
+import { FEEDBACK_ADMIN_API_PATH, type FeedbackStatus } from '@/lib/constants/feedback';
 import { ADMIN_MESSAGES_API_PATH } from '@/lib/constants/messages';
 import type { MessageActionPayload } from '@/lib/validation/message-admin.schema';
 import { ADMIN_BLOCKS_API_PATH, ADMIN_CREATIONS_API_PATH, ADMIN_PAYMENT_NUMBERS_API_PATH, ADMIN_RENTAL_SETTINGS_API_PATH, ADMIN_RESERVATIONS_API_PATH } from '@/lib/constants/reservation-admin';
@@ -127,6 +128,11 @@ export const adminApi = {
     act: (id: string, action: ReservationActionPayload) => postJson<ReservationActionResult>(`${ADMIN_RESERVATIONS_API_PATH}/${encodeURIComponent(id)}/actions`, action),
     /** Relance un e-mail abandonné de la réservation (lot C). */
     resendEmail: (id: string, emailId: string) => postJson<{ queued: true }>(`${ADMIN_RESERVATIONS_API_PATH}/${encodeURIComponent(id)}/emails/${encodeURIComponent(emailId)}/resend`),
+  },
+  // Retours des clientes (écran /admin/retours) : état lu / traité, affichage sur le site, suppression.
+  feedback: {
+    update: (id: string, input: { status?: FeedbackStatus; isPublished?: boolean }) => putJson<{ isPublished: boolean }>(`${FEEDBACK_ADMIN_API_PATH}/${encodeURIComponent(id)}`, input),
+    remove: (id: string) => deleteJson<Record<string, never>>(`${FEEDBACK_ADMIN_API_PATH}/${encodeURIComponent(id)}`),
   },
   // Messages des clientes (écran /admin/messages).
   messages: {

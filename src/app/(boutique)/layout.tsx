@@ -15,8 +15,10 @@ import { PageTransition } from '@/components/shop/PageTransition';
 import { HoverAccordions } from '@/components/shop/HoverAccordions';
 import { SoundToggle } from '@/components/shop/SoundToggle';
 import { UiSounds } from '@/components/shop/UiSounds';
+import { FeedbackSheet } from '@/components/shop/FeedbackSheet';
 import { WriteSheet } from '@/components/shop/WriteSheet';
 import { PurchaseCartProvider } from '@/components/shop/PurchaseCartProvider';
+import { FEEDBACK_ENABLED } from '@/lib/constants/feedback';
 import { HOME_ANALYTICS_ENABLED, RESERVATION_ENABLED, WRITE_SHEET_ENABLED } from '@/lib/constants/features';
 import { COLLECTION_PATH } from '@/lib/constants/routes';
 import { hasContactSection } from '@/lib/shop/contact';
@@ -54,6 +56,7 @@ import '@/styles/sound.css';
 import '@/styles/scrollbars.css';
 import '@/styles/contact-minimal.css';
 import '@/styles/write-sheet.css';
+import '@/styles/feedback.css';
 import '@/styles/design-system.css';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -105,6 +108,8 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <UiSounds />
       {/* Feuille « Écrire à Leno'o » : capte les clics sur les liens WhatsApp (interrupteur : NEXT_PUBLIC_WRITE_SHEET_ENABLED=0). */}
       {WRITE_SHEET_ENABLED && <WriteSheet />}
+      {/* Fenêtre d'avis : ouverte par le lien du pied de page, l'invitation de la confirmation de réservation ou l'adresse `?avis=` (NEXT_PUBLIC_FEEDBACK_ENABLED=0 la retire). */}
+      {FEEDBACK_ENABLED && <FeedbackSheet />}
       <HoverAccordions />
       <CookieBanner homeAnalytics={HOME_ANALYTICS_ENABLED} />
       <ConsentGatedAnalytics />

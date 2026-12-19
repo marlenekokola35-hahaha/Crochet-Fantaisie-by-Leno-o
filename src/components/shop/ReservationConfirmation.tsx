@@ -7,6 +7,7 @@ import { PayOnline } from './PayOnline';
 import { isDueImmediately } from '@/lib/rental/request';
 import type { ReservationCreated } from '@/lib/shop/reservation-types';
 import { SwashTitle } from '@/components/shop/SwashText';
+import { FeedbackInvite } from './FeedbackInvite';
 
 const moment = (iso: string): string => {
   const date = new Date(iso);
@@ -82,6 +83,8 @@ export function ReservationConfirmation({ reservation, variant = 'page', onConti
 
       {/* Paiement en ligne de l'ACOMPTE (SasPay) : s'affiche seulement s'il est configuré et qu'un acompte est attendu. Jamais la caution. */}
       {!inactive && <PayOnline reference={reservation.reference} returnedFromPayment={returnedFromPayment} />}
+
+      <FeedbackInvite reference={reservation.reference} />
 
       <section aria-labelledby="reservation-next-title" className="order-next">
         <h2 id="reservation-next-title">Et maintenant ?</h2>

@@ -35,4 +35,14 @@ describe('menu admin — pastille « Messages »', () => {
   it('« Témoignages » ne se présente plus sous le nom « Avis » (réservé aux retours des clientes)', () => {
     expect(renderToStaticMarkup(<AdminNav variant="tabs" isOwner />)).not.toMatch(/<span>Avis<\/span>/);
   });
+
+  it('« Retours » rejoint « Messages » dans le groupe « Échanges » ; la pastille du groupe additionne les deux', () => {
+    const tabs = renderToStaticMarkup(<AdminNav variant="tabs" isOwner badges={{ '/admin/messages': 2, '/admin/retours': 3 }} />);
+    expect(tabs).toContain('href="/admin/retours"');
+    expect(tabs.match(/admin-nav-badge/g)?.length).toBe(3); // une par entrée + celle du bouton du groupe
+    expect(tabs).toContain('>5<'); // 2 + 3 sur le bouton du groupe
+    const side = renderToStaticMarkup(<AdminNav variant="side" isOwner badges={{ '/admin/retours': 4 }} />);
+    expect(side).toContain('aria-label="Retours (4 à lire)"');
+  });
 });
+

@@ -11,6 +11,7 @@ const m = vi.hoisted(() => {
     emailNotification: { deleteMany: vi.fn() },
     payment: { updateMany: vi.fn() },
     orderStatusHistory: { updateMany: vi.fn() },
+    feedback: { updateMany: vi.fn() },
   };
   const prisma = {
     customer: { findUnique: vi.fn(), findMany: vi.fn(), count: vi.fn() },
@@ -58,11 +59,12 @@ beforeEach(() => {
   m.prisma.customer.findUnique.mockResolvedValue({ id: 'cus_1' });
   m.tx.customer.findUnique.mockResolvedValue(customerRow());
   m.tx.receipt.findMany.mockResolvedValue([{ id: 'rec_1', data: RECEIPT }]);
+  m.tx.feedback.updateMany.mockResolvedValue({ count: 0 });
 });
 
 const run = (overrides: Record<string, unknown> = {}) =>
   anonymizeCustomerByPhone({ phone: '07 00 00 00 00', adminUserId: 'admin_1', now: NOW, ...overrides } as Parameters<typeof anonymizeCustomerByPhone>[0]);
-const writes = () => [m.tx.order.updateMany, m.tx.receipt.update, m.tx.emailNotification.deleteMany, m.tx.payment.updateMany, m.tx.orderStatusHistory.updateMany, m.tx.customer.update];
+const writes = () => [m.tx.order.updateMany, m.tx.receipt.update, m.tx.emailNotification.deleteMany, m.tx.payment.updateMany, m.tx.orderStatusHistory.updateMany, m.tx.feedback.updateMany, m.tx.customer.update];
 
 describe('anonymizeCustomerByPhone — effacement sur demande', () => {
   it('cherche le client par son numéro normalisé (E.164), comme à la commande', async () => {
@@ -125,6 +127,16 @@ describe('anonymizeCustomerByPhone — effacement sur demande', () => {
       const data = (call.mock.calls[0]![0] as { data: Record<string, unknown> }).data;
       for (const key of ['subtotal', 'deliveryFee', 'total', 'upfrontAmount', 'amount', 'voidReason', 'voidedAt']) expect(data).not.toHaveProperty(key);
     }
+  });
+
+  it('les retours (avis) de la cliente perdent coordonnées, prénom et texte et ne sont plus affichés ; leurs notes restent dans les moyennes', async () => {
+    await run();
+    expect(m.tx.feedback.updateMany).toHaveBeenCalledTimes(1);
+    const call = m.tx.feedback.updateMany.mock.calls[0]![0] as { where: unknown; data: Record<string, unknown> };
+    expect(call.where).toEqual({ customerId: 'cus_1' });
+    expect(call.data).toMatchObject({ contactEmail: null, contactPhone: null, wantsReply: false, firstName: null, message: null, publishConsent: false, isPublished: false, customerId: null, reservationId: null });
+    expect(call.data).not.toHaveProperty('siteRating');
+    expect(call.data).not.toHaveProperty('serviceRating');
   });
 
   it('journalise dans la même transaction, sans aucune donnée personnelle', async () => {

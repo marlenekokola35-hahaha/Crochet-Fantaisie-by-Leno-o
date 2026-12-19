@@ -22,6 +22,7 @@ import type { EmailContent } from '@/server/services/email-templates';
 import { buildReservationEmail, type OnlinePaymentInfo, type ReservationEmailData } from '@/server/services/reservation-email-templates';
 import { queueReservationEmails } from '@/server/services/reservation-email-queue';
 import { splitDeliveryAddress } from '@/server/services/reservations.service';
+import { FEEDBACK_ENABLED, FEEDBACK_REFERENCE_PARAM } from '@/lib/constants/feedback';
 
 // E-mails de la location (lot C) : composition au moment de l'envoi (la ligne `EmailNotification` ne stocke que le destinataire, jamais
 // le contenu : une fiche anonymisée ne laisse rien dans la file), rappels de la tâche quotidienne, liste de la fiche du back-office.
@@ -154,6 +155,7 @@ export async function composeReservationEmail(row: { type: EmailType; dedupeKey:
       admin: siteLink(reservationAdminPath(reservation.id)),
       sellerWhatsapp: settings ? whatsappLink(settings.sellerWhatsApp, `Bonjour, c’est au sujet de ma réservation ${reservation.reference}.`) : null,
       customerWhatsapp: whatsappLink(reservation.customer.phone),
+      feedback: FEEDBACK_ENABLED ? siteLink(`/?${FEEDBACK_REFERENCE_PARAM}=${encodeURIComponent(reservation.reference)}`) : null,
     },
     canReply: Boolean(settings?.contactEmail),
   };

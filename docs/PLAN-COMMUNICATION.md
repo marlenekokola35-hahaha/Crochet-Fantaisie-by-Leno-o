@@ -2,6 +2,27 @@
 
 *Version 1 · 15 décembre 2026 · lu dans `crochet-fantaisie-9.zip` (By Leno’o) et `boutique-24.zip` (Meëra). Ce fichier est la copie du plan ; l’avancement de chaque livraison est noté en bas.*
 
+## État au 19 décembre 2026 (v0.43) — fait / pas encore fait
+
+| Demande | État | Livré en | Reste à faire ou à vérifier |
+|---|---|---|---|
+| 1. Feedback (retours clientes) | **Fait** | v0.42 | Voir ci-dessous « Pas encore fait » |
+| 2. E-mails HTML vers la vendeuse (gabarits de Meëra, charte By Leno'o) | **Fait** (code, tests, aperçu 390 px) | v0.40, v0.42 et v0.43 (alertes de visite et de consommation) | Envoi réel à essayer (ligne 3) |
+| 3. Messages du formulaire de contact → Resend → e-mail de la vendeuse | **Fait** (code et tests) | v0.40 | Envoi réel jamais essayé : à vérifier |
+| 4. Boutons WhatsApp → feuille → onglet Messages + pastille + e-mail + WhatsApp | **Fait** (code, tests, Chromium) | v0.40 et v0.41 | Essai sur un vrai téléphone |
+| 5. Son glamour avec bouton activé / coupé | **Fait** | v0.39 (musique), v0.40 (sons de boutons et accordéons), v0.41 (carillon d'envoi), v0.42 (bouton en icône seule) | Essai sur iPhone |
+| Divers : barres de défilement | **Fait** | v0.39 (site), v0.40 (admin) | — |
+| Divers : barre latérale de l'admin coupée en bas | **Corrigé** | v0.42 | À confirmer sur le même navigateur que la capture |
+
+### Pas encore fait
+
+- **Envoi réel Resend** : jamais essayé (clé, `EMAIL_FROM` avec domaine vérifié, `NEXT_PUBLIC_SITE_URL`, adresse « E-mail qui reçoit les alertes » dans Réglages). Les tests utilisent un faux Resend.
+- **Deux migrations à passer** sur Neon, dans l'ordre : `20261215120000_contact_messages` (v0.40) puis `20261216120000_feedback` (v0.42), avec `npx prisma migrate deploy` puis `npx prisma generate`.
+- **Avis, référence « cliente vérifiée »** : seule la référence de réservation (`LOC-…`) est reconnue. Une commande de création sur mesure n'a peut-être pas de référence propre : à vérifier.
+- **Durées de conservation** (messages : 90 jours et 12 mois ; avis : 90 jours et 24 mois) et **seuil d'affichage des étoiles** (5 avis) : propositions 🟡 à valider avec les textes légaux.
+- **Vérifié seulement en simulation** : la section « Ce que disent nos clientes » de l'accueil (rendu testé, mais pas avec de vrais avis publiés), les écrans admin Messages et Retours (types et tests, pas de vraie base), l'ouverture de l'application WhatsApp, le son sur iPhone.
+- **Pas écrit** : tests d'interface de l'écran admin « Retours » (clics sur les boutons du gestionnaire) ; la fenêtre d'avis est, elle, vérifiée dans Chromium.
+
 ## 1. Ce que contiennent les deux projets
 
 - **Contact vers Resend : déjà branché, mais minimal.** `POST /api/v1/contact` envoie à l’e-mail de la vendeuse (réglage `notificationEmail`). Le gabarit est un petit tableau Arial (`contact-email.ts`) et rien n’est gardé en base : si Resend est en panne, le message est perdu (réponse 503). Le fichier d’état du projet note que l’envoi réel n’a jamais été vérifié.
@@ -121,6 +142,8 @@ Objectif : tout ce que Leno’o reçoit a la même structure que chez Meëra, da
 | `feedback.css` aux couleurs de Meëra | Réécrit avec les jetons de By Leno’o |
 | Étoiles et citations sur la landing | Phase finale, pas avant 5 retours |
 
+**Fait autrement qu'écrit ci-dessus (voir l'avancement v0.42) :** un seul champ « WhatsApp ou e-mail » pour la réponse (comme le formulaire de l'accueil, pas de sélecteur d'indicatif), sujets en pastilles à cocher, affichage public livré dès cette livraison (étoiles à partir de 5 avis, citations validées), ouverture aussi par `?avis=1`.
+
 **Admin.** `/admin/retours` : filtre « notes basses », Nouveau / Lu / Traité. **Conservation** 🟡 : coordonnées effacées 90 jours après « Traité », 24 mois au plus. Interrupteur `NEXT_PUBLIC_FEEDBACK_ENABLED`.
 
 ## 8. Lot E — Son glamour avec bouton activé / coupé (demande 5)
@@ -183,7 +206,7 @@ Fusionnée avec le zip v0.39 (musique d'ambiance et barres de défilement dorée
 
 **Écarts avec la version 1 du plan, et pourquoi :**
 - **Aspect des e-mails.** Le plan proposait des « filets sans boîte ». Les trois e-mails de réservation que Leno'o reçoit déjà ont leur propre charte (bandeau vert avec filet or, carte blanche arrondie sur fond ivoire) : on s'aligne dessus plutôt que d'en créer une deuxième. Pas d'image de logo dans les e-mails : le dossier `public/` n'était pas dans le zip, le nom de la boutique en lettres du bandeau reste (comme les e-mails existants).
-- **Kit d'e-mail.** Les briques ont été *extraites* de `reservation-email-templates.ts` vers `email-kit.ts` sans changer leur rendu (les tests des e-mails de réservation passent inchangés). Les alertes de visite et de consommation (anciens gabarits) ne sont **pas encore** passées sur le kit : à faire.
+- **Kit d'e-mail.** Les briques ont été *extraites* de `reservation-email-templates.ts` vers `email-kit.ts` sans changer leur rendu (les tests des e-mails de réservation passent inchangés). Les alertes de visite et de consommation (anciens gabarits) ne sont **pas encore** passées sur le kit : fait en v0.43.
 - **Migrations.** Une par livraison (voir §3.1) : la valeur `FEEDBACK_ALERT_SELLER` et la table `Feedback` viendront avec la livraison 3.
 - **Bouton flottant WhatsApp** retiré en v0.37 : plus à brancher dans le lot C.
 - **Son.** Voir l'encadré du §8.
@@ -191,7 +214,7 @@ Fusionnée avec le zip v0.39 (musique d'ambiance et barres de défilement dorée
 
 **Pas vérifié ici :** un vrai envoi Resend, la migration sur Neon, le son sur iPhone (le commutateur silencieux le coupe en général), l'écoute réelle des sons (testés avec un faux lecteur audio qui compte les notes), l'affichage de l'onglet Messages avec des données réelles (pas de base dans mon environnement : testé par les tests unitaires et le typage seulement).
 
-**Reste à faire :** livraison 2 (feuille « Écrire à Leno'o », route `POST /api/v1/messages`, boutons WhatsApp), livraison 3 (feedback), passage des deux alertes restantes sur le kit.
+**Reste à faire :** voir le tableau « État » en tête de document.
 
 ### Livraison v0.41 (16 déc. 2026) — lot 2 : feuille « Écrire à Leno'o »
 
@@ -206,4 +229,40 @@ Faite : la feuille (fenêtre native, champs du formulaire d'accueil, message pr�
 
 **Pas vérifié ici :** l'ouverture réelle de l'application WhatsApp, l'envoi réel de l'e-mail d'alerte, la feuille sur un vrai téléphone (testée dans Chromium à 390 px et 1280 px), le clic sur le vrai bouton « Commander » du tiroir du panier (testé avec un lien de même forme placé dans `.cd-root`).
 
-**Reste à faire :** livraison 3 (feedback), passage des alertes de visite et de consommation sur le kit d'e-mail.
+**Reste à faire :** voir le tableau « État » en tête de document.
+
+### Livraison v0.42 (18 déc. 2026) — lot 3 : retours clientes (feedback) ; barre latérale de l'admin ; bouton du son en icône
+
+**Retours clientes, fait :**
+- Migration `20261216120000_feedback` : table `Feedback` (notes du site et du service, sujets, message, « on me répond » avec coordonnées, accord d'affichage + prénom, état Nouveau / Lu / Traité, lien vers la réservation et la cliente) et valeur d'e-mail `FEEDBACK_ALERT_SELLER`.
+- Fenêtre d'avis (`FeedbackSheet`) : mêmes habillage et champs que la feuille « Écrire à Leno'o » (panneau vert, filet or, champs soulignés) ; notes en vraies cases radio (flèches du clavier), sujets en pastilles, compteur, référence de réservation facultative.
+- Ouvertures : lien « Donner votre avis » du pied de page, invitation sur la confirmation de réservation (référence préremplie), bouton « Donner mon avis » dans l'e-mail de remerciement, adresse `?avis=LOC-…` (s'ouvre toute seule, référence préremplie, paramètre retiré de l'adresse) ou `?avis=1`. **Pas de bouton flottant** (décision D1).
+- Route `POST /api/v1/feedback` : mêmes garde-fous que les messages (interrupteur, origine, 5 par heure et par appareil, champ piège, clé d'envoi) ; la réponse ne dit jamais si la référence de réservation existait.
+- Alerte e-mail à Leno'o sur le kit (« ⚠️ » si une note est ≤ 2), **sans jamais les coordonnées de la cliente** ; envoi immédiat, reprise par la tâche quotidienne.
+- Admin : écran « Retours » (groupe « Échanges », avec pastille) : filtres, moyennes et répartition, marquer lu / traité, répondre, afficher ou retirer une citation (seulement avec l'accord de la cliente, un texte et un prénom), supprimer ; actions journalisées sans le texte ni les coordonnées.
+- Accueil : section « Ce que disent nos clientes » sous les témoignages : étoiles à partir de 5 avis (moyenne de TOUTES les notes du site), jusqu'à 3 citations validées ; rien d'affiché tant qu'il n'y a rien.
+- Conservation : coordonnées effacées 90 jours après « Traité » et au plus 24 mois après réception (tâche quotidienne) ; effacement d'une cliente : ses retours perdent coordonnées, prénom et texte. Politique de confidentialité et `CONSERVATION-DONNEES.md` à jour.
+- Interrupteur `NEXT_PUBLIC_FEEDBACK_ENABLED=0` : plus de lien, plus d'invitation, plus de bouton dans l'e-mail, route fermée.
+
+**Écarts avec Meëra, et pourquoi :** relation « cliente vérifiée » sur `Reservation` (pas `Order`) ; sujets de By Leno'o ; pas de bouton flottant ; un seul champ « WhatsApp ou e-mail » ; habillage propre (aucun style de Meëra repris).
+
+**Barre latérale de l'admin :** la barre était posée avec une hauteur calculée en unités de fenêtre (`100vh` / `100dvh`) ; sur les navigateurs à barres d'outils qui se masquent (comme sur ta capture), elle s'arrêtait avant le bas de l'écran. Elle est maintenant ancrée en haut et en bas de la fenêtre (`position: fixed; top: 0; bottom: 0`). Mesurée à plusieurs tailles dans Chromium de bureau (où le défaut ne se reproduisait déjà pas) : elle remplit la fenêtre, le contenu reste aligné. **À confirmer sur le navigateur de la capture.**
+
+**Bouton du son :** icône seule sur tous les écrans (plus de texte « Couper le son »), le nom reste dans l'infobulle et pour les lecteurs d'écran ; zone tactile de 48 px.
+
+**Testé :** une vingtaine de contrôles dans Chromium pour la fenêtre d'avis (ouverture par le pied de page et par `?avis=`, notes au clavier, sujets, envoi, échecs, rouverture avec nouvelle clé, téléphone 390 px) ; 2 283 tests unitaires passent ; les fichiers de test déjà en échec avant ce chantier le restent.
+
+### Livraison v0.43 (19 déc. 2026) — fin du lot A : alertes de visite et de consommation sur le kit d'e-mail
+
+**Fait :**
+- Alerte « Nouvelle visite » (`NEW_VISITOR`) : nouveau fichier `visitor-email.ts`, sur le kit (bandeau vert avec filet or, fond ivoire, titre en Georgia, tableau libellé / valeur, note de confidentialité, pied de page avec le nom de la marque et l'heure d'arrivée). Texte d'aperçu : zone et provenance.
+- Alerte de consommation (`MONITOR_ALERT`) : nouveau fichier `monitor-alert-email.ts`, même habillage. Le niveau est écrit en toutes lettres dans le titre et dans la phrase d'ouverture (jamais la couleur seule) ; bouton « Ouvrir l'infrastructure » (absent sans `NEXT_PUBLIC_SITE_URL`) ; seuls les liens http(s) deviennent un bouton.
+- Plus aucun gabarit de ce que Leno'o reçoit n'utilise l'ancien habillage (carte beige, texte brun). Il ne reste dans `email-templates.ts` que les trois gabarits de la vente en ligne, dormants (nouvelle commande, accusé de réception, changement de statut), et les deux fonctions communes `escapeHtml` et `toSubject`.
+
+**Écarts avec le plan, et pourquoi :**
+- **Deux nouveaux fichiers plutôt que deux fonctions réécrites sur place.** Comme `contact-email.ts` et `feedback-email.ts` : un fichier par alerte, qui importe le kit. Réécrire dans `email-templates.ts` aurait fait importer le kit par ce fichier alors que le kit importe déjà `escapeHtml` depuis lui (import circulaire). Les gabarits ont donc quitté `email-templates.ts` ; seuls `notifications.service.ts` et les tests les importaient.
+- **Contenu inchangé.** Objets, textes et version texte sont les mêmes qu'avant (les tests existants passent tels quels) : seul l'habillage change. Pas de bouton ajouté à l'alerte de visite : sa note renvoie toujours à l'onglet Analytics.
+- **Pas de couleur pour le niveau d'alerte** : le rouge reste réservé à « Réservé » et aux erreurs.
+
+**Testé :** 8 tests pour la visite (déplacés puis étendus : charte, échappement du contenu venu du navigateur, objet sur une ligne), 3 tests ajoutés pour la consommation (charte, texte d'aperçu, lien non http(s) refusé) ; aperçu des deux e-mails rendu dans Chromium à 390 px ; toute la suite lancée avant et après : mêmes 52 échecs dans mon environnement (client Prisma non généré), 7 tests de plus qui passent.
+**Pas vérifié :** le rendu dans de vraies messageries (Gmail, Outlook, Apple Mail) ; l'envoi réel par Resend ; le typage complet du dépôt (Prisma non généré chez moi : les seules erreurs de `notifications.service.ts` sont celles du client Prisma absent).

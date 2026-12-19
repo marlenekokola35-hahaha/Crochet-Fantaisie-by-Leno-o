@@ -1,0 +1,83 @@
+v0.42 (18 déc. 2026) — chantier « communication », livraison 3 : retours clientes (feedback), barre latérale de l'admin, bouton du son en icône.
+CUMULATIF : ce zip contient tout le projet, y compris v0.37 à v0.41. Plan et état « fait / pas encore fait » : docs/PLAN-COMMUNICATION.md (en tête).
+
+À FAIRE APRÈS AVOIR COPIÉ LES FICHIERS
+1) npx prisma migrate deploy        (deux migrations, dans l'ordre : 20261215120000_contact_messages si pas déjà passée, puis 20261216120000_feedback)
+   puis npx prisma generate
+2) Vérifier l'envoi réel (jamais essayé) : RESEND_API_KEY, EMAIL_FROM (domaine vérifié chez Resend), NEXT_PUBLIC_SITE_URL, « E-mail qui reçoit les alertes » dans Réglages. Envoyer un message par le formulaire de l'accueil, puis un avis par « Donner votre avis ».
+3) (si pas déjà fait pour la v0.39) npm run media:sync
+
+RETOURS CLIENTES (AVIS)
+- Pied de page : lien « Donner votre avis ». Il ouvre une fenêtre (même habillage que « Écrire à Leno'o ») : note du site (obligatoire, 1 à 5 étoiles, au clavier avec les flèches), note du service (facultative), sujets à améliorer en pastilles, message, référence de réservation (facultative : marque l'avis « cliente vérifiée »), « Je souhaite qu'on me réponde » (un champ WhatsApp ou e-mail), « J'accepte que mon message soit affiché sur le site » (avec un prénom).
+- Pas de bouton flottant. Autres ouvertures : invitation sur la confirmation de réservation (référence préremplie) ; bouton « Donner mon avis » dans l'e-mail de remerciement (adresse ?avis=LOC-… : la fenêtre s'ouvre toute seule, référence préremplie) ; ?avis=1 ouvre sans référence.
+- Leno'o reçoit une alerte e-mail (« ⚠️ Un avis à lire rapidement » si une note est de 2 ou moins), JAMAIS avec les coordonnées de la cliente : elles ne sont que dans l'administration.
+- Administration : groupe « Échanges » → « Retours » (pastille du nombre de retours « Nouveau », ajoutée à celle des messages sur le téléphone). Moyennes et répartition ; filtres Tous / Nouveaux / Lus / Traités / Notes basses ; marquer lu ou traité ; répondre par WhatsApp ou e-mail ; « Afficher sur le site » (seulement si la cliente a donné son accord, un texte et un prénom) ; supprimer. Les actions d'affichage et de suppression sont dans le journal d'audit, sans le texte ni les coordonnées.
+- Accueil : section « Ce que disent nos clientes » sous les témoignages. Les étoiles n'apparaissent qu'à partir de 5 avis (la moyenne porte sur TOUTES les notes du site, pas seulement les bonnes) ; jusqu'à 3 citations, seulement celles que Leno'o a validées avec l'accord de la cliente (prénom seul). Rien n'est affiché tant qu'il n'y a rien à montrer.
+- Conservation 🟡 (à valider) : coordonnées effacées 90 jours après « Traité », au plus 24 mois après réception ; notes et texte restent, sans coordonnées. Effacer une cliente efface aussi coordonnées, prénom et texte de ses avis. Politique de confidentialité et docs/CONSERVATION-DONNEES.md à jour.
+- Interrupteur de secours : NEXT_PUBLIC_FEEDBACK_ENABLED=0 (plus de lien ni d'invitation ni de bouton dans l'e-mail, route fermée, accueil sans la section).
+
+BARRE LATÉRALE DE L'ADMIN
+La barre était posée avec une hauteur calculée en unités de fenêtre (100vh / 100dvh) ; sur les navigateurs à barres d'outils qui se masquent (tablettes, téléphones en mode « ordinateur »), elle s'arrêtait avant le bas de l'écran (ta capture). Elle est maintenant ancrée en haut ET en bas de la fenêtre (position: fixed; top: 0; bottom: 0) et tient compte de la zone de sécurité en bas. La colonne de la grille garde la place. À CONFIRMER sur le navigateur de ta capture (le défaut ne se reproduit pas dans Chromium de bureau).
+
+BOUTON DU SON
+Une icône seule sur tous les écrans (plus de texte « Couper le son » ni « Activer le son »). Le nom reste dans l'infobulle (au survol) et pour les lecteurs d'écran. Zone tactile de 48 px.
+
+NOUVEAUX
+prisma/migrations/20261216120000_feedback/migration.sql
+src/lib/constants/feedback.ts
+src/content/feedback.ts
+src/lib/validation/feedback.schema.ts
+src/lib/shop/feedback.ts
+src/lib/shop/feedback-events.ts
+src/server/services/feedback.service.ts
+src/server/services/feedback-email.ts
+src/app/api/v1/feedback/route.ts
+src/app/api/v1/admin/feedback/[id]/route.ts
+src/app/admin/(protege)/retours/page.tsx
+src/components/shop/StarRating.tsx
+src/components/shop/StarsSummary.tsx
+src/components/shop/FeedbackSheet.tsx
+src/components/shop/FeedbackInvite.tsx
+src/components/landing/FeedbackVoices.tsx
+src/components/admin/FeedbackManager.tsx
+src/components/admin/StarsText.tsx
+src/styles/feedback.css
+tests/unit/feedback.schema.test.ts
+tests/unit/feedback-form.test.ts
+tests/unit/feedback.service.test.ts
+tests/unit/feedback.route.test.ts
+tests/unit/feedback-admin.route.test.ts
+tests/unit/feedback-email.test.ts
+tests/unit/feedback-wiring.test.tsx
+tests/unit/admin-side-layout.test.ts
+MANIFESTE-v0.42.txt
+
+MODIFIÉS
+prisma/schema.prisma
+docs/PLAN-COMMUNICATION.md
+docs/CONSERVATION-DONNEES.md
+src/app/(boutique)/layout.tsx
+src/app/(boutique)/page.tsx
+src/app/admin/(protege)/layout.tsx
+src/components/admin/AdminNav.tsx
+src/components/shop/Footer.tsx
+src/components/shop/ReservationConfirmation.tsx
+src/components/shop/SoundToggle.tsx
+src/content/privacy.ts
+src/lib/admin-api.ts
+src/lib/constants/audit.ts
+src/lib/constants/email.ts
+src/server/services/customer-data.service.ts
+src/server/services/daily-job.service.ts
+src/server/services/notifications.service.ts
+src/server/services/reservation-email-templates.ts   (bouton « Donner mon avis » dans l'e-mail de remerciement)
+src/server/services/reservation-emails.service.ts    (lien d'avis)
+src/styles/admin.css                                 (barre latérale ancrée ; écran « Retours »)
+src/styles/sound.css                                 (bouton du son en icône)
+tests/unit/admin-nav.badge.test.tsx
+tests/unit/customer-data.service.test.ts
+tests/unit/daily-job.test.ts
+tests/unit/ui-sounds-wiring.test.tsx
+
+TESTÉ (sandbox sans base ni public/) : fenêtre d'avis vérifiée dans Chromium (pied de page, ouverture par ?avis=, notes au clavier, sujets, envoi, échecs, nouvelle clé à chaque ouverture, téléphone 390 px) ; barre latérale de l'admin mesurée à plusieurs tailles ; 2 283 tests unitaires passent. Les fichiers de test déjà en échec avant ce chantier (base absente, etc.) le restent, plus le test du MP3 de la v0.39 (public/ absent du zip reçu : il devrait passer chez vous).
+NON TESTÉ : envoi réel de l'e-mail, migrations sur Neon, écrans admin avec de vraies données, section de l'accueil avec de vrais avis publiés, barre latérale sur le navigateur de la capture, ouverture réelle de WhatsApp et son sur iPhone.

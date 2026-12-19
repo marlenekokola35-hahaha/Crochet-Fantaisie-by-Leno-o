@@ -3,6 +3,7 @@ import { recordAudit } from '@/server/services/audit.service';
 import { runRetentionJob } from '@/server/services/customer-data.service';
 import { expireStaleHolds } from '@/server/services/hold-expiry.service';
 import { purgeContactMessageContacts } from '@/server/services/contact-messages.service';
+import { purgeFeedbackContacts } from '@/server/services/feedback.service';
 import { collectMonitoring, purgeOldMonitoring } from '@/server/services/monitoring.service';
 import { runNewsletterDailyStep } from '@/server/services/newsletter-campaign.service';
 import { processOutbox } from '@/server/services/notifications.service';
@@ -40,6 +41,7 @@ interface DailyJobDeps {
   retention?: typeof runRetentionJob;
   purgeMonitoring?: typeof purgeOldMonitoring;
   purgeMessages?: typeof purgeContactMessageContacts;
+  purgeFeedback?: typeof purgeFeedbackContacts;
   audit?: typeof recordAudit;
   purgeCustomers?: boolean;
 }
@@ -63,6 +65,7 @@ export async function runDailyJob(deps: DailyJobDeps = {}): Promise<DailyJobSumm
   const retention = deps.retention ?? runRetentionJob;
   const purgeMonitoring = deps.purgeMonitoring ?? purgeOldMonitoring;
   const purgeMessages = deps.purgeMessages ?? purgeContactMessageContacts;
+  const purgeFeedback = deps.purgeFeedback ?? purgeFeedbackContacts;
   const audit = deps.audit ?? recordAudit;
 
   const reservations = await step('reservations', async () => {
@@ -90,7 +93,8 @@ export async function runDailyJob(deps: DailyJobDeps = {}): Promise<DailyJobSumm
     await retention({ purgeCustomers: deps.purgeCustomers ?? process.env.RETENTION_PURGE_ENABLED === '1', now });
     const purged = await purgeMonitoring(now);
     const messages = await purgeMessages(now);
-    return `${purged.snapshots} relevé(s) et ${purged.alerts} alerte(s) de surveillance purgé(s), ${messages} message(s) de clientes anonymisé(s)`;
+    const feedback = await purgeFeedback(now);
+    return `${purged.snapshots} relevé(s) et ${purged.alerts} alerte(s) de surveillance purgé(s), ${messages} message(s) et ${feedback} avis de clientes anonymisé(s)`;
   });
 
   const steps = { reservations, monitoring, reminders: reminderStep, emails, newsletter, retention: retentionStep };

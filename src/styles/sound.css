@@ -1,8 +1,9 @@
-/* Bouton « Activer le son / Couper le son » (15 déc. 2026). Posé en bas à droite, là où était l'ancien bouton WhatsApp. */
+/* Bouton « Activer le son / Couper le son » (15 déc. 2026). Posé en bas à droite, là où était l'ancien bouton WhatsApp.
+   Une icône seule (17 déc. 2026), sur tous les écrans : le nom (« Activer le son » / « Couper le son ») reste dans l'infobulle et pour les lecteurs d'écran. */
 
 .sound-toggle {
   position: fixed; right: max(1rem, env(safe-area-inset-right, 0px)); bottom: max(1rem, env(safe-area-inset-bottom, 0px)); z-index: var(--z-header, 40);
-  display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-width: 3rem; height: 3rem; padding: 0; border: 1px solid rgb(197 161 91 / 0.7); border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; padding: 0; border: 1px solid rgb(197 161 91 / 0.7); border-radius: 999px;
   background: rgb(12 32 20 / 0.78); color: var(--color-gold, #C5A15B); cursor: pointer; -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
   box-shadow: 0 6px 22px rgb(0 0 0 / 0.35); transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
 }
@@ -10,9 +11,6 @@
 .sound-toggle:active { transform: scale(0.95); }
 .sound-toggle:focus-visible { outline: 2px solid var(--color-gold, #C5A15B); outline-offset: 3px; }
 .sound-toggle.is-on { border-color: var(--color-gold, #C5A15B); background: rgb(23 64 43 / 0.9); }
-
-/* Le texte n'apparaît que sur grand écran ; sur téléphone, le bouton reste rond. */
-.sound-toggle__label { display: none; font: 600 0.6875rem/1 var(--font-body); letter-spacing: 0.14em; text-transform: uppercase; white-space: nowrap; }
 
 .sound-toggle__icon { display: block; overflow: visible; fill: currentColor; }
 .sound-toggle__bar { transform-box: fill-box; transform-origin: 50% 100%; }
@@ -34,10 +32,6 @@
 /* Page de robe sur téléphone : la barre d'achat collée en bas passe sous le bouton, on le remonte. */
 body:has(.sticky-buy.is-visible) .sound-toggle { bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px)); }
 
-@media (min-width: 48rem) {
-  .sound-toggle { padding: 0 1.1rem 0 1rem; }
-  .sound-toggle__label { display: inline; }
-}
 /* Ordinateur : « Contact » est fixe en bas à droite ; le bouton se place juste au-dessus, aligné sur la marge. */
 @media (min-width: 60rem) {
   .sound-toggle { right: var(--gutter, 1.25rem); bottom: calc(max(1.25rem, env(safe-area-inset-bottom, 0px)) + 2.75rem); }

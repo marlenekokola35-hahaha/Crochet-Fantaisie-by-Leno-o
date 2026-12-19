@@ -4,7 +4,7 @@ import { RESERVATION_STATUS_LABELS } from '@/lib/rental/desk/labels';
 import { formatDay, formatHour } from '@/lib/rental/format';
 import type { ReservationEmailType } from '@/lib/rental/reservation-emails';
 import { escapeHtml, toSubject, type EmailContent } from '@/server/services/email-templates';
-import { EMERALD, GOLD, INK, IVORY, MUTED, RULE, SANS, SERIF, button, heading, layout, link, note, paragraph, rows, safeUrl } from '@/server/services/email-kit';
+import { EMERALD, GOLD, INK, IVORY, MUTED, RULE, SANS, SERIF, button, heading, layout, link, note, outlineButton, paragraph, rows, safeUrl } from '@/server/services/email-kit';
 
 // Gabarits des e-mails de la location (lot C). Fonctions PURES.
 // - Tout ce que la cliente a saisi (nom, adresse, occasion, note) est ÉCHAPPÉ.
@@ -36,6 +36,8 @@ export interface ReservationEmailLinks {
   sellerWhatsapp: string | null;
   /** WhatsApp de la cliente, pour Leno'o. */
   customerWhatsapp: string | null;
+  /** Fenêtre d'avis ouverte sur la référence de la réservation (e-mail de remerciement) ; absent si les avis sont coupés. */
+  feedback?: string | null;
 }
 
 export interface ReservationEmailData {
@@ -327,6 +329,7 @@ export function buildReservationReturnReminderEmail(data: ReservationEmailData):
 export function buildReservationThanksEmail(data: ReservationEmailData): EmailContent {
   const intro = `Merci ${firstName(data.customerName)} d’avoir choisi ${data.storeName}. Votre réservation ${data.reference} est clôturée.`;
   const collection = safeUrl(data.links.collection);
+  const feedback = safeUrl(data.links.feedback ?? null);
   return compose(data, {
     subject: `Merci, ${firstName(data.customerName)}`,
     title: 'Merci pour votre confiance',
@@ -335,9 +338,11 @@ export function buildReservationThanksEmail(data: ReservationEmailData): EmailCo
       paragraph(escapeHtml(intro)),
       paragraph('Ce fut un plaisir de vous habiller. Pour une prochaine occasion, la collection vous attend.'),
       button(collection, 'Voir la collection'),
+      feedback ? paragraph('Votre avis nous aide à nous améliorer : deux minutes suffisent.') : '',
+      feedback ? outlineButton(feedback, 'Donner mon avis') : '',
       contactLine(data).html,
     ].join('\n'),
-    text: [intro, 'Ce fut un plaisir de vous habiller. Pour une prochaine occasion, la collection vous attend.', collection ? `Collection : ${collection}` : '', '', contactLine(data).text],
+    text: [intro, 'Ce fut un plaisir de vous habiller. Pour une prochaine occasion, la collection vous attend.', collection ? `Collection : ${collection}` : '', ...(feedback ? ['', `Donner mon avis (deux minutes) : ${feedback}`] : []), '', contactLine(data).text],
   });
 }
 

@@ -148,6 +148,7 @@ export function SoundToggle() {
       aria-pressed={wanted}
       data-no-ui-sound
       aria-label={label}
+      title={label}
       onClick={() => choose(!wanted)}
     >
       <svg className="sound-toggle__icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" focusable="false">
@@ -156,9 +157,6 @@ export function SoundToggle() {
         <rect className="sound-toggle__bar sound-toggle__bar--3" x="17" y="8" width="3" height="8" rx="1.5" />
         <path className="sound-toggle__slash" d="M3.5 20.5 20.5 3.5" />
       </svg>
-      <span className="sound-toggle__label" aria-hidden="true">
-        {label}
-      </span>
     </button>
   );
 }

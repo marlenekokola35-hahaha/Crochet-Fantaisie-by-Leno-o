@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildMonitorAlertEmail, type MonitorAlertEmailInput } from '@/server/services/email-templates';
+import { buildMonitorAlertEmail, type MonitorAlertEmailInput } from '@/server/services/monitor-alert-email';
 
 const BASE: MonitorAlertEmailInput = {
   storeName: 'Meëra Kinks',
@@ -61,5 +61,27 @@ describe('buildMonitorAlertEmail', () => {
   it('chaque niveau d’alerte a son titre', () => {
     const titles = (['ATTENTION', 'WARNING', 'CRITICAL', 'LIMIT'] as const).map((level) => buildMonitorAlertEmail({ ...BASE, level }).text.split('\n')[0]);
     expect(titles).toEqual(['Attention : Resend', 'Avertissement : Resend', 'Critique : Resend', 'Limite atteinte : Resend']);
+  });
+
+  it('charte By Leno’o : bandeau vert et filet or, fond ivoire, titre en toutes lettres', () => {
+    const { html } = buildMonitorAlertEmail({ ...BASE, storeName: 'By Leno’o' });
+    expect(html).toContain('#0C2014');
+    expect(html).toContain('#C5A15B');
+    expect(html).toContain('#F8F5EF');
+    expect(html).toMatch(/<h1[^>]*>Attention : Resend<\/h1>/);
+    // l'ancien aspect (Meëra) ne revient pas : ni carte blanche beige, ni gris-brun de l'ancien gabarit
+    expect(html).not.toContain('#faf7f2');
+    expect(html).not.toContain('#231f1c');
+  });
+
+  it('le texte d’aperçu résume la consommation ; le bouton ouvre l’infrastructure', () => {
+    const { html } = buildMonitorAlertEmail(BASE);
+    expect(html).toContain('E-mails envoyés aujourd’hui : 82 sur 100 (82 %)');
+    expect(html).toContain('>Ouvrir l’infrastructure</a>');
+  });
+
+  it('un lien non http(s) ne devient jamais un bouton', () => {
+    const { html } = buildMonitorAlertEmail({ ...BASE, adminUrl: 'javascript:alert(1)' });
+    expect(html).not.toContain('javascript:');
   });
 });

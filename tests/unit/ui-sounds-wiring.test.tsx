@@ -52,4 +52,15 @@ describe('sons de boutons et accordéons au survol — branchement', () => {
     expect(code).toContain("event.pointerType !== 'mouse'");
     expect(code).toContain('event.detail === 0');
   });
+
+  it('le bouton du son est une icône seule : aucun libellé écrit, le nom reste dans l’infobulle et pour les lecteurs d’écran', () => {
+    const html = renderToStaticMarkup(<SoundToggle />);
+    expect(html).toContain('aria-label="Activer le son"');
+    expect(html).toContain('title="Activer le son"');
+    expect(html).toContain('<svg');
+    expect(html).not.toContain('sound-toggle__label');
+    expect(html.replace(/<svg[\s\S]*?<\/svg>/g, '').replace(/<[^>]+>/g, '').trim()).toBe(''); // aucun texte visible dans le bouton
+    expect(read('src/styles/sound.css')).not.toContain('sound-toggle__label');
+  });
 });
+

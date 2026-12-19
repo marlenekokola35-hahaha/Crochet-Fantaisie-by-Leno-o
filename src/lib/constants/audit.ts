@@ -15,6 +15,8 @@ export const AUDIT_ACTIONS = [
   'ORDER_FEE_SET', // frais de livraison fixés par la vendeuse (details : référence, frais, total)
   'SETTINGS_UPDATED', // paramètres de la boutique modifiés (details : noms des champs changés, jamais leurs valeurs)
   'EMAIL_REQUEUED', // email abandonné relancé depuis la fiche commande (details : référence, type)
+  'FEEDBACK_PUBLISHED', // un retour client affiché ou retiré du site (details : identifiant du retour, état) : jamais le texte ni les coordonnées
+  'FEEDBACK_DELETED', // un retour client supprimé (details : identifiant du retour)
   'MONITORING_COLLECTED',
   'DAILY_JOB_RUN',
 ] as const;

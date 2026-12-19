@@ -1,6 +1,5 @@
 import { ORDER_NOTICE_CONFIRMATION_STEPS, ORDER_NOTICE_OUTSIDE, ORDER_THANKS, orderNoticeAbidjan } from '@/content/livraison';
 import { DELIVERY_STATUS_LABELS, type DeliveryStatusValue } from '@/lib/constants/order-status';
-import { LEVEL_ADVICE, LEVEL_LABELS, type UsageLevel } from '@/lib/monitoring/levels';
 import { formatFcfa } from '@/lib/money';
 import { DELAY_DISCLAIMER, delaySentence, effectiveDelay } from '@/lib/shop/delivery-delay';
 import { formatPlaceLabel } from '@/lib/shop/order-types';
@@ -12,6 +11,8 @@ import type { ReceiptData } from '@/server/services/receipt.service';
 // Fonctions PURES. Tout ce que le client a saisi (nom, adresse, note) est ÉCHAPPÉ : un email HTML qui reprendrait du
 // texte brut permettrait d'injecter du contenu dans la boîte de la vendeuse. Rien n'est inventé (RM-42) : ni délai de
 // livraison, ni promesse, ni coordonnée absente.
+// Les alertes reçues par Leno'o (visite, consommation, message, avis, réservations) vivent dans leurs propres fichiers, sur le kit d'e-mail
+// (`visitor-email.ts`, `monitor-alert-email.ts`, `contact-email.ts`, `feedback-email.ts`, `reservation-email-templates.ts`).
 
 export interface EmailContent {
   subject: string;
@@ -213,108 +214,4 @@ export function buildStatusChangedEmail(input: StatusEmailInput): EmailContent {
   ].join('');
   const text = [`Bonjour ${name},`, '', `Le statut de votre commande ${input.reference} est maintenant : ${label}.`].join('\n');
   return { subject: toSubject(`Votre commande ${input.reference} : ${label}`), html: layout({ title: `Commande ${input.reference}`, body, storeName: input.storeName }), text };
-}
-
-// ---------------------------------------------------------------------------
-// Alerte analytics — NEW_VISITOR (P-45 : aucune donnée personnelle, aucune adresse IP)
-// ---------------------------------------------------------------------------
-
-export interface NewVisitorEmailInput {
-  storeName: string;
-  /** Provenance lisible (« Instagram », « Accès direct »…). */
-  sourceLabel: string;
-  landingPath: string | null;
-  country: string | null;
-  region: string | null;
-  city: string | null;
-  device: string | null;
-  browser: string | null;
-  /** Heure d'arrivée, déjà au format d'Abidjan. */
-  arrivedAt: string;
-}
-
-export function buildNewVisitorEmail(input: NewVisitorEmailInput): EmailContent {
-  const place = [input.region ?? input.city, input.country].filter(Boolean).join(', ') || 'zone inconnue';
-  const details = [input.city && input.city !== input.region ? input.city : null, input.region, input.country].filter(Boolean).join(', ') || 'non précisée';
-  const device = [input.device, input.browser].filter(Boolean).join(' · ') || 'non précisé';
-  const body = [
-    paragraph('<strong>Un nouveau visiteur a accepté les statistiques anonymes et vient d’arriver sur le site.</strong>'),
-    heading('Zone approximative'),
-    paragraph(escapeHtml(details)),
-    heading('Provenance'),
-    paragraph(escapeHtml(input.sourceLabel)),
-    heading('Page d’arrivée'),
-    paragraph(escapeHtml(input.landingPath || '/')),
-    heading('Appareil'),
-    paragraph(escapeHtml(device)),
-    heading('Heure (Abidjan)'),
-    paragraph(escapeHtml(input.arrivedAt)),
-    paragraph(`<span style="color:${MUTED}">Aucune adresse IP, aucune identité et aucune donnée de commande ne figurent dans cette alerte. Le détail est dans l’onglet Analytics du back-office.</span>`),
-  ].join('');
-  const text = [
-    'Nouvelle visite',
-    '',
-    `Zone approximative : ${details}`,
-    `Provenance : ${input.sourceLabel}`,
-    `Page d’arrivée : ${input.landingPath || '/'}`,
-    `Appareil : ${device}`,
-    `Heure (Abidjan) : ${input.arrivedAt}`,
-    '',
-    'Aucune adresse IP, aucune identité et aucune donnée de commande ne figurent dans cette alerte.',
-  ].join('\n');
-  return { subject: toSubject(`Nouvelle visite depuis ${place}`), html: layout({ title: 'Nouvelle visite', body, storeName: input.storeName }), text };
-}
-
-// ---------------------------------------------------------------------------
-// Alerte de seuil de consommation d'un service (lot H, surveillance /admin/infrastructure) — MONITOR_ALERT
-// ---------------------------------------------------------------------------
-
-export interface MonitorAlertEmailInput {
-  storeName: string;
-  /** Nom court du service : « Resend ». */
-  serviceLabel: string;
-  /** Mesure concernée : « E-mails envoyés aujourd’hui ». */
-  metricLabel: string;
-  level: UsageLevel;
-  /** Valeurs déjà mises en forme (« 82 », « 412 Mo »). */
-  usedLabel: string;
-  limitLabel: string;
-  /** Pourcentage déjà arrondi vers le bas. */
-  percent: number;
-  /** Date du relevé, à l'heure d'Abidjan. */
-  measuredAt: string;
-  /** Adresse de la page Infrastructure ; null sans NEXT_PUBLIC_SITE_URL (pas de lien). */
-  adminUrl?: string | null;
-}
-
-export function buildMonitorAlertEmail(input: MonitorAlertEmailInput): EmailContent {
-  const levelLabel = LEVEL_LABELS[input.level];
-  const advice = LEVEL_ADVICE[input.level];
-  const consumption = `${input.usedLabel} sur ${input.limitLabel} (${input.percent} %)`;
-  const subject = input.level === 'LIMIT' ? `Limite atteinte : ${input.serviceLabel} — ${input.metricLabel}` : `${levelLabel} : ${input.serviceLabel} à ${input.percent} % de la limite — ${input.metricLabel}`;
-  const body = [
-    paragraph(`<strong>${escapeHtml(input.serviceLabel)} approche de la limite de son offre gratuite.</strong>`),
-    paragraph(`<strong>${escapeHtml(levelLabel)}.</strong> ${escapeHtml(advice)}`),
-    heading('Mesure'),
-    paragraph(escapeHtml(input.metricLabel)),
-    heading('Consommation'),
-    paragraph(escapeHtml(consumption)),
-    heading('Relevé (Abidjan)'),
-    paragraph(escapeHtml(input.measuredAt)),
-    ...(input.adminUrl ? [paragraph(`<a href="${escapeHtml(input.adminUrl)}" style="color:${INK}">Ouvrir l’infrastructure</a>`)] : []),
-    paragraph(`<span style="color:${MUTED}">Cette alerte n’est envoyée qu’une fois par niveau, par mesure et par mois. Aucune clé ni donnée de cliente ne figure dans ce message.</span>`),
-  ].join('');
-  const text = [
-    `${levelLabel} : ${input.serviceLabel}`,
-    '',
-    advice,
-    '',
-    `Mesure : ${input.metricLabel}`,
-    `Consommation : ${consumption}`,
-    `Relevé (Abidjan) : ${input.measuredAt}`,
-    ...(input.adminUrl ? ['', `Ouvrir l’infrastructure : ${input.adminUrl}`] : []),
-    '',
-    'Cette alerte n’est envoyée qu’une fois par niveau, par mesure et par mois.',
-  ].join('\n');
-  return { subject: toSubject(subject), html: layout({ title: `${levelLabel} : ${input.serviceLabel}`, body, storeName: input.storeName }), text };
 }

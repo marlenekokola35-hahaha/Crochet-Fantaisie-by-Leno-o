@@ -18,8 +18,11 @@ import { ProcessusBlock } from '@/components/landing/ProcessusBlock';
 import { SmoothScroll } from '@/components/landing/SmoothScroll';
 import { CustomTeaser, PhotographersTeaser } from '@/components/landing/StudioTeasers';
 import { ScrollVideo } from '@/components/landing/ScrollVideo';
+import { FeedbackVoices } from '@/components/landing/FeedbackVoices';
 import { TestimonialsWall } from '@/components/landing/TestimonialsWall';
 import { listPublishedTestimonials } from '@/server/services/testimonials.service';
+import { EMPTY_FEEDBACK_SUMMARY, getPublicFeedbackSummary } from '@/server/services/feedback.service';
+import { FEEDBACK_ENABLED } from '@/lib/constants/feedback';
 import { StatsBand } from '@/components/landing/StatsBand';
 import { VideosBlock } from '@/components/landing/VideosBlock';
 import { Teaser } from '@/components/shop/Teaser';
@@ -47,6 +50,8 @@ export const metadata: Metadata = { title: { absolute: SEO.home.title }, descrip
  */
 export default async function HomePage() {
   const testimonials = await listPublishedTestimonials().catch(() => []);
+  // Avis écrits (étoiles à partir de 5 retours, citations validées par Leno'o) : vide, donc rien d'affiché, tant qu'il n'y en a pas ou si les avis sont coupés.
+  const feedback = FEEDBACK_ENABLED ? await getPublicFeedbackSummary() : EMPTY_FEEDBACK_SUMMARY;
   const [settings, counts, info, home, videos, collections] = await Promise.all([
     getPublicSettings(),
     getHomeStatsCounts(),
@@ -66,6 +71,7 @@ export default async function HomePage() {
       </DressScene>
       <StatsBand stats={visibleStats(counts, STATS_CONFIG)} />
       <TestimonialsWall items={testimonials} />
+      <FeedbackVoices summary={feedback} />
       <ScrollVideo label={HOME_SCROLL.label} posters={HOME_SCROLL.poster} frames={HOME_SCROLL.frames} beats={HOME_SCROLL.beats} lengthVh={HOME_SCROLL.lengthVh} />
       {RESERVATION_ENABLED ? <CollectionsBlock collections={collections} /> : null}
       <AboutTeaser />

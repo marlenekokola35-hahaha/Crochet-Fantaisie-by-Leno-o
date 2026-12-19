@@ -112,8 +112,12 @@ const ICONS: Record<string, ReactNode> = {
       <path d="m4 7.5 8 5.8 8-5.8" />
     </svg>
   ),
-  messages: (
+  feedback: (
     <svg {...ICON_PROPS}>
+      <path d="M12 20.5s-7.5-4.6-7.5-10.1A4.1 4.1 0 0 1 12 8a4.1 4.1 0 0 1 7.5 2.4c0 5.5-7.5 10.1-7.5 10.1Z" />
+    </svg>
+  ),
+  messages: (    <svg {...ICON_PROPS}>
       <path d="M4.5 5.5h15a1 1 0 0 1 1 1v9.5a1 1 0 0 1-1 1H12l-4.5 3.5V17h-3a1 1 0 0 1-1-1V6.5a1 1 0 0 1 1-1Z" />
       <path d="M8 10h8M8 13h5" />
     </svg>
@@ -139,6 +143,7 @@ const ITEMS = [
   { href: '/admin/robes', label: 'Robes', short: 'Robes', exact: false, icon: 'products', ownerOnly: false, salesOnly: false, group: 'Location' },
   // Échanges : les messages des clientes (la pastille du menu compte ceux qui sont « Nouveau »).
   { href: '/admin/messages', label: 'Messages', short: 'Messages', exact: false, icon: 'messages', ownerOnly: false, salesOnly: false, group: 'Échanges' },
+  { href: '/admin/retours', label: 'Retours', short: 'Retours', exact: false, icon: 'feedback', ownerOnly: false, salesOnly: false, group: 'Échanges' },
   // Vente en ligne de la boutique d'origine : code conservé pour la V2 (D-03), entrées masquées tant que NEXT_PUBLIC_SALES_ENABLED n'est pas à 1.
   { href: '/admin/commandes', label: 'Commandes', short: 'Commandes', exact: false, icon: 'orders', ownerOnly: false, salesOnly: true, group: 'Ventes' },
   { href: '/admin/clients', label: 'Clients', short: 'Clients', exact: false, icon: 'customers', ownerOnly: false, salesOnly: false, group: 'Ventes' },

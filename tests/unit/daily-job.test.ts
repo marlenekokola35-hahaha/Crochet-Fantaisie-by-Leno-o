@@ -15,10 +15,11 @@ function makeDeps(overrides: Record<string, unknown> = {}) {
   const retention = vi.fn(async () => { order.push('retention'); return {}; });
   const purgeMonitoring = vi.fn(async () => ({ snapshots: 4, alerts: 1 }));
   const purgeMessages = vi.fn(async () => 2);
+  const purgeFeedback = vi.fn(async () => 3);
   const audit = vi.fn(async () => undefined);
   return {
-    order, expire, collect, reminders, outbox, newsletter, retention, purgeMonitoring, purgeMessages, audit,
-    deps: { now: NOW, expire, collect, reminders, outbox, newsletter, retention, purgeMonitoring, purgeMessages, audit, purgeCustomers: false, ...overrides } as never,
+    order, expire, collect, reminders, outbox, newsletter, retention, purgeMonitoring, purgeMessages, purgeFeedback, audit,
+    deps: { now: NOW, expire, collect, reminders, outbox, newsletter, retention, purgeMonitoring, purgeMessages, purgeFeedback, audit, purgeCustomers: false, ...overrides } as never,
   };
 }
 
@@ -32,7 +33,7 @@ describe('runDailyJob', () => {
     expect(summary.steps.monitoring).toEqual({ status: 'ok', detail: '3 services lus, 1 en erreur, 1 alerte(s) créée(s)' });
     expect(summary.steps.emails).toEqual({ status: 'ok', detail: '2 envoyé(s), 1 à réessayer, 0 abandonné(s)' });
     expect(summary.steps.newsletter).toEqual({ status: 'ok', detail: '12 e-mail(s) de campagne envoyé(s), 3 restant(s), 1 confirmation(s) renvoyée(s), 2 inscription(s) non confirmée(s) effacée(s)' });
-    expect(summary.steps.retention).toEqual({ status: 'ok', detail: '4 relevé(s) et 1 alerte(s) de surveillance purgé(s), 2 message(s) de clientes anonymisé(s)' });
+    expect(summary.steps.retention).toEqual({ status: 'ok', detail: '4 relevé(s) et 1 alerte(s) de surveillance purgé(s), 2 message(s) et 3 avis de clientes anonymisé(s)' });
   });
 
   it('signale les demandes restées périmées après l’expiration', async () => {

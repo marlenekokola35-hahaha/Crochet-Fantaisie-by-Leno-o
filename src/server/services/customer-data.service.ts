@@ -9,6 +9,7 @@ import { RESERVATION_CUSTOMER_EMAIL_TYPES } from '@/lib/rental/reservation-email
 import { anonymizeReceiptData, anonymizedCustomerFields } from '@/lib/retention';
 import { DEFAULT_DIAL_CODE, normalizePhone } from '@/lib/shop/phone';
 import { prisma } from '@/server/db';
+import { anonymizeFeedbackOfCustomer } from '@/server/services/feedback.service';
 import { HttpError } from '@/server/http';
 import { logError, logInfo } from '@/server/logger';
 import { purgeExpiredAnalytics } from '@/server/services/analytics.service';
@@ -92,6 +93,9 @@ async function anonymizeCustomerInTransaction(tx: Prisma.TransactionClient, cust
   // l'opération, pas la personne.
   await tx.payment.updateMany({ where: { orderId: { in: orderIds } }, data: { note: null } });
   await tx.orderStatusHistory.updateMany({ where: { orderId: { in: orderIds } }, data: { note: null } });
+
+  // Retours de la cliente (avis) : coordonnées, prénom et texte s'en vont, les notes restent dans les moyennes.
+  await anonymizeFeedbackOfCustomer(tx, customerId, now);
 
   await tx.customer.update({ where: { id: customerId }, data: anonymizedCustomerFields(customerId, now) });
   return { customerId, alreadyAnonymized: false, orders: orderIds.length, unreadableReceipts };

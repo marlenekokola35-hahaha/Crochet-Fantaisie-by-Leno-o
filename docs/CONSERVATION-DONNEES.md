@@ -80,3 +80,18 @@ Depuis la livraison 1 du chantier « communication » (v0.39), un message écrit
 | Texte et sujet du message | gardés | sans nom ni coordonnées |
 
 L'effacement est fait par l'étape « rétention » de la tâche quotidienne (`purgeContactMessageContacts`). Le texte de la politique de confidentialité (`src/content/privacy.ts`) reprend ces durées depuis `MESSAGE_RETENTION` (`src/lib/constants/messages.ts`) : une seule source.
+
+## Retours des clientes (avis sur le site et le service)
+
+Depuis la livraison 3 du chantier « communication » (v0.42), le lien « Donner votre avis » du pied de page enregistre un retour (table `Feedback`, écran « Retours » de l'admin). Seule la note du site est obligatoire.
+
+> ⚠️ Durées **proposées 🟡**, à valider avec les textes légaux (mêmes réserves que ci-dessus).
+
+| Quoi | Quand | Effet |
+| --- | --- | --- |
+| Coordonnées d'un retour **traité** (« On me répond ») | 90 jours après « Traité » | e-mail et téléphone effacés |
+| Coordonnées de tout retour | 24 mois après réception, au plus | idem |
+| Notes, sujets, texte | gardés | sans coordonnées ; le prénom ne reste affiché que si la cliente a donné son accord ET que Leno'o a validé |
+| Effacement d'une cliente (`anonymizeCustomer`) | à la demande | ses retours perdent coordonnées, prénom, texte et affichage ; les notes restent dans les moyennes |
+
+Les étoiles de l'accueil n'apparaissent qu'à partir de 5 retours ; la moyenne porte sur toutes les notes du site. Les durées sont dans `FEEDBACK_RETENTION` (`src/lib/constants/feedback.ts`), reprises par le texte de la politique de confidentialité : une seule source.

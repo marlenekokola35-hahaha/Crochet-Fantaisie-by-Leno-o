@@ -119,6 +119,8 @@ enum EmailType {
   RESERVATION_THANKS_CUSTOMER          // remerciement après la clôture
   // Messages des clientes (livraison 1 du chantier communication). Clé : `message:${id du message}`.
   CONTACT_MESSAGE_SELLER               // nouveau message (formulaire de contact, bouton WhatsApp), à Leno'o
+  // Retours des clientes (livraison 3 du chantier communication). Clé : `feedback:${id du retour}`.
+  FEEDBACK_ALERT_SELLER                // nouvel avis d'une cliente, à Leno'o (jamais les coordonnées de la cliente)
 }
 
 enum EmailStatus {
@@ -379,6 +381,7 @@ model Customer {
   creationOrders CreationOrder[]
 
   @@index([anonymizedAt])
+  feedback Feedback[]
 }
 
 model Order {
@@ -683,6 +686,62 @@ model ContactMessage {
   @@index([createdAt])
 }
 
+// Retours des clientes (avis sur le site et sur le service de Leno'o). Une seule note est obligatoire : celle du site.
+// Coordonnées gardées SEULEMENT si la cliente a coché « On me répond » ; prénom et texte affichés sur le site SEULEMENT avec son accord ET après
+// validation par Leno'o. Conservation : coordonnées effacées 90 jours après « Traité » et au plus 24 mois après réception ; notes et texte restent.
+enum FeedbackTopic {
+  SITE_DESIGN // présentation du site
+  SITE_SPEED  // rapidité du site
+  DRESSES     // choix des robes
+  PRICES      // prix
+  RESERVING   // réserver une robe
+  PAYMENT     // acompte et paiement
+  DELIVERY    // livraison et retour
+  SERVICE     // échanges avec Leno'o
+  CUSTOM      // création sur mesure
+  OTHER
+}
+
+enum FeedbackStatus {
+  NEW     // pas encore ouvert : compté par la pastille du menu
+  SEEN    // ouvert dans l'admin
+  TREATED // traité : début des 90 jours avant l'effacement des coordonnées
+}
+
+model Feedback {
+  id              String          @id @default(cuid())
+  // Générée dans le navigateur à l'ouverture de la fenêtre : un double clic ne crée pas deux avis.
+  idempotencyKey  String          @unique
+  siteRating      Int // 1 à 5, obligatoire
+  serviceRating   Int? // 1 à 5, facultatif
+  topics          FeedbackTopic[]
+  message         String?
+  // « On me répond » : au moins un des deux champs est rempli.
+  wantsReply      Boolean         @default(false)
+  contactEmail    String?
+  contactPhone    String? // format E.164
+  contactPurgedAt DateTime? // coordonnées effacées par la conservation automatique
+  // Affichage public : accord de la cliente + prénom + validation par Leno'o.
+  publishConsent  Boolean         @default(false)
+  firstName       String?
+  isPublished     Boolean         @default(false)
+  // « Cliente vérifiée » : la référence de réservation saisie existe (on ne dit jamais à l'internaute si elle existait).
+  reservationId   String?
+  reservation     Reservation?    @relation(fields: [reservationId], references: [id], onDelete: SetNull)
+  customerId      String?
+  customer        Customer?       @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  status          FeedbackStatus  @default(NEW)
+  treatedAt       DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([status, createdAt])
+  @@index([isPublished, publishConsent, createdAt])
+  @@index([createdAt])
+  @@index([customerId])
+  @@index([reservationId])
+}
+
 // Compteur à fenêtre fixe, en base : un compteur en mémoire ne marche pas sur Vercel
 // (chaque requête peut tomber sur une instance différente).
 // key : `login:ip:${sha256(ip)}`, `login:email:${sha256(email)}`, `order:ip:${sha256(ip)}`…
@@ -891,6 +950,7 @@ model Reservation {
   @@index([customerId])
   @@index([holdUntil])
   @@index([depositRefundDueAt])
+  feedback Feedback[]
 }
 
 /// Une robe de la réservation. Noms, tailles et tarifs sont copiés : un changement de tarif ne touche pas une réservation passée.
