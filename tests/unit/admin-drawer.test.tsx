@@ -21,19 +21,27 @@ const rule = (selector: string) => {
 describe('tiroir du compte de l’admin : le même que le menu de la landing (19 déc. 2026)', () => {
   const drawer = (isOwner: boolean) => renderToStaticMarkup(<AdminAccount name="Leno'o" isOwner={isOwner} variant="drawer" />);
 
-  it('liens numérotés comme le menu de la landing : 01/, 02/, 03/, 04/ pour la propriétaire', () => {
+  it('liens numérotés comme le menu de la landing : 01/, 02/, 03/, 04/ pour la propriétaire (« Paramètres » en dernier)', () => {
     const html = drawer(true);
-    for (const [number, label] of [['01/', 'Voir la boutique'], ['02/', 'Export des commandes'], ['03/', 'Données clients'], ['04/', 'Mot de passe']]) {
+    for (const [number, label] of [['01/', 'Voir la boutique'], ['02/', 'Export des commandes'], ['03/', 'Données clients'], ['04/', 'Paramètres']]) {
       expect(html).toContain(number);
       expect(html).toContain(label);
     }
     expect(html.indexOf('01/')).toBeLessThan(html.indexOf('04/'));
+    expect(html).toContain('href="/admin/parametres"');
   });
 
-  it('l’équipe n’a que ses deux liens, numérotés 01/ et 02/ (rien de caché derrière un numéro manquant)', () => {
+  it('le lien « Mot de passe » a quitté le tiroir de la propriétaire (c’est un onglet des Paramètres), dans les deux présentations', () => {
+    expect(drawer(true)).not.toContain('Mot de passe');
+    expect(renderToStaticMarkup(<AdminAccount name="Leno'o" isOwner />)).not.toContain('Mot de passe');
+    expect(renderToStaticMarkup(<AdminAccount name="Leno'o" isOwner />)).toContain('href="/admin/parametres"');
+  });
+
+  it('l’équipe n’a que ses deux liens, numérotés 01/ et 02/ (rien de caché derrière un numéro manquant) ; sans accès aux Paramètres, elle garde « Mot de passe »', () => {
     const html = drawer(false);
     expect(html).toContain('Voir la boutique');
     expect(html).toContain('Mot de passe');
+    expect(html).not.toContain('Paramètres');
     expect(html).not.toContain('Export des commandes');
     expect(html).not.toContain('Données clients');
     expect(html).toContain('02/');

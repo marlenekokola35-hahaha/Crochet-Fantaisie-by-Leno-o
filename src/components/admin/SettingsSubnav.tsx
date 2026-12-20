@@ -2,14 +2,17 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { ADMIN_PASSWORD_PATH } from '@/lib/constants/auth';
 
 // Sous-navigation des réglages : la page « Boutique » (coordonnées, réseaux) existe depuis Meëra ; « Location » et « Paiements » sont ajoutées
-// par les étapes 6 et 7. Affichée par `parametres/layout.tsx` au-dessus de chacune des trois pages, sans modifier la page d'origine.
+// par les étapes 6 et 7. Affichée par `parametres/layout.tsx` au-dessus de chacune de ces pages, sans modifier la page d'origine.
+// « Mot de passe » est la page `/admin/mot-de-passe` (qui affiche elle-même cette barre) : son lien a quitté le tiroir du compte.
 
 const ITEMS = [
   { href: '/admin/parametres', label: 'Boutique', exact: true },
   { href: '/admin/parametres/location', label: 'Location', exact: false },
   { href: '/admin/parametres/paiements', label: 'Paiements', exact: false },
+  { href: ADMIN_PASSWORD_PATH, label: 'Mot de passe', exact: false },
 ] as const;
 
 export function SettingsSubnav() {

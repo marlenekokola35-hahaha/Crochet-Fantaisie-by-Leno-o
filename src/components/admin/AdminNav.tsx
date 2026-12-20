@@ -131,7 +131,10 @@ const ICONS: Record<string, ReactNode> = {
   ),
 };
 
-/** `group` : petit titre affiché au-dessus de la première entrée de chaque groupe dans la barre latérale. */
+/**
+ * `group` : petit titre affiché au-dessus de la première entrée de chaque groupe dans la barre latérale, et un onglet par groupe sur téléphone.
+ * Les entrées d'un même groupe doivent se suivre dans la liste. « Paramètres » n'est pas ici : il est dans le tiroir du compte (AdminAccount).
+ */
 const ITEMS = [
   // Écran « Aujourd'hui » (CDC §7.1, étape 6) : ce qui demande une action, du plus urgent au moins urgent.
   { href: '/admin', label: 'Aujourd’hui', short: 'Aujourd’hui', exact: true, icon: 'dashboard', ownerOnly: false, salesOnly: false, group: 'Location' },
@@ -141,15 +144,15 @@ const ITEMS = [
   { href: '/admin/creations', label: 'Créations', short: 'Créations', exact: false, icon: 'creations', ownerOnly: false, salesOnly: false, group: 'Location' },
   // Catalogue de location : les robes et leurs exemplaires (CDC §7.1).
   { href: '/admin/robes', label: 'Robes', short: 'Robes', exact: false, icon: 'products', ownerOnly: false, salesOnly: false, group: 'Location' },
+  // Les clientes de la location : fiches, historique des réservations.
+  { href: '/admin/clients', label: 'Clients', short: 'Clients', exact: false, icon: 'customers', ownerOnly: false, salesOnly: false, group: 'Location' },
   // Échanges : les messages des clientes (la pastille du menu compte ceux qui sont « Nouveau »).
   { href: '/admin/messages', label: 'Messages', short: 'Messages', exact: false, icon: 'messages', ownerOnly: false, salesOnly: false, group: 'Échanges' },
   { href: '/admin/retours', label: 'Retours', short: 'Retours', exact: false, icon: 'feedback', ownerOnly: false, salesOnly: false, group: 'Échanges' },
   // Vente en ligne de la boutique d'origine : code conservé pour la V2 (D-03), entrées masquées tant que NEXT_PUBLIC_SALES_ENABLED n'est pas à 1.
   { href: '/admin/commandes', label: 'Commandes', short: 'Commandes', exact: false, icon: 'orders', ownerOnly: false, salesOnly: true, group: 'Ventes' },
-  { href: '/admin/clients', label: 'Clients', short: 'Clients', exact: false, icon: 'customers', ownerOnly: false, salesOnly: false, group: 'Ventes' },
   { href: '/admin/produits', label: 'Produits', short: 'Produits', exact: false, icon: 'products', ownerOnly: false, salesOnly: true, group: 'Catalogue' },
   { href: '/admin/categories', label: 'Catégories', short: 'Catégories', exact: false, icon: 'categories', ownerOnly: false, salesOnly: true, group: 'Catalogue' },
-  // Zones, frais, délais et paramètres : réglages de la boutique, réservés à la propriétaire.
   // Inscrites au teaser : numéros de téléphone, donc réservé à la propriétaire.
   { href: '/admin/liste-attente', label: 'Liste d’attente', short: 'Attente', exact: false, icon: 'customers', ownerOnly: true, salesOnly: false, group: 'Boutique' },
   // Vidéos et liens (lot D) : accueil, fiches robes, commandes de création.
@@ -159,11 +162,10 @@ const ITEMS = [
   { href: '/admin/temoignages', label: 'Témoignages', short: 'Captures', exact: false, icon: 'newsletter', ownerOnly: false, salesOnly: false, group: 'Boutique' },
   { href: '/admin/promotions', label: 'Promotions', short: 'Promos', exact: false, icon: 'newsletter', ownerOnly: true, salesOnly: false, group: 'Boutique' },
   { href: '/admin/livraison', label: 'Livraison', short: 'Livraison', exact: false, icon: 'delivery', ownerOnly: true, salesOnly: false, group: 'Boutique' },
-  { href: '/admin/parametres', label: 'Paramètres', short: 'Réglages', exact: false, icon: 'settings', ownerOnly: true, salesOnly: false, group: 'Boutique' },
   // Statistiques de visites : réservées à la propriétaire (cahier §7.6).
-  { href: '/admin/analytics', label: 'Analytics', short: 'Stats', exact: false, icon: 'analytics', ownerOnly: true, salesOnly: false, group: 'Boutique' },
+  { href: '/admin/analytics', label: 'Analytics', short: 'Stats', exact: false, icon: 'analytics', ownerOnly: true, salesOnly: false, group: 'Surveillance' },
   // Consommation des services gratuits (Neon, Cloudinary, Resend) : réservée à la propriétaire (lot H).
-  { href: '/admin/infrastructure', label: 'Infrastructure', short: 'Infra', exact: false, icon: 'infrastructure', ownerOnly: true, salesOnly: false, group: 'Boutique' },
+  { href: '/admin/infrastructure', label: 'Infrastructure', short: 'Infra', exact: false, icon: 'infrastructure', ownerOnly: true, salesOnly: false, group: 'Surveillance' },
 ] as const;
 
 /** Pastille de comptage : le nombre est écrit (jamais la couleur seule) et annoncé aux lecteurs d'écran par le texte caché qui suit. */

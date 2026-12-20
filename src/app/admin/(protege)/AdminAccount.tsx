@@ -13,6 +13,9 @@ interface AdminAccountProps {
   variant?: 'menu' | 'drawer';
 }
 
+/** Réglages de la boutique (propriétaire seulement) : ils ont quitté le menu de navigation pour le tiroir du compte. Le mot de passe est un onglet de cette page. */
+const SETTINGS_PATH = '/admin/parametres';
+
 const EXTERNAL_ICON = (
   <svg className="admin-drawer-ext" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
     <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />
@@ -30,7 +33,8 @@ export function AdminAccount({ name, isOwner, variant = 'menu' }: AdminAccountPr
             { href: ADMIN_CUSTOMER_DATA_PATH as string, label: 'Données clients', external: false },
           ]
         : []),
-      { href: ADMIN_PASSWORD_PATH as string, label: 'Mot de passe', external: false },
+      // La propriétaire change son mot de passe depuis « Paramètres » ; le compte « Équipe » n'a pas accès aux paramètres, il garde donc ce lien.
+      isOwner ? { href: SETTINGS_PATH as string, label: 'Paramètres', external: false } : { href: ADMIN_PASSWORD_PATH as string, label: 'Mot de passe', external: false },
     ];
     return (
       <div className="admin-account admin-account--drawer">
@@ -85,9 +89,7 @@ export function AdminAccount({ name, isOwner, variant = 'menu' }: AdminAccountPr
             <Link href={ADMIN_CUSTOMER_DATA_PATH}>Données clients</Link>
           </li>
         )}
-        <li>
-          <Link href={ADMIN_PASSWORD_PATH}>Mot de passe</Link>
-        </li>
+        <li>{isOwner ? <Link href={SETTINGS_PATH}>Paramètres</Link> : <Link href={ADMIN_PASSWORD_PATH}>Mot de passe</Link>}</li>
       </ul>
       <LogoutButton />
     </div>
