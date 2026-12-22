@@ -1,5 +1,6 @@
 'use client';
 
+import { SwashTitle } from '@/components/shop/SwashText';
 import Link from 'next/link';
 import { COLLECTION_PATH } from '@/lib/constants/routes';
 import type { DressCardData } from '@/server/services/rental-catalog.queries';
@@ -15,7 +16,7 @@ export function FavoritesView({ dresses }: { dresses: readonly DressCardData[] }
       <header className="cl__head">
         <p className="section-kicker">Robes événementielles</p>
         <h1 id="favoris-title" className="cl__title">
-          Mes favoris
+          <SwashTitle text="Mes favoris" />
         </h1>
         <p className="cl__intro">Gardés sur cet appareil, sans compte : ils restent tant que vous n’effacez pas les données du navigateur.</p>
       </header>

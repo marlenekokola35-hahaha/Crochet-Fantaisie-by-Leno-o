@@ -124,6 +124,12 @@ export function CardImages({ images, href, sizes, priority = false, reserved = f
       </Link>
       <span className="dc__beam" data-beam="" aria-hidden="true" />
       {total > 1 && (
+        <>
+          <button type="button" className="dc__nav dc__nav--prev" aria-label="Photo précédente" onClick={() => sweepTo(current.current - 1, -1)}>‹</button>
+          <button type="button" className="dc__nav dc__nav--next" aria-label="Photo suivante" onClick={() => sweepTo(current.current + 1, 1)}>›</button>
+        </>
+      )}
+      {total > 1 && (
         <div className="dc__dots" role="group" aria-label="Photos de la robe">
           {images.map((image, index) => (
             <button key={image.url} type="button" className={index === active ? 'is-on' : undefined} aria-label={`Photo ${index + 1} sur ${total}`} aria-current={index === active} onClick={() => sweepTo(index)} />

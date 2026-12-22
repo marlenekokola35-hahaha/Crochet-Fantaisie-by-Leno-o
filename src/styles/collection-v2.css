@@ -117,7 +117,7 @@
 .cl-sec .cl-loop__dock { position: static; padding: 0 0 1rem; pointer-events: auto; }
 .cl-sec .cl-loop { height: min(80svh, 52rem); min-height: 32rem; }
 .cl-cursor { position: absolute; left: 0; top: 0; z-index: 8; pointer-events: none; }
-.cl-cursor span { display: grid; place-items: center; width: 6rem; height: 6rem; margin: -3rem 0 0 -3rem; border-radius: 50%; background: #1fbf5b; color: #fff; font: 800 0.8125rem var(--font-body); text-transform: uppercase; scale: 0; transition: scale 0.25s; }
+.cl-cursor span { display: grid; place-items: center; width: 6rem; height: 6rem; margin: -3rem 0 0 -3rem; border-radius: 50%; background: var(--color-gold); color: var(--color-green); font: 800 0.8125rem var(--font-body); text-transform: uppercase; scale: 0; transition: scale 0.25s; }
 .cl-cursor.is-on span { scale: 1; }
 .cl-loop:active .cl-cursor.is-on span { scale: 0.75; }
 @media (pointer: fine) { .cl-loop, .cl-loop:active, .cl-loop .dc__slides { cursor: none; } .cl-loop a:not(.dc__slides), .cl-loop button { cursor: pointer; } }

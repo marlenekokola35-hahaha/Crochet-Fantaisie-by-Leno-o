@@ -144,10 +144,10 @@ export function CollectionExplorer({ collections, current, dresses }: { collecti
           )}
         </div>
         <footer>
-          <button type="button" onClick={() => setFilters((previous) => ({ ...EMPTY_FILTERS, query: previous.query, sort: previous.sort }))}>
+          <button type="button" className="btn-secondary" onClick={() => setFilters((previous) => ({ ...EMPTY_FILTERS, query: previous.query, sort: previous.sort }))}>
             Réinitialiser
           </button>
-          <button type="button" className="is-primary" onClick={() => setOpen(false)}>
+          <button type="button" className="btn-secondary is-primary" onClick={() => setOpen(false)}>
             Appliquer ({shown.length})
           </button>
         </footer>

@@ -22,6 +22,8 @@ export function ProductGallery({ images, name }: { images: ReadonlyArray<{ url: 
   const last = useRef({ index: 0, direction: 1 });
   const start = useRef<number | null>(null);
   const [index, setIndex] = useState(0);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [big, setBig] = useState(false);
   const count = images.length;
 
   const goTo = useCallback(
@@ -83,6 +85,22 @@ export function ProductGallery({ images, name }: { images: ReadonlyArray<{ url: 
           ))}
         </ul>
         <span className="gallery-beam" ref={beam} aria-hidden="true" />
+        <button type="button" className="gallery-round gallery-zoom" aria-label="Agrandir la photo" onClick={() => { setBig(false); dialog.current?.showModal(); }}>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4M8 11h6M11 8v6" /></svg>
+        </button>
+        <dialog ref={dialog} className="gallery-lightbox" aria-label="Photo agrandie">
+          <div data-lenis-prevent="">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            {slides[index] && <img src={slides[index]!.url} alt={slides[index]!.alt} className={big ? 'is-big' : undefined} onClick={() => setBig(!big)} />}
+          </div>
+          <button type="button" className="gallery-round gallery-close" aria-label="Fermer" onClick={() => dialog.current?.close()}>✕</button>
+          {count > 1 && (
+            <>
+              <button type="button" className="gallery-round gallery-back" aria-label="Photo agrandie précédente" onClick={() => goTo(index - 1, -1)}>‹</button>
+              <button type="button" className="gallery-round gallery-forth" aria-label="Photo agrandie suivante" onClick={() => goTo(index + 1, 1)}>›</button>
+            </>
+          )}
+        </dialog>
         {count > 1 && (
           <>
             <button type="button" className="gallery-arrow gallery-prev" onClick={() => goTo(index - 1, -1)} aria-label="Photo précédente">
