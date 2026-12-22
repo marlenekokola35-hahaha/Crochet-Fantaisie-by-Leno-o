@@ -54,7 +54,7 @@ describe('cartes de la collection', () => {
   it('la page collection propose recherche, choix de la collection (celle affichée est sélectionnée), pastilles de type et cartes', () => {
     const html = renderToStaticMarkup(<CollectionView title="Soirée" current="soiree" collections={[collection(), collection({ id: 'c2', slug: 'au-crochet', name: 'Au crochet', count: 1 })]} dresses={[dress()]} />);
     expect(html).toContain('type="search"');
-    expect(html).toContain('value="soiree" selected=""');
+    expect(html).toMatch(/<a(?=[^>]*aria-current="page")(?=[^>]*href="\/collection\/soiree")/);
     expect(html).toContain('Au crochet (1)');
     expect(html).toContain('Chemise');
     expect(html).toContain('href="/robe/aya"');

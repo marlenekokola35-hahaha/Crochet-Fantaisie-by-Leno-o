@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { demoCards } from '@/content/demo-dresses';
 import { CollectionView } from '@/components/shop/CollectionView';
 import { SEO } from '@/content/seo';
 import { RESERVATION_ENABLED } from '@/lib/constants/features';
@@ -17,5 +18,5 @@ export const metadata: Metadata = { title: SEO.collection.title, description: SE
 export default async function CollectionPage() {
   if (!RESERVATION_ENABLED) notFound();
   const [dresses, collections] = await Promise.all([listPublicDresses(), listPublicCollections()]);
-  return <CollectionView title="La collection" intro="Toutes nos robes se louent à Bouaké pour 24 h ou plus, et beaucoup se commandent à l’achat. Ouvrez une fiche pour voir les mesures, les prix, la caution et les dates libres." collections={collections} dresses={dresses} />;
+  return <CollectionView title="La collection" intro="Toutes nos robes se louent à Bouaké pour 24 h ou plus, et beaucoup se commandent à l’achat. Ouvrez une fiche pour voir les mesures, les prix, la caution et les dates libres." collections={collections} dresses={dresses.length > 0 ? dresses : demoCards([]).slice(0, 3)} />;
 }

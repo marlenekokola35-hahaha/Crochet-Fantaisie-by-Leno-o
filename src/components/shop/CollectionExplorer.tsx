@@ -1,6 +1,6 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { COLLECTION_PATH, collectionPath } from '@/lib/constants/routes';
 import { type DressFilters, type DressSort, EMPTY_FILTERS, activeFilterCount, filterDresses } from '@/lib/shop/dress-filter';
@@ -14,13 +14,16 @@ import { DressTile } from './DressTile';
  * (type, taille, couleur, disponibilité, prix). Tout se filtre dans le navigateur sur les robes déjà chargées ; changer de collection ouvre sa page.
  */
 export function CollectionExplorer({ collections, current, dresses }: { collections: readonly CollectionCardData[]; current?: string; dresses: readonly DressCardData[] }) {
-  const router = useRouter();
   const [filters, setFilters] = useState<DressFilters>(EMPTY_FILTERS);
   const [open, setOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const set = <K extends keyof DressFilters>(key: K, value: DressFilters[K]) => setFilters((previous) => ({ ...previous, [key]: value }));
 
-  const shown = useMemo(() => filterDresses(dresses, filters), [dresses, filters]);
+  const shown = useMemo(() => {
+    const price = filters.query.replace(/\s|fcfa/gi, '');
+    if (!/^\d+$/.test(price)) return filterDresses(dresses, filters);
+    return filterDresses(dresses, { ...filters, query: '' }).filter((dress) => [dress.price24h, dress.purchasePrice].some((value) => value !== null && String(value).includes(price)));
+  }, [dresses, filters]);
   const garmentCount = (garment: Garment) => dresses.filter((dress) => (dress.garment ?? 'DRESS') === garment).length;
   const colors = useMemo(() => [...new Set(dresses.map((dress) => dress.colorHex?.toUpperCase()).filter((color): color is string => Boolean(color)))], [dresses]);
   const sizes = useMemo(() => [...new Set(dresses.flatMap((dress) => dress.sizeLabels ?? []))], [dresses]);
@@ -39,32 +42,31 @@ export function CollectionExplorer({ collections, current, dresses }: { collecti
   if (dresses.length === 0) return <p className="cl__empty">Les robes de cette collection arrivent bientôt.</p>;
   return (
     <div className="cx">
+      <nav className="cx__pills" aria-label="Collections">
+        {[{ slug: '', name: 'Toutes' }, ...collections].map((item) => (
+          <Link key={item.slug} className="btn-secondary" href={item.slug ? collectionPath(item.slug) : COLLECTION_PATH} aria-current={(current ?? '') === item.slug ? 'page' : undefined}>
+            {'count' in item ? `${item.name} (${item.count})` : item.name}
+          </Link>
+        ))}
+      </nav>
       <div className="cx__pills" role="group" aria-label="Type de pièce">
         {GARMENTS.map((garment) => (
-          <button key={garment} type="button" className={filters.garment === garment ? 'is-on' : undefined} aria-pressed={filters.garment === garment} disabled={garmentCount(garment) === 0} onClick={() => set('garment', filters.garment === garment ? '' : garment)}>
+          <button key={garment} type="button" className="btn-secondary" aria-pressed={filters.garment === garment} disabled={garmentCount(garment) === 0} onClick={() => set('garment', filters.garment === garment ? '' : garment)}>
             {GARMENT_LABEL[garment]} <span>({garmentCount(garment)})</span>
           </button>
         ))}
       </div>
 
       <div className="cx__bar">
-        <input type="search" className="cx__search" value={filters.query} onChange={(event) => set('query', event.target.value)} placeholder="Rechercher une robe" aria-label="Rechercher une robe" />
-        <select aria-label="Collection" value={current ?? ''} onChange={(event) => router.push(event.target.value ? collectionPath(event.target.value) : COLLECTION_PATH)}>
-          <option value="">Toutes les collections</option>
-          {collections.map((collection) => (
-            <option key={collection.id} value={collection.slug}>
-              {collection.name} ({collection.count})
-            </option>
-          ))}
-        </select>
+        <input type="search" className="cx__search" value={filters.query} onChange={(event) => set('query', event.target.value)} placeholder="Nom ou prix" aria-label="Rechercher une robe par nom ou prix" />
+        <button type="button" className="btn-secondary cx__filter" onClick={() => setOpen(true)} aria-haspopup="dialog">
+          Filtrer{activeCount > 0 ? ` (${activeCount})` : ''}
+        </button>
         <select aria-label="Trier" value={filters.sort} onChange={(event) => set('sort', event.target.value as DressSort)}>
           <option value="new">Nouveautés</option>
           <option value="asc">Prix croissant</option>
           <option value="desc">Prix décroissant</option>
         </select>
-        <button type="button" className="cx__filter" onClick={() => setOpen(true)} aria-haspopup="dialog">
-          Filtrer{activeCount > 0 ? ` (${activeCount})` : ''}
-        </button>
       </div>
 
       <p className="cx__count" aria-live="polite">

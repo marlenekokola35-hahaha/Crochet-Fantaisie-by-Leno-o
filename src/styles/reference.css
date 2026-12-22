@@ -1,10 +1,10 @@
 /* Cartes et panier clairs, d'après les captures de référence. */
-html:has(.site-header) .dc { background: #fff; border-radius: 0; }
+html:has(.site-header) .dc { background: #fff; border-radius: 1.25rem; overflow: hidden; }
 html:has(.site-header) .dc .dc__slides { background: #fff; }
 html:has(.site-header) .dc .dc__name { color: #161616; }
 html:has(.site-header) .dc :is(.dc__price, .dc__buy) { color: #767676; font-weight: 400; }
-html:has(.site-header) .dc .dc__btn { border: 1px solid #161616; border-radius: 0; background: #161616; color: #fff; }
-html:has(.site-header) .dc .dc__btn--ghost { background: #fff; color: #161616; }
+html:has(.site-header) .dc .dc__btn { border: 1px solid var(--color-green); border-radius: 999px; background: var(--color-green); color: var(--color-ivory); text-transform: uppercase; }
+html:has(.site-header) .dc .dc__btn--ghost { background: transparent; color: var(--color-green); }
 
 /* Fiche : thème et disposition d'origine ; photo plus grande, fixe à droite ; flèches en chevrons. */
 a.pd-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
@@ -28,3 +28,33 @@ html:has(.site-header) .dc .dc__fav.is-on svg { fill: currentColor; }
 
 /* Panier : ligne « photo, nom, taille, quantité × prix, [ retirer ] », un seul bouton. */
 .cd-root :is(.cd-qty, .cd-buttons button) { display: none; }
+
+/* Collection : onglets et recherche + filtre. */
+.cx__pills { display: flex; gap: 0.5rem; overflow-x: auto; }
+html:has(.site-header) .cx .btn-secondary { flex: none; flex-wrap: nowrap; }
+html:has(.site-header) .cx .btn-secondary:is([aria-pressed='true'], [aria-current='page']) { border-color: var(--color-gold); background: var(--color-gold); color: var(--color-green); }
+.cx__bar { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.cx__bar .cx__search { flex: 1 1 9rem; min-width: 0; }
+
+/* Filtre : même ouverture que le menu du téléphone (deux panneaux puis le contenu), comme le panier. */
+html:has(.site-header) body .cx__drawer { position: fixed; top: 0; right: 0; bottom: 0; left: auto; z-index: 60; width: min(30rem, 100%); max-width: none; transform: none; background: transparent; box-shadow: none; color: #F8F5EF; overflow: hidden auto; isolation: isolate; visibility: hidden; transition: visibility 0s 0.6s; }
+html:has(.site-header) body .cx__drawer.is-open { visibility: visible; transition: none; }
+.cx__drawer::before, .cx__drawer::after { content: ''; position: fixed; right: 0; width: min(30rem, 100%); height: 50.5%; z-index: -1; background: #0C2014; transform: scaleY(0); transition: transform 0.5s cubic-bezier(0.76, 0, 0.24, 1) 0.1s; }
+.cx__drawer::before { top: 0; transform-origin: top; border-bottom: 1px solid rgb(197 161 91 / 0.18); }
+.cx__drawer::after { bottom: 0; transform-origin: bottom; }
+.cx__drawer.is-open::before, .cx__drawer.is-open::after { transform: scaleY(1); transition: transform 0.85s cubic-bezier(0.76, 0, 0.24, 1); }
+.cx__drawer > * { opacity: 0; translate: 0 2.5rem; transition: opacity 0.2s, translate 0.2s; }
+.cx__drawer.is-open > * { opacity: 1; translate: 0 0; transition: opacity 0.6s ease 0.65s, translate 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.65s; }
+html:has(.site-header) body .cx__drawer :is(h2, header button, summary, label, .cx__max, footer button) { color: #F8F5EF; }
+html:has(.site-header) body .cx__drawer footer button.is-primary { background: #F8F5EF; color: #0C2014; }
+@media (max-width: 699px) { html body .cd-root .cd-panel { width: 100%; max-width: none; } }
+@media (prefers-reduced-motion: reduce) { .cx__drawer::before, .cx__drawer::after, .cx__drawer > *, .cd-panel::before, .cd-panel::after, .cd-panel > * { transition: none !important; } }
+
+/* En-tête du téléphone : logo centré sur la ligne des boutons, sans chevauchement. */
+@media (max-width: 59.99rem) {
+  html:has(.site-header) body .header-inner { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 0.5rem; padding-inline: 1rem 0.75rem; }
+  html:has(.site-header) body .site-header .brand { align-self: center; align-items: center; height: 3.25rem; margin: 0; }
+  html:has(.site-header) body .brand-logo { width: 3.25rem; height: 3.25rem; }
+  html:has(.site-header) body .header-end { min-width: 0; }
+  html:has(.site-header) body .header-end .header-cta { margin: 0 0 0 0.25rem; padding-inline: 1rem; letter-spacing: 0.06em; }
+}

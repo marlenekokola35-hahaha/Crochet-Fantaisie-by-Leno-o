@@ -73,7 +73,7 @@
 .cl-loop__world { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; touch-action: none; }
 .cl-loop__tile { position: absolute; left: 0; top: 0; will-change: transform; }
 .cl-loop__card { height: 100%; }
-.cl-loop .dc__body { flex: none; height: 160px; gap: 0.2rem; padding: 0.55rem; overflow: hidden; }
+.cl-loop .dc__body { flex: none; height: 130px; gap: 0.2rem; padding: 0.55rem; overflow: hidden; }
 .cl-loop .dc__name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 0.75rem; }
 .cl-loop .dc__price, .cl-loop .dc__buy { font-size: 0.6875rem; line-height: 1.25; }
 .cl-loop .dc__btn { min-height: 2.25rem; font-size: 0.625rem; letter-spacing: 0.06em; }

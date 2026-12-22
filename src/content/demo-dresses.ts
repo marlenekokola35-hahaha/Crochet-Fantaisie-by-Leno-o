@@ -21,7 +21,7 @@ export const DEMO_DRESSES = [
 export const findDemoDress = (slug: string) => DEMO_DRESSES.find((dress) => dress.slug === slug);
 
 /** Six cartes par collection (ou six en tout) : assez pour remplir la grille. */
-export function demoCards(collections: readonly CollectionCardData[]): DressCardData[] {
+export function demoCards(collections: readonly Pick<CollectionCardData, 'slug' | 'name'>[]): DressCardData[] {
   const groups = collections.length > 0 ? collections.map(({ slug, name }) => ({ slug, name })) : [null];
   return groups.flatMap((category, c) =>
     Array.from({ length: 6 }, (_, i) => {

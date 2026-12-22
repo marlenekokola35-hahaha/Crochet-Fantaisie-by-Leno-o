@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { demoCards } from '@/content/demo-dresses';
 import { CollectionView } from '@/components/shop/CollectionView';
 import { RESERVATION_ENABLED } from '@/lib/constants/features';
 import { collectionPath } from '@/lib/constants/routes';
@@ -28,5 +29,5 @@ export default async function CollectionDetailPage({ params }: PageProps) {
   const collection = await getPublicCollection(params.slug);
   if (!collection) notFound();
   const [dresses, collections] = await Promise.all([listPublicDresses(collection.slug), listPublicCollections()]);
-  return <CollectionView title={collection.name} intro={collection.description} current={collection.slug} collections={collections} dresses={dresses} />;
+  return <CollectionView title={collection.name} intro={collection.description} current={collection.slug} collections={collections} dresses={dresses.length > 0 ? dresses : demoCards([collection]).slice(0, 3)} />;
 }

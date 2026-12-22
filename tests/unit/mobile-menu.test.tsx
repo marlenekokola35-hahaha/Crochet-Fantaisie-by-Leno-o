@@ -120,13 +120,13 @@ describe('bouton et logo de l’en-tête', () => {
     expect(html).toContain('mm-toggle');
   });
 
-  it('13 déc. 2026 : le logo vient avant les boutons ; « Réserver », le panier et le bouton du menu sont réunis à droite, le menu en dernier', () => {
+  it('13 déc. 2026 : le logo vient avant les boutons ; le panier, le bouton du menu et « Réserver » sont réunis à droite, « Réserver » en dernier', () => {
     const html = renderToString(<Header reservationHref="/collection" storeName="Crochet Fantaisie" links={items} />);
     const end = html.indexOf('class="header-end"');
     expect(html.indexOf('class="brand"')).toBeLessThan(end);
     const inEnd = html.slice(end);
-    expect(inEnd.indexOf('header-cta')).toBeLessThan(inEnd.indexOf('cart-btn'));
     expect(inEnd.indexOf('cart-btn')).toBeLessThan(inEnd.indexOf('mm-toggle'));
+    expect(inEnd.indexOf('mm-toggle')).toBeLessThan(inEnd.indexOf('header-cta'));
     expect(html.indexOf('class="mm-toggle"')).toBeGreaterThan(end);
   });
 

@@ -14,7 +14,7 @@ export interface LoopLayout {
 export const wrap = (value: number, min: number, max: number): number => ((((value - min) % (max - min)) + (max - min)) % (max - min)) + min;
 
 /** Hauteur de la zone de texte et des boutons sous la photo d'une carte (px). */
-export const CARD_INFO_HEIGHT = 160;
+export const CARD_INFO_HEIGHT = 130;
 
 export function computeLoopLayout(count: number, viewportWidth: number, viewportHeight: number): LoopLayout {
   const mobile = viewportWidth < 860;

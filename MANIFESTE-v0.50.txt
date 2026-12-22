@@ -1,0 +1,34 @@
+v0.50 (cumulatif, remplace v0.49)
+src/styles/v21.css : version d origine (rideau du panier)
+MANIFESTE-v0.44.txt
+MANIFESTE-v0.45.txt
+MANIFESTE-v0.46.txt
+MANIFESTE-v0.47.txt
+src/app/(boutique)/collection/[slug]/page.tsx
+src/app/(boutique)/collection/page.tsx
+src/app/(boutique)/favoris/page.tsx
+src/app/(boutique)/layout.tsx
+src/app/(boutique)/page.tsx
+src/app/(boutique)/robe/[slug]/page.tsx
+src/components/landing/CollectionLoop.tsx
+src/components/shop/CollectionExplorer.tsx
+src/components/shop/DressTile.tsx
+src/components/shop/Header.tsx
+src/components/shop/ProductGallery.tsx
+src/lib/shop/collection-loop.ts
+src/styles/collection-v2.css
+src/styles/shop.css
+tests/unit/mobile-menu.test.tsx
+tests/unit/v21-ui.test.tsx
+src/components/landing/demo/robe-1-bas.webp
+src/components/landing/demo/robe-1-haut.webp
+src/components/landing/demo/robe-1.webp
+src/components/landing/demo/robe-2-bas.webp
+src/components/landing/demo/robe-2-haut.webp
+src/components/landing/demo/robe-2.webp
+src/components/landing/demo/robe-3-bas.webp
+src/components/landing/demo/robe-3-haut.webp
+src/components/landing/demo/robe-3.webp
+src/components/shop/DemoDress.tsx
+src/content/demo-dresses.ts
+src/styles/reference.css

@@ -41,14 +41,7 @@ export function Header({ storeName, links, reservationHref }: { storeName: strin
             <img src="/brand/logo-mark-transparent.png" alt="" className="brand-logo" width={176} height={176} />
           </Link>
           <div className="header-end">
-            {reservationHref ? (
-              <Link href={reservationHref} className="btn header-cta" data-track="header_reserve">
-                <span>
-                  Réserver<span className="header-cta__more"> maintenant</span>
-                </span>
-              </Link>
-            ) : null}
-            {/* Panier d'achat (v0.21) : à côté de « Réserver », seulement quand la collection est ouverte. */}
+            {/* Panier d'achat (v0.21) : seulement quand la collection est ouverte. */}
             {reservationHref ? <FavoritesLink /> : null}
             {reservationHref ? <CartButton /> : null}
             {/* Boutons du menu, à droite à côté du panier (13 déc. 2026) : deux traits sous 700 px (menu plein écran), ancien menu à rideaux de 700 à 960 px ; aucun sur ordinateur. */}
@@ -56,6 +49,14 @@ export function Header({ storeName, links, reservationHref }: { storeName: strin
               <MenuIcon />
             </ModalLink>
             <MobileMenuToggle />
+            {/* « Réserver » en dernier : après les favoris, le panier et le menu. */}
+            {reservationHref ? (
+              <Link href={reservationHref} className="btn header-cta" data-track="header_reserve">
+                <span>
+                  Réserver<span className="header-cta__more"> maintenant</span>
+                </span>
+              </Link>
+            ) : null}
           </div>
           {/* Liens fixes du bas (ordinateur) : sortis du flux de l'en-tête par le CSS (position fixe), mais dans l'en-tête pour disparaître avec lui au pied de page. */}
           {bottomStart.length > 0 && <ul className="header-links header-links--bottom-start">{renderLinks(bottomStart)}</ul>}
