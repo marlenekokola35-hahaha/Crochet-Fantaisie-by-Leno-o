@@ -261,6 +261,8 @@ model Product {
   purchasePrice       Int?
   // Couleur de la robe (#RRGGBB) : pastille sur les cartes de la collection et sur la fiche.
   colorHex            String?
+  // Type de pièce (v0.47) : robe par défaut.
+  garment             ProductGarment  @default(DRESS)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -781,6 +783,13 @@ enum ProductKind {
 enum ProductAudience {
   WOMEN
   MEN
+}
+
+// Type de pièce (v0.47) : sert aux pastilles Robe / Chemise / Ensemble de la page collection et de l'accueil.
+enum ProductGarment {
+  DRESS
+  SHIRT
+  SET
 }
 
 enum RentalMode {

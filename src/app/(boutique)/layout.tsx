@@ -17,6 +17,7 @@ import { SoundToggle } from '@/components/shop/SoundToggle';
 import { UiSounds } from '@/components/shop/UiSounds';
 import { FeedbackSheet } from '@/components/shop/FeedbackSheet';
 import { WriteSheet } from '@/components/shop/WriteSheet';
+import { FavoritesProvider } from '@/components/shop/FavoritesProvider';
 import { PurchaseCartProvider } from '@/components/shop/PurchaseCartProvider';
 import { FEEDBACK_ENABLED } from '@/lib/constants/feedback';
 import { HOME_ANALYTICS_ENABLED, RESERVATION_ENABLED, WRITE_SHEET_ENABLED } from '@/lib/constants/features';
@@ -58,6 +59,7 @@ import '@/styles/contact-minimal.css';
 import '@/styles/write-sheet.css';
 import '@/styles/feedback.css';
 import '@/styles/design-system.css';
+import '@/styles/collection-v2.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   const settings = await getPublicSettings();
@@ -82,6 +84,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
 
   return (
     <PurchaseCartProvider storeName={settings.storeName} whatsappNumber={settings.whatsappNumber}>
+      <FavoritesProvider>
       <noscript>
         <style>{'.page-transition{display:none!important}'}</style>
       </noscript>
@@ -114,6 +117,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <CookieBanner homeAnalytics={HOME_ANALYTICS_ENABLED} />
       <ConsentGatedAnalytics />
       {HOME_ANALYTICS_ENABLED && <AnalyticsTracker />}
+      </FavoritesProvider>
     </PurchaseCartProvider>
   );
 }

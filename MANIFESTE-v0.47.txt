@@ -1,0 +1,26 @@
+v0.47 (21 déc. 2026) — MAQUETTE « COLLECTIONS » INTÉGRÉE : cartes à balayage, type de pièce, page collection avec recherche et filtres, favoris, grille de l'accueil.
+CE ZIP EST UN DIFFÉRENTIEL : à dézipper à la racine du projet v0.46, en acceptant de remplacer les fichiers existants.
+
+ATTENTION — MIGRATION DE LA BASE : prisma/migrations/20261221120000_product_garment ajoute la colonne "garment" (robe par défaut). Elle est additive.
+En production, `npm run build:vercel` l'applique seul (prisma migrate deploy). En local : npx prisma migrate deploy && npx prisma generate.
+Tester d'abord sur une copie de la base (ou une branche Neon) avant de pousser sur `main`.
+
+CE QUI CHANGE
+1) Admin > Robes : champ « Type de pièce » (Robe, Chemise, Ensemble). Les robes déjà saisies sont des « Robe ».
+2) Carte d'une robe : balayage « Studio Cinétique » entre 3 photos au plus, badge « Nouveau » (30 jours), cœur favoris, pastille de couleur, prix Louer et Acheter.
+3) Page collection : pastilles Robe / Chemise / Ensemble, recherche, choix de la collection, tri, tiroir « Filtrer & affiner » (type, taille, couleur, disponibilité, prix).
+4) Favoris sans compte (localStorage) : cœur dans l'en-tête, page /favoris (non référencée), bouton sur la fiche robe.
+5) Accueil : la section « Collections » devient la grille à faire glisser (boucle, chaque robe une seule fois), image de la collection au centre sur ordinateur, collections et types en bas.
+   Tant qu'aucune robe n'est publiée, les grandes cartes de collection restent affichées.
+6) Les adresses ne changent pas : /collection, /collection/<lien>, /robe/<lien>.
+
+À VÉRIFIER SUR UN VRAI TÉLÉPHONE
+- Accueil : la grille capte les gestes dans les deux sens. La page doit rester facile à faire défiler (bandes de 24 px à gauche et à droite, section limitée à 78 % de l'écran).
+  Si elle retient le visiteur, passer la grille en défilement horizontal seul sur téléphone.
+- Balayage des photos (accueil, collection) et en-tête avec l'icône cœur.
+
+NON REPRIS DE LA MAQUETTE : le balayage sur la grande galerie de la fiche robe (galerie actuelle conservée) ; une seule pastille de couleur par robe (champ existant).
+
+TESTÉ : tests des cartes, de la page collection, du menu et les nouveaux tests v0.47, lancés avec tsx et des doublures pour vitest, next, gsap et zod (les 2 échecs restants
+venaient de la doublure : __dirname). NON TESTÉ : npm test réel, typecheck, lint, build, dress-form.test, rendu navigateur (pas de node_modules du projet ni de réseau ici).
+À FAIRE : npx prisma generate && npm run typecheck && npm test && npm run build.

@@ -8,6 +8,7 @@ import '@/styles/contact-minimal.css';
 import '@/styles/process-cta.css';
 import { AboutTeaser } from '@/components/landing/AboutTeaser';
 import { CollectionBlock } from '@/components/landing/CollectionBlock';
+import { CollectionLoop } from '@/components/landing/CollectionLoop';
 import { CollectionsBlock } from '@/components/landing/CollectionsBlock';
 import { FaqExtract } from '@/components/landing/FaqExtract';
 import { FinalCta } from '@/components/landing/FinalCta';
@@ -29,7 +30,7 @@ import { Teaser } from '@/components/shop/Teaser';
 import { HOME_SCROLL, STATS_CONFIG } from '@/content/home';
 import { visibleStats } from '@/lib/home-stats';
 import { getHomeStatsCounts } from '@/server/services/home-stats.service';
-import { listHomeDresses, listPublicCollections } from '@/server/services/rental-catalog.queries';
+import { listHomeDresses, listPublicCollections, listPublicDresses } from '@/server/services/rental-catalog.queries';
 import { getSiteInfo } from '@/server/services/site-info.service';
 import { getHomeVideos } from '@/server/services/videos.service';
 import { SEO } from '@/content/seo';
@@ -52,13 +53,15 @@ export default async function HomePage() {
   const testimonials = await listPublishedTestimonials().catch(() => []);
   // Avis écrits (étoiles à partir de 5 retours, citations validées par Leno'o) : vide, donc rien d'affiché, tant qu'il n'y en a pas ou si les avis sont coupés.
   const feedback = FEEDBACK_ENABLED ? await getPublicFeedbackSummary() : EMPTY_FEEDBACK_SUMMARY;
-  const [settings, counts, info, home, videos, collections] = await Promise.all([
+  const [settings, counts, info, home, videos, collections, dresses] = await Promise.all([
     getPublicSettings(),
     getHomeStatsCounts(),
     getSiteInfo(),
     RESERVATION_ENABLED ? listHomeDresses() : Promise.resolve({ dresses: [], featured: false }),
     getHomeVideos(),
     RESERVATION_ENABLED ? listPublicCollections() : Promise.resolve([]),
+    // Toutes les robes publiées, pour la grille de la section Collections (v0.47) ; une erreur la remplace par les cartes de collection.
+    RESERVATION_ENABLED ? listPublicDresses().catch(() => []) : Promise.resolve([]),
   ]);
   const siteUrl = absoluteUrl('/');
   const sameAs = [settings.instagramUrl, settings.tiktokUrl, settings.facebookUrl].filter(Boolean);
@@ -73,7 +76,8 @@ export default async function HomePage() {
       <TestimonialsWall items={testimonials} />
       <FeedbackVoices summary={feedback} />
       <ScrollVideo label={HOME_SCROLL.label} posters={HOME_SCROLL.poster} frames={HOME_SCROLL.frames} beats={HOME_SCROLL.beats} lengthVh={HOME_SCROLL.lengthVh} />
-      {RESERVATION_ENABLED ? <CollectionsBlock collections={collections} /> : null}
+      {/* v0.47 : grille des robes à faire glisser ; tant qu'aucune robe n'est publiée, les grandes cartes de collection restent. */}
+      {RESERVATION_ENABLED ? dresses.length > 0 ? <CollectionLoop collections={collections} dresses={dresses} /> : <CollectionsBlock collections={collections} /> : null}
       <AboutTeaser />
       {RESERVATION_ENABLED ? (
         <>

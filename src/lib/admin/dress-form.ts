@@ -1,3 +1,4 @@
+import type { Garment } from '@/lib/shop/garment';
 import type { ProductStatusValue } from '@/lib/constants/product';
 import { parseFcfaInput } from '@/lib/money';
 import type { ProductImageInput } from '@/lib/validation/product.schema';
@@ -39,6 +40,7 @@ export interface DressFormValues {
   replacementValue: string;
   purchasePrice: string;
   colorHex: string;
+  garment: Garment;
   categoryId: string;
   status: ProductStatusValue;
   sortOrder: string;
@@ -66,6 +68,7 @@ export interface DressFormInitial {
   replacementValue: number | null;
   purchasePrice?: number | null;
   colorHex?: string | null;
+  garment?: Garment;
   categoryId?: string | null;
   status: ProductStatusValue;
   sortOrder: number;
@@ -144,6 +147,7 @@ export function toDressFormValues(initial?: DressFormInitial): DressFormValues {
     replacementValue: amountText(initial?.replacementValue),
     purchasePrice: amountText(initial?.purchasePrice),
     colorHex: initial?.colorHex ?? '',
+    garment: initial?.garment ?? 'DRESS',
     categoryId: initial?.categoryId ?? '',
     status: initial?.status ?? 'DRAFT',
     sortOrder: String(initial?.sortOrder ?? 0),
@@ -232,6 +236,7 @@ export function buildDressPayload(values: DressFormValues): { payload: DressForm
     replacementValue: amounts.replacementValue,
     purchasePrice: amounts.purchasePrice,
     colorHex: values.colorHex.trim() || null,
+    garment: values.garment,
     categoryId: values.categoryId.trim() || null,
     status: values.status,
     sortOrder: sortOrder ?? 0,

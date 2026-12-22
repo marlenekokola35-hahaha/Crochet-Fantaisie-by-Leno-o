@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { MAX_PRODUCT_IMAGES } from '@/lib/constants/images';
 import { PRODUCT_STATUSES } from '@/lib/constants/product';
+import { GARMENTS } from '@/lib/shop/garment';
 import { productImageSchema, slugSchema } from '@/lib/validation/product.schema';
 
 // Saisie d'une robe depuis le back-office (CDC §7.1 « Robes », RM-42 à RM-45) : un MODÈLE (photos, description, tarifs, caution, consignes)
@@ -91,6 +92,8 @@ export const dressInputSchema = z
       .regex(/^#[0-9a-fA-F]{6}$/, 'La couleur s’écrit #RRGGBB (exemple : #2E7D32).')
       .nullish()
       .transform((value) => (value ? value.toUpperCase() : null)),
+    /** Type de pièce : robe, chemise ou ensemble (v0.47). */
+    garment: z.enum(GARMENTS).default('DRESS'),
     /** Collection (catégorie) de la robe, facultative. */
     categoryId: z
       .string()

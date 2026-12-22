@@ -1,5 +1,6 @@
 'use client';
 
+import { GARMENTS, GARMENT_LABEL, type Garment } from '@/lib/shop/garment';
 import { useId, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { adminApi } from '@/lib/admin-api';
@@ -160,6 +161,18 @@ export function DressForm({ initial, categories = [] }: DressFormProps) {
             </select>
             <p className="help-text">La robe apparaît dans la page de cette collection (Soirée, Au crochet…). Les collections se gèrent dans « Catégories ».</p>
             {renderError('categoryId')}
+          </div>
+
+          <div className="field">
+            <label htmlFor={`${formId}-garment`}>Type de pièce</label>
+            <select id={`${formId}-garment`} value={values.garment} onChange={(event) => setValue('garment', event.target.value as Garment)}>
+              {GARMENTS.map((garment) => (
+                <option key={garment} value={garment}>
+                  {GARMENT_LABEL[garment]}
+                </option>
+              ))}
+            </select>
+            <p className="help-text">Robe, chemise ou ensemble : sert aux pastilles de la page collection et de l’accueil.</p>
           </div>
 
           <div className="field">

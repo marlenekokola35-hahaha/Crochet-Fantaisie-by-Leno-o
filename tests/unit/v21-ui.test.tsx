@@ -24,6 +24,8 @@ vi.mock('next/link', () => ({
   ),
 }));
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ push: () => undefined }), usePathname: () => '/collection' }));
+
 const dress = (over: Partial<DressCardData> = {}): DressCardData => ({
   id: 'd1', slug: 'aya', name: 'Robe Aya', reference: null, price24h: 25000, purchasePrice: 150000, colorHex: '#2E7D32', category: { slug: 'soiree', name: 'Soirée' },
   image: { url: 'https://res.cloudinary.com/demo/image/upload/v1/aya.jpg', alt: 'Robe Aya' }, availability: { reserved: false, availableAtIso: null }, ...over,
@@ -43,19 +45,19 @@ describe('cartes de la collection', () => {
 
   it('robe réservée : photo en noir et blanc (is-reserved) et bandeau « Réservé » écrit ; robe sans prix d’achat : « sur demande »', () => {
     const html = renderToStaticMarkup(<ul><DressTile dress={dress({ availability: { reserved: true, availableAtIso: '2026-12-20T10:00:00.000Z' }, purchasePrice: null, colorHex: null })} /></ul>);
-    expect(html).toContain('tile__media is-reserved');
+    expect(html).toContain('dc__media is-reserved');
     expect(html).toContain('>Réservé<');
     expect(html).toContain('prix sur demande');
-    expect(html).not.toContain('tile__dot');
+    expect(html).not.toContain('class="dc__dot"');
   });
 
-  it('la page collection liste les collections (Toutes + une par collection) et marque la page courante', () => {
+  it('la page collection propose recherche, choix de la collection (celle affichée est sélectionnée), pastilles de type et cartes', () => {
     const html = renderToStaticMarkup(<CollectionView title="Soirée" current="soiree" collections={[collection(), collection({ id: 'c2', slug: 'au-crochet', name: 'Au crochet', count: 1 })]} dresses={[dress()]} />);
-    expect(html).toContain('href="/collection"');
-    expect(html).toContain('href="/collection/soiree" aria-current="page"');
-    expect(html).toContain('href="/collection/au-crochet"');
-    expect(html).toContain('3 robes');
-    expect(html).toContain('1 robe<');
+    expect(html).toContain('type="search"');
+    expect(html).toContain('value="soiree" selected=""');
+    expect(html).toContain('Au crochet (1)');
+    expect(html).toContain('Chemise');
+    expect(html).toContain('href="/robe/aya"');
     expect(renderToStaticMarkup(<CollectionView title="La collection" collections={[]} dresses={[]} />)).toContain('arrivent bientôt');
   });
 });

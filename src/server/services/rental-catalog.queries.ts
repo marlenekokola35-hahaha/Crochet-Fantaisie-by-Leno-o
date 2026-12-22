@@ -1,3 +1,5 @@
+import type { Garment } from '@/lib/shop/garment';
+import { isNewProduct } from '@/lib/shop/product-display';
 import { discounted } from '@/lib/shop/promotion';
 import { getPromoPercent } from '@/server/services/promotion.service';
 import { type Occupation } from '@/lib/rental/availability';
@@ -27,6 +29,14 @@ export interface DressCardData {
   category: { slug: string; name: string } | null;
   /** Réservée maintenant ? Sinon, quand redevient-elle libre ? */
   availability: DressAvailability;
+  /** Jusqu'à 3 photos : le balayage des cartes (v0.47). `image` reste la première. */
+  images?: Array<{ url: string; alt: string }>;
+  /** Première publication il y a 30 jours ou moins : badge « Nouveau » (RM-39). */
+  isNew?: boolean;
+  /** Robe, chemise ou ensemble (absent = robe). */
+  garment?: Garment;
+  /** Tailles des exemplaires actifs (« 38 », « M »…) : filtre de la page collection. */
+  sizeLabels?: string[];
 }
 
 /** Une carte de collection (accueil et page /collection) : nom, image, nombre de robes publiées. */
@@ -44,10 +54,10 @@ const OCCUPATION_SELECT = { startsAt: true, blockedUntil: true, reservationItem:
 /** Champs d'une carte de robe : les occupations en cours servent à calculer « Réservé » sans autre requête. */
 const cardSelect = (now: Date) =>
   ({
-    id: true, slug: true, name: true, reference: true, price24h: true, purchasePrice: true, colorHex: true,
+    id: true, slug: true, name: true, reference: true, price24h: true, purchasePrice: true, colorHex: true, garment: true, publishedAt: true,
     category: { select: { slug: true, name: true } },
-    images: { orderBy: { position: 'asc' }, take: 1, select: { url: true, alt: true } },
-    variants: { where: { isActive: true }, select: { occupations: { where: { releasedAt: null, blockedUntil: { gt: now } }, select: OCCUPATION_SELECT } } },
+    images: { orderBy: { position: 'asc' }, take: 3, select: { url: true, alt: true } },
+    variants: { where: { isActive: true }, orderBy: { position: 'asc' }, select: { label: true, occupations: { where: { releasedAt: null, blockedUntil: { gt: now } }, select: OCCUPATION_SELECT } } },
   }) as const;
 
 interface OccupationRow {
@@ -64,9 +74,11 @@ interface CardRow {
   price24h: number | null;
   purchasePrice: number | null;
   colorHex: string | null;
+  garment: Garment;
+  publishedAt: Date | null;
   category: { slug: string; name: string } | null;
   images: Array<{ url: string; alt: string }>;
-  variants: Array<{ occupations: OccupationRow[] }>;
+  variants: Array<{ label: string; occupations: OccupationRow[] }>;
 }
 
 /** Seule une demande non confirmée expire (RM-13) ; une réservation confirmée ou un blocage n'a pas de fin anticipée. */
@@ -81,6 +93,7 @@ const promoPrice = (price: number | null, percent: number) => (price !== null &&
 function toCard(row: CardRow, now: Date, percent = 0): DressCardData {
   return {
     id: row.id, slug: row.slug, name: row.name, reference: row.reference, price24h: promoPrice(row.price24h, percent), regularPrice24h: percent ? row.price24h : null, image: row.images[0] ?? null,
+    images: row.images, isNew: isNewProduct(row.publishedAt, now), garment: row.garment, sizeLabels: row.variants.map((variant) => variant.label),
     purchasePrice: row.purchasePrice, colorHex: row.colorHex, category: row.category,
     availability: dressAvailability(row.variants.map((variant) => variant.occupations.map(toOccupation)), now),
   };

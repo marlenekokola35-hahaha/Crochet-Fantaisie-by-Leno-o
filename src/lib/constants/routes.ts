@@ -32,6 +32,8 @@ export const productPath = (slug: string) => `/produit/${slug}`;
 
 // Location de robes (CDC §17.3, §17.4).
 export const COLLECTION_PATH = '/collection';
+/** Favoris du visiteur (v0.47) : liste gardée dans son navigateur, sans compte. */
+export const FAVORITES_PATH = '/favoris';
 /** Page « Comment ça marche » (les deux parcours : acheter une création, louer une robe). */
 export const HOW_IT_WORKS_PATH = '/comment-ca-marche';
 /** Une collection (Soirée, Au crochet…) : la page /collection filtrée sur cette catégorie. */

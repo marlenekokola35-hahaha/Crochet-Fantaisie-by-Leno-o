@@ -18,6 +18,7 @@ import { reservationLink } from '@/lib/shop/rental-message';
 import type { DressSize } from '@/server/services/rental-catalog.queries';
 import { AvailabilityCalendar } from './AvailabilityCalendar';
 import { Countdown } from './Countdown';
+import { FavoriteButton } from './FavoriteButton';
 import { ProductGallery } from './ProductGallery';
 import { usePurchaseCart } from './PurchaseCartProvider';
 import { ReservationModal } from './ReservationModal';
@@ -211,6 +212,7 @@ export function DressBooking(props: DressBookingProps) {
             <span>{purchasePrice !== null ? `${PURCHASE.buy} · ${formatFcfa(purchasePrice)}` : `${PURCHASE.buy} · ${PURCHASE.priceOnRequest.toLowerCase()}`}</span>
             <span>{price24h !== null ? `${PURCHASE.rent} · ${formatFcfa(price24h)} / 24 h` : 'Location · tarif à confirmer'}</span>
           </p>
+          <FavoriteButton slug={slug} name={dressName} withLabel />
           <p className="pd-desc">{description}</p>
 
           <fieldset className="pd-sizes">

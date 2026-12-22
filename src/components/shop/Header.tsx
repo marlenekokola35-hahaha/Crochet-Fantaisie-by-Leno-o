@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { splitHeaderLinks, type MenuItem } from '@/lib/shop/menu';
 import { MODAL_HASHES, PUBLIC_ROUTES } from '@/lib/constants/routes';
 import { CartButton } from './CartButton';
+import { FavoritesLink } from './FavoritesLink';
 import { HeaderScrollState } from './HeaderScrollState';
 import { MobileMenuToggle } from './MobileMenuToggle';
 import { ModalLink } from './ModalLink';
@@ -48,6 +49,7 @@ export function Header({ storeName, links, reservationHref }: { storeName: strin
               </Link>
             ) : null}
             {/* Panier d'achat (v0.21) : à côté de « Réserver », seulement quand la collection est ouverte. */}
+            {reservationHref ? <FavoritesLink /> : null}
             {reservationHref ? <CartButton /> : null}
             {/* Boutons du menu, à droite à côté du panier (13 déc. 2026) : deux traits sous 700 px (menu plein écran), ancien menu à rideaux de 700 à 960 px ; aucun sur ordinateur. */}
             <ModalLink hash={MODAL_HASHES.menu} className="header-icon-btn menu-toggle" aria-label="Ouvrir le menu" data-track="header_menu">
