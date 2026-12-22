@@ -91,16 +91,77 @@ export function CollectionLoop({ collections, dresses }: { collections: readonly
     const move = (event: PointerEvent) => {
       const box = element.getBoundingClientRect();
       dot.style.translate = `${event.clientX - box.left}px ${event.clientY - box.top}px`;
+      const label = dot.firstElementChild!;
+      label.textContent = (event.target as Element).closest('.cl-loop__tile') ? 'Voir' : 'Maintien';
       dot.classList.toggle('is-on', !(event.target as Element).closest('button, a:not(.dc__slides)'));
     };
     const leave = () => dot.classList.remove('is-on');
     element.addEventListener('pointermove', move);
+    element.addEventListener('pointerover', move);
     element.addEventListener('pointerleave', leave);
     return () => {
       element.removeEventListener('pointermove', move);
+      element.removeEventListener('pointerover', move);
       element.removeEventListener('pointerleave', leave);
     };
   }, []);
+
+  // Boucle oblique : la grille monte en continu, en penchant tour à tour à droite puis à gauche. En pause au survol d'une carte, au maintien et au clavier.
+  useEffect(() => {
+    const element = section.current;
+    if (!element || reducedMotion()) return;
+    let visible = false;
+    let hover = false;
+    let press = false;
+    let focus = false;
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry?.isIntersecting ?? false;
+    });
+    observer.observe(element);
+    const tick = (time: number, delta: number) => {
+      if (!visible || hover || press || focus || busy.current) return;
+      offset.current.x += Math.cos(time / 5) * delta * 0.035;
+      offset.current.y -= delta * 0.025;
+      place();
+    };
+    const over = (event: PointerEvent) => {
+      hover = event.pointerType === 'mouse' && Boolean((event.target as Element).closest('.cl-loop__tile'));
+    };
+    const leave = () => {
+      hover = false;
+    };
+    const down = () => {
+      press = true;
+    };
+    const up = () => {
+      press = false;
+    };
+    const focusIn = (event: FocusEvent) => {
+      focus = (event.target as Element).matches(':focus-visible');
+    };
+    const focusOut = () => {
+      focus = false;
+    };
+    gsap.ticker.add(tick);
+    element.addEventListener('pointerover', over);
+    element.addEventListener('pointerleave', leave);
+    element.addEventListener('pointerdown', down);
+    element.addEventListener('focusin', focusIn);
+    element.addEventListener('focusout', focusOut);
+    window.addEventListener('pointerup', up);
+    window.addEventListener('pointercancel', up);
+    return () => {
+      observer.disconnect();
+      gsap.ticker.remove(tick);
+      element.removeEventListener('pointerover', over);
+      element.removeEventListener('pointerleave', leave);
+      element.removeEventListener('pointerdown', down);
+      element.removeEventListener('focusin', focusIn);
+      element.removeEventListener('focusout', focusOut);
+      window.removeEventListener('pointerup', up);
+      window.removeEventListener('pointercancel', up);
+    };
+  }, [place]);
 
   // Glisser la grille (souris et doigt), avec élan au relâché.
   useEffect(() => {
@@ -147,7 +208,11 @@ export function CollectionLoop({ collections, dresses }: { collections: readonly
       gsap.to(offset.current, { x: offset.current.x + velocity.x * 380, y: offset.current.y + velocity.y * 380, duration: 1.2, ease: 'power3.out', onUpdate: place });
     };
     const click = (event: MouseEvent) => {
-      if (moved <= 8) return;
+      if (moved <= 8) {
+        const target = event.target as Element;
+        if (!target.closest('a, button')) target.closest('.cl-loop__tile')?.querySelector<HTMLAnchorElement>('.dc__name a')?.click();
+        return;
+      }
       event.preventDefault(); // le clic qui termine un glissement n'ouvre pas la fiche
       event.stopPropagation();
       moved = 0;
@@ -210,11 +275,11 @@ export function CollectionLoop({ collections, dresses }: { collections: readonly
     <section id="collections" className="cl-sec" aria-labelledby="collections-title">
       <header className="cl-sec__head">
         <h2 id="collections-title">{COLLECTIONS_SECTION.title}</h2>
-        <Link href={COLLECTION_PATH} data-track="collection_link">
+        <Link className="btn-secondary" href={COLLECTION_PATH} data-track="collection_link">
           {COLLECTIONS_SECTION.all}
         </Link>
         {tab?.slug && (
-          <Link className="cl-loop__go" href={collectionPath(tab.slug)} data-track="collection_link">
+          <Link className="btn-secondary" href={collectionPath(tab.slug)} data-track="collection_link">
             Voir la collection
           </Link>
         )}
@@ -223,20 +288,20 @@ export function CollectionLoop({ collections, dresses }: { collections: readonly
         {tabs.length > 1 && (
           <div className="cl-loop__row" role="group" aria-label="Collections">
             {tabs.map((t, i) => (
-              <button key={t.key} type="button" aria-pressed={i === position} onClick={() => goTo(i)}>
+              <button key={t.key} type="button" className="btn-secondary" aria-pressed={i === position} onClick={() => goTo(i)}>
                 {t.name}
               </button>
             ))}
           </div>
         )}
         <div className="cl-loop__row is-types" role="group" aria-label="Type de pièce">
-          <button type="button" aria-pressed={garment === ''} onClick={() => pickGarment('')}>
+          <button type="button" className="btn-secondary" aria-pressed={garment === ''} onClick={() => pickGarment('')}>
             Tous ({inTab.length})
           </button>
           {GARMENTS.map((g) => {
             const count = inTab.filter((d) => (d.garment ?? 'DRESS') === g).length;
             return (
-              <button key={g} type="button" aria-pressed={garment === g} disabled={count === 0} onClick={() => pickGarment(g)}>
+              <button key={g} type="button" className="btn-secondary" aria-pressed={garment === g} disabled={count === 0} onClick={() => pickGarment(g)}>
                 {GARMENT_LABEL[g]} ({count})
               </button>
             );

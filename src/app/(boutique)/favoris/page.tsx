@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { demoCards } from '@/content/demo-dresses';
 import { FavoritesView } from '@/components/shop/FavoritesView';
 import { RESERVATION_ENABLED } from '@/lib/constants/features';
 import { FAVORITES_PATH } from '@/lib/constants/routes';
@@ -12,5 +13,6 @@ export const metadata: Metadata = { title: 'Mes favoris', robots: { index: false
 /** Mes favoris (v0.47) : le serveur envoie les robes publiées, le navigateur garde celles que le visiteur a choisies. Tant que la réservation n'est pas ouverte, la page n'existe pas. */
 export default async function FavoritesPage() {
   if (!RESERVATION_ENABLED) notFound();
-  return <FavoritesView dresses={await listPublicDresses()} />;
+  const dresses = await listPublicDresses();
+  return <FavoritesView dresses={dresses.length > 0 ? dresses : demoCards([])} />;
 }

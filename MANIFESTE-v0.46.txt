@@ -1,23 +1,21 @@
-v0.46 (20 déc. 2026) — MENU DE L'ADMIN : « Clients » dans Location, « Paramètres » dans le tiroir du compte, nouveau groupe « Surveillance ».
-CE ZIP EST UN DIFFÉRENTIEL (7 fichiers) : à dézipper à la racine du projet v0.45, en acceptant de remplacer les fichiers existants.
-
-CE QUI CHANGE
-1) « Clients » passe du groupe « Ventes » au groupe « Location » (après « Robes »). Le groupe « Ventes » ne contient plus que « Commandes » (masqué tant que la vente en ligne est coupée) : il disparaît de la barre du bas.
-2) « Paramètres » quitte le menu de navigation (groupe « Boutique ») et prend la place de « Mot de passe » dans le tiroir du compte (téléphone) et dans le menu du compte de la barre latérale (ordinateur). Numérotation du tiroir pour la propriétaire : 01 Voir la boutique, 02 Export des commandes, 03 Données clients, 04 Paramètres.
-3) « Mot de passe » devient un onglet des Paramètres (Boutique | Location | Paiements | Mot de passe). La page garde son adresse /admin/mot-de-passe et affiche la barre des Paramètres au-dessus, pour la propriétaire.
-4) Nouveau 4e groupe « Surveillance » : Analytics et Infrastructure (retirés de « Boutique »). Barre du bas de la propriétaire : Location, Échanges, Boutique, Surveillance.
-
-POINT À NOTER
-- Le compte « Équipe » n'a pas accès aux Paramètres. Pour qu'il puisse toujours changer son mot de passe, son tiroir garde le lien « Mot de passe » (à la place de « Paramètres »). Pour le supprimer aussi chez lui, dites-le : ce compte n'aurait plus aucun moyen d'y accéder.
-
-FICHIERS (7)
-- src/components/admin/AdminNav.tsx (groupes)
-- src/app/admin/(protege)/AdminAccount.tsx (liens du tiroir et du menu latéral)
-- src/components/admin/SettingsSubnav.tsx (onglet « Mot de passe »)
-- src/app/admin/(protege)/mot-de-passe/page.tsx (barre des Paramètres au-dessus)
-- tests/unit/admin-drawer.test.tsx (tiroir : « Paramètres » à la place de « Mot de passe »)
-- tests/unit/admin-nav.groups.test.tsx (nouveau : groupes, Clients, Surveillance, Paramètres hors menu)
-- MANIFESTE-v0.46.txt
-
-TESTÉ : contrôle de syntaxe TypeScript des 6 fichiers de code et de test. NON TESTÉ : npm test, typecheck complet, build, rendu sur un vrai téléphone (pas de node_modules ni de réseau dans mon environnement).
-À FAIRE : npm run typecheck && npm test && npm run build, puis regarder la barre du bas de l'admin (4 onglets), le tiroir du compte et l'onglet « Mot de passe » dans Paramètres.
+v0.46 (cumulatif depuis le zip reçu, remplace v0.45)
+MANIFESTE-v0.44.txt
+MANIFESTE-v0.45.txt
+src/app/(boutique)/favoris/page.tsx
+src/app/(boutique)/page.tsx
+src/app/(boutique)/robe/[slug]/page.tsx
+src/components/landing/CollectionLoop.tsx
+src/components/shop/ProductGallery.tsx
+src/styles/collection-v2.css
+src/styles/shop.css
+src/components/landing/demo/robe-1-bas.webp
+src/components/landing/demo/robe-1-haut.webp
+src/components/landing/demo/robe-1.webp
+src/components/landing/demo/robe-2-bas.webp
+src/components/landing/demo/robe-2-haut.webp
+src/components/landing/demo/robe-2.webp
+src/components/landing/demo/robe-3-bas.webp
+src/components/landing/demo/robe-3-haut.webp
+src/components/landing/demo/robe-3.webp
+src/components/shop/DemoDress.tsx
+src/content/demo-dresses.ts

@@ -97,11 +97,8 @@
 .cl-loop .cl-loop__go { display: inline-block; margin-top: 0.75rem; padding: 0.65rem 1.4rem; border-radius: 999px; background: var(--color-gold); color: var(--color-green); font: 700 0.8125rem var(--font-body); text-decoration: none; }
 .cl-loop__dock { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 0.75rem 0 1rem; pointer-events: none; }
 .cl-loop__row { display: flex; gap: 0.5rem; max-width: 100%; overflow-x: auto; padding: 0 5vw; scrollbar-width: none; touch-action: pan-x; pointer-events: auto; }
-.cl-loop__row button { flex: none; min-height: 2.75rem; padding: 0 1.1rem; border: 1.5px solid var(--color-gold); border-radius: 999px; background: var(--color-green); color: var(--color-ivory); font: 500 0.8125rem var(--font-body); cursor: pointer; }
-.cl-loop__row button[aria-pressed='true'] { background: var(--color-gold); color: var(--color-green); font-weight: 700; }
 .cl-loop__row.is-types button { min-height: 2.5rem; border-color: rgb(248 245 239 / 0.4); }
 .cl-loop__row.is-types button[aria-pressed='true'] { border-color: var(--color-ivory); background: var(--color-ivory); }
-.cl-loop__row button:disabled { opacity: 0.35; cursor: default; }
 @media (max-width: 859px) {
   .cl-loop { height: 78svh; min-height: 35rem; }
   .cl-loop__cover { display: none; }
@@ -117,7 +114,6 @@
 .cl-sec { background: var(--color-green); color: var(--color-ivory); padding-top: 2rem; }
 .cl-sec__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1.5rem; padding: 0 5vw 1rem; }
 .cl-sec__head h2 { width: 100%; margin: 0; font: 400 var(--text-section)/1.05 var(--font-title); color: var(--color-ivory); }
-.cl-sec__head a { color: var(--color-gold); font-size: 0.875rem; }
 .cl-sec .cl-loop__dock { position: static; padding: 0 0 1rem; pointer-events: auto; }
 .cl-sec .cl-loop { height: min(80svh, 52rem); min-height: 32rem; }
 .cl-cursor { position: absolute; left: 0; top: 0; z-index: 8; pointer-events: none; }
@@ -125,4 +121,7 @@
 .cl-cursor.is-on span { scale: 1; }
 .cl-loop:active .cl-cursor.is-on span { scale: 0.75; }
 @media (pointer: fine) { .cl-loop, .cl-loop:active, .cl-loop .dc__slides { cursor: none; } .cl-loop a:not(.dc__slides), .cl-loop button { cursor: pointer; } }
-.cl-loop__tile:has(a[href^='/robe/illustration-']) .dc__fav { display: none; }
+/* Onglets : bouton secondaire du DS ; l'onglet choisi reste en or plein. */
+html:has(.site-header) .cl-loop__row .btn-secondary { flex: none; flex-wrap: nowrap; }
+html:has(.site-header) .cl-loop__row .btn-secondary[aria-pressed='true'] { border-color: var(--color-gold); background: var(--color-gold); color: var(--color-green); }
+.cl-loop__row .btn-secondary:disabled { opacity: 0.45; cursor: default; }
