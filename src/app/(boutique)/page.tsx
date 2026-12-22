@@ -9,7 +9,6 @@ import '@/styles/process-cta.css';
 import { AboutTeaser } from '@/components/landing/AboutTeaser';
 import { CollectionBlock } from '@/components/landing/CollectionBlock';
 import { CollectionLoop } from '@/components/landing/CollectionLoop';
-import { CollectionsBlock } from '@/components/landing/CollectionsBlock';
 import { FaqExtract } from '@/components/landing/FaqExtract';
 import { FinalCta } from '@/components/landing/FinalCta';
 import { GalleryBlock } from '@/components/landing/GalleryBlock';
@@ -77,7 +76,7 @@ export default async function HomePage() {
       <FeedbackVoices summary={feedback} />
       <ScrollVideo label={HOME_SCROLL.label} posters={HOME_SCROLL.poster} frames={HOME_SCROLL.frames} beats={HOME_SCROLL.beats} lengthVh={HOME_SCROLL.lengthVh} />
       {/* v0.47 : grille des robes à faire glisser ; tant qu'aucune robe n'est publiée, les grandes cartes de collection restent. */}
-      {RESERVATION_ENABLED ? dresses.length > 0 ? <CollectionLoop collections={collections} dresses={dresses} /> : <CollectionsBlock collections={collections} /> : null}
+      {RESERVATION_ENABLED ? dresses.length > 0 ? <CollectionLoop collections={collections} dresses={dresses} /> : <CollectionLoop collections={[]} dresses={[]} demo /> : null}
       <AboutTeaser />
       {RESERVATION_ENABLED ? (
         <>

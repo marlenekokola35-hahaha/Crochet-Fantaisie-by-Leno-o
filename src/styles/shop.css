@@ -428,3 +428,10 @@ body:has(dialog[open]) { overflow: hidden; }
 .section-brand .btn-quiet { background: var(--color-bg); border-color: var(--color-brown); color: var(--color-brown); }
 .section-brand a { color: inherit; }
 .hero > .container { position: relative; z-index: 1; }
+
+/* Galerie à balayage : photos superposées. */
+.gallery-track.is-wipe { display: grid; overflow: hidden; touch-action: pan-y; }
+.is-wipe .gallery-slide { grid-area: 1 / 1; visibility: hidden; overflow: hidden; }
+.is-wipe .gallery-slide.is-active { visibility: visible; }
+.gallery-arrow { z-index: 4; }
+.gallery-beam { position: absolute; top: 0; bottom: 0; left: 0; z-index: 3; width: 5px; opacity: 0; pointer-events: none; background: linear-gradient(transparent, #fff, var(--color-gold), #fff, transparent); box-shadow: 0 0 32px 10px rgb(212 175 55 / 0.6); }

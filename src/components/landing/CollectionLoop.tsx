@@ -1,11 +1,14 @@
 'use client';
 
 import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import robe1 from './demo/robe-1.webp';
+import robe2 from './demo/robe-2.webp';
+import robe3 from './demo/robe-3.webp';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DressCardView } from '@/components/shop/DressTile';
 import { COLLECTIONS_SECTION } from '@/content/purchase';
-import { cloudinaryTransform } from '@/lib/cloudinary-url';
 import { COLLECTION_PATH, collectionPath } from '@/lib/constants/routes';
 import { computeLoopLayout, wrap } from '@/lib/shop/collection-loop';
 import { GARMENTS, GARMENT_LABEL, type Garment } from '@/lib/shop/garment';
@@ -25,6 +28,9 @@ function buildTabs(collections: readonly CollectionCardData[], dresses: readonly
   return tabs;
 }
 
+// Illustrations tant qu'aucune robe n'est publiée (jamais écrites en base).
+const DEMO = Array.from({ length: 4 }, () => [robe1, robe2, robe3]).flat().map((image) => image.src);
+
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
@@ -32,7 +38,10 @@ const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)'
  * qu'une fois), l'image de la collection fixe au milieu (ordinateur ; flèches ou balayage pour changer), et en bas les collections puis les types de pièce.
  * Un balayage horizontal sur la photo d'une carte change de photo ; tout autre geste fait glisser la grille. La molette fait toujours défiler la page.
  */
-export function CollectionLoop({ collections, dresses }: { collections: readonly CollectionCardData[]; dresses: readonly DressCardData[] }) {
+export function CollectionLoop({ collections, dresses, demo = false }: { collections: readonly CollectionCardData[]; dresses: readonly DressCardData[]; demo?: boolean }) {
+  const pin = useRef<HTMLDivElement>(null);
+  const logo = useRef<HTMLDivElement>(null);
+  const cursor = useRef<HTMLDivElement>(null);
   const tabs = useMemo(() => buildTabs(collections, dresses), [collections, dresses]);
   const [index, setIndex] = useState(0);
   const [garment, setGarment] = useState<Garment | ''>('');
@@ -42,13 +51,12 @@ export function CollectionLoop({ collections, dresses }: { collections: readonly
   const offset = useRef({ x: 0, y: 0 });
   const animateIn = useRef(false);
   const busy = useRef(false);
-  const swipeStart = useRef<number | null>(null);
 
   const position = Math.min(index, Math.max(tabs.length - 1, 0));
   const tab = tabs[position];
   const inTab = useMemo(() => dresses.filter((d) => (tab?.slug ? d.category?.slug === tab.slug : !tabs.some((t) => t.slug !== null && t.slug === d.category?.slug))), [dresses, tab, tabs]);
   const shown = useMemo(() => inTab.filter((d) => !garment || (d.garment ?? 'DRESS') === garment), [inTab, garment]);
-  const layout = useMemo(() => (size ? computeLoopLayout(shown.length, size.width, size.height) : null), [shown.length, size]);
+  const layout = useMemo(() => (size ? computeLoopLayout(demo ? DEMO.length : shown.length, size.width, size.height) : null), [demo, shown.length, size]);
 
   const place = useCallback(() => {
     if (!layout) return;
@@ -83,6 +91,43 @@ export function CollectionLoop({ collections, dresses }: { collections: readonly
     const cards = section.current?.querySelectorAll('.cl-loop__card');
     if (cards && cards.length > 0) gsap.fromTo(cards, { scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, stagger: { each: 0.05, from: 'random' }, ease: 'back.out(1.4)' });
   }, [position, garment]);
+
+  // Le logo descend avec le défilement, se fixe au centre, puis passe en chromatique.
+  useEffect(() => {
+    if (!pin.current || !logo.current || reducedMotion()) {
+      logo.current?.classList.add('is-fixed');
+      return;
+    }
+    gsap.registerPlugin(ScrollTrigger);
+    const context = gsap.context(() => {
+      gsap.fromTo(logo.current, { y: () => -window.innerHeight * 0.45, scale: 0.55 }, {
+        y: 0,
+        scale: 1,
+        ease: 'none',
+        scrollTrigger: { trigger: pin.current, start: 'top bottom', end: 'top top', scrub: true, invalidateOnRefresh: true, onUpdate: (self) => logo.current?.classList.toggle('is-fixed', self.progress > 0.98) },
+      });
+    });
+    return () => context.revert();
+  }, []);
+
+  // Pastille « Maintien » qui suit la souris.
+  useEffect(() => {
+    const element = section.current;
+    const dot = cursor.current;
+    if (!element || !dot || !window.matchMedia('(pointer: fine)').matches) return;
+    const move = (event: PointerEvent) => {
+      const box = element.getBoundingClientRect();
+      dot.style.translate = `${event.clientX - box.left}px ${event.clientY - box.top}px`;
+      dot.classList.toggle('is-on', !(event.target as Element).closest('a, button'));
+    };
+    const leave = () => dot.classList.remove('is-on');
+    element.addEventListener('pointermove', move);
+    element.addEventListener('pointerleave', leave);
+    return () => {
+      element.removeEventListener('pointermove', move);
+      element.removeEventListener('pointerleave', leave);
+    };
+  }, []);
 
   // Glisser la grille (souris et doigt), avec élan au relâché.
   useEffect(() => {
@@ -187,19 +232,30 @@ export function CollectionLoop({ collections, dresses }: { collections: readonly
     if (next !== garment) change(() => setGarment(next));
   };
 
-  if (!tab) return null;
-  const cover = tab.imageUrl ?? inTab[0]?.image?.url ?? null;
+  if (!tab && !demo) return null;
   return (
+    <div className="cl-pin" ref={pin}>
     <section id="collections" className="cl-loop" ref={section} aria-labelledby="collections-title">
       <header className="cl-loop__head">
         <h2 id="collections-title">{COLLECTIONS_SECTION.title}</h2>
         <Link href={COLLECTION_PATH} data-track="collection_link">
           {COLLECTIONS_SECTION.all}
         </Link>
+        {tab?.slug && (
+          <Link className="cl-loop__go" href={collectionPath(tab.slug)} data-track="collection_link">
+            Voir la collection
+          </Link>
+        )}
       </header>
 
       <ul className="cl-loop__world" style={{ visibility: layout ? 'visible' : 'hidden' }} onDragStart={(event) => event.preventDefault()}>
-        {shown.map((dress, i) => (
+        {demo && DEMO.map((src, i) => (
+          <li key={i} className="cl-loop__tile" ref={(node) => { tiles.current[i] = node; }} style={layout ? { width: layout.tileWidth, height: layout.tileHeight } : undefined}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <figure className="cl-loop__card cl-demo"><img src={src} alt="Robe en crochet (illustration)" draggable={false} loading="lazy" /><figcaption>Illustration</figcaption></figure>
+          </li>
+        ))}
+        {!demo && shown.map((dress, i) => (
           <li
             key={dress.id}
             className="cl-loop__tile"
@@ -218,42 +274,15 @@ export function CollectionLoop({ collections, dresses }: { collections: readonly
       <span className="cl-loop__gutter is-left" aria-hidden="true" />
       <span className="cl-loop__gutter is-right" aria-hidden="true" />
 
-      <div className="cl-loop__cover" data-nodrag="">
-        <div
-          key={tab.key}
-          className="cl-loop__arch"
-          onPointerDown={(event) => {
-            swipeStart.current = event.clientX;
-          }}
-          onPointerUp={(event) => {
-            const dx = swipeStart.current === null ? 0 : event.clientX - swipeStart.current;
-            swipeStart.current = null;
-            if (Math.abs(dx) > 50) goTo(position + (dx < 0 ? 1 : -1));
-          }}
-        >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {cover && <img src={cloudinaryTransform(cover, 'c_fill,ar_3:4,w_600,f_auto,q_auto')} alt="" draggable={false} loading="lazy" />}
-          <div>
-            <h3>{tab.name}</h3>
-            <p>{COLLECTIONS_SECTION.count(inTab.length)}</p>
-          </div>
-        </div>
-        {tabs.length > 1 && (
-          <>
-            <button type="button" className="cl-loop__arrow is-left" onClick={() => goTo(position - 1)} aria-label="Collection précédente">
-              ‹
-            </button>
-            <button type="button" className="cl-loop__arrow is-right" onClick={() => goTo(position + 1)} aria-label="Collection suivante">
-              ›
-            </button>
-          </>
-        )}
-        <Link className="cl-loop__go" href={tab.slug ? collectionPath(tab.slug) : COLLECTION_PATH} data-track="collection_link">
-          Voir la collection
-        </Link>
+      <div className="cl-loop__logo" ref={logo} aria-hidden="true">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/brand/logo-mark-transparent.png" alt="" draggable={false} />
+      </div>
+      <div className="cl-cursor" ref={cursor} aria-hidden="true">
+        <span>Maintien</span>
       </div>
 
-      <div className="cl-loop__dock" data-nodrag="">
+      {!demo && <div className="cl-loop__dock" data-nodrag="">
         {tabs.length > 1 && (
           <div className="cl-loop__row" role="group" aria-label="Collections">
             {tabs.map((t, i) => (
@@ -276,7 +305,8 @@ export function CollectionLoop({ collections, dresses }: { collections: readonly
             );
           })}
         </div>
-      </div>
+      </div>}
     </section>
+    </div>
   );
 }
