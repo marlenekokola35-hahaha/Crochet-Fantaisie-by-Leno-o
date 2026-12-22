@@ -34,11 +34,17 @@ export function DressCardView({ dress, priority = false }: { dress: DressCardDat
           </h3>
           {dress.colorHex && <span className="dc__dot" style={{ backgroundColor: dress.colorHex }} role="img" aria-label={`Couleur ${dress.colorHex}`} />}
         </div>
+        {dress.price24h === null && dress.purchasePrice === null ? (
+          <p className="dc__price">Prix sur demande</p>
+        ) : (
+          <>
         <p className="dc__price">
           {dress.regularPrice24h ? <s aria-label={`Ancien prix ${formatFcfa(dress.regularPrice24h)}`}>{formatFcfa(dress.regularPrice24h)} </s> : null}
           {dress.price24h !== null ? `${PURCHASE.rent} dès ${formatFcfa(dress.price24h)} / 24 h` : `${PURCHASE.rent} · tarif à confirmer`}
         </p>
         <p className="dc__buy">{dress.purchasePrice !== null ? `${PURCHASE.buy} ${formatFcfa(dress.purchasePrice)}` : `${PURCHASE.buy} ${PURCHASE.priceOnRequest.toLowerCase()}`}</p>
+          </>
+        )}
         <div className="dc__cta">
           <Link href={href} className="dc__btn" data-track="dress_card">
             {PURCHASE.rent}

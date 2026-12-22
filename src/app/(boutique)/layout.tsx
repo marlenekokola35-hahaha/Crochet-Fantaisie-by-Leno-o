@@ -59,6 +59,7 @@ import '@/styles/contact-minimal.css';
 import '@/styles/write-sheet.css';
 import '@/styles/feedback.css';
 import '@/styles/design-system.css';
+import '@/styles/reference.css';
 import '@/styles/collection-v2.css';
 
 export async function generateMetadata(): Promise<Metadata> {

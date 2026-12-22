@@ -84,6 +84,8 @@ export default async function DressPage({ params }: PageProps) {
         whatsappNumber={settings.whatsappNumber}
       >
         <div className="dress-info pd-more">
+          <details className="pd-acc">
+          <summary>Caution, essayage et livraison +</summary>
           <ul className="dress-facts">
             {dress.depositAmount !== null && <li>Caution : {formatFcfa(dress.depositAmount)}, restituée après vérification de la robe.</li>}
             {extras.filter((extra): extra is [string, number] => extra[1] !== null).map(([label, amount]) => (
@@ -94,6 +96,7 @@ export default async function DressPage({ params }: PageProps) {
             <li>Livraison chez vous à Bouaké ; essayage sur place, gratuit, une fois le paiement complet reçu.</li>
             {dress.occasions.length > 0 && <li>Pour : {dress.occasions.join(', ')}.</li>}
           </ul>
+          </details>
 
           {dress.sizes.some((size) => size.measurements) && (
             <section aria-labelledby="measures-title">

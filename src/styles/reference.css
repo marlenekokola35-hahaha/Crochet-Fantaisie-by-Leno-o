@@ -1,0 +1,26 @@
+/* Carte, fiche et panier clairs, d'après les captures de référence. */
+html:has(.site-header) .dc { background: #fff; border-radius: 0; }
+html:has(.site-header) .dc .dc__slides { background: #fff; }
+html:has(.site-header) .dc .dc__name { color: #161616; }
+html:has(.site-header) .dc :is(.dc__price, .dc__buy) { color: #767676; font-weight: 400; }
+html:has(.site-header) .dc .dc__btn { border: 1px solid #161616; border-radius: 0; background: #161616; color: #fff; }
+html:has(.site-header) .dc .dc__btn--ghost { background: #fff; color: #161616; }
+
+html:has(.site-header) .pd { max-width: none; margin-block: 0; padding-inline: clamp(1rem, 4vw, 3rem); background: #fff; color: #161616; }
+html:has(.site-header) .pd :is(.pd-crumb, .pd-crumb a, .pd-price, .pd-price span, .pd-acc summary) { color: #767676; }
+html:has(.site-header) .pd :is(.pd-title, .pd-desc, .pd-note, .pd-size, .pd-acc li, .pd-buttons a, .pd-info > button) { color: #161616; }
+html:has(.site-header) .pd .pd-title { font-family: var(--font-body); font-weight: 700; text-transform: uppercase; font-size: clamp(2rem, 6vw, 3.75rem); line-height: 1.05; }
+html:has(.site-header) .pd .pd-size.is-on { border-bottom-color: #161616; }
+html:has(.site-header) .pd .pd-btn { flex: 0 0 auto; border: 2px solid #161616; border-radius: 0; background: #fff; color: #161616; }
+html:has(.site-header) .pd .pd-btn:disabled { opacity: 0.4; cursor: default; }
+html:has(.site-header) .pd :is(.pd-booking, .pd-avail) { padding: 1.25rem; background: var(--color-green); color: var(--color-ivory); }
+.pd-acc summary { min-height: 2.75rem; cursor: pointer; list-style: none; text-transform: uppercase; letter-spacing: 0.04em; }
+.pd-grid > :last-child { order: -1; }
+@media (min-width: 900px) { html:has(.site-header) .pd .pd-grid > * { order: 0; } }
+html:has(.site-header) .pd .gallery { position: relative; align-content: start; }
+html:has(.site-header) .pd .gallery-stage { border: 0; border-radius: 0; background: #fff; }
+html:has(.site-header) .pd .gallery-arrow { border: 0; background: none; box-shadow: none; color: #161616; filter: drop-shadow(0 0 3px #fff); }
+html:has(.site-header) .pd .gallery-dots { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; filter: drop-shadow(0 0 3px #fff); }
+
+/* Panier : ligne « photo, nom, taille, quantité × prix, [ retirer ] », un seul bouton. */
+.cd-root :is(.cd-qty, .cd-buttons button) { display: none; }
