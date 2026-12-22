@@ -1,24 +1,19 @@
-v0.45 (19 déc. 2026) — PROJET COMPLET : fusion de la v0.42 avec les trois livraisons qui l'ont suivie.
-CE ZIP EST LE PROJET COMPLET (pas un différentiel) : à dézipper dans un dossier vide. Comme la v0.42 : sans node_modules, sans .next, sans secrets (.env), et SANS le dossier public/ (images, vidéos, sons : à garder tel quel dans votre projet).
-
-CE QU'IL CONTIENT, DANS L'ORDRE
-1) crochet-fantaisie-v0_42.zip (base)
-2) v0.43 (1 sur 2) — alertes de visite et de consommation sur le kit d'e-mail      → MANIFESTE-v0.43-alertes.txt
-3) v0.43 (2 sur 2) — correction du champ anti-robots (messages perdus)             → MANIFESTE-v0.43-champ-piege.txt
-   (ces deux « v0.43 » ont été faites en parallèle depuis la v0.42, dans deux conversations ; leurs fichiers ne se recouvrent pas)
-4) v0.44 — son après le loader, barre de navigation de l'admin lisible, tiroir du compte comme celui de la landing   → MANIFESTE-v0.44.txt
-
-COMMENT LA FUSION A ÉTÉ FAITE
-- Aucun fichier modifié par deux livraisons, sauf docs/PLAN-COMMUNICATION.md : fusion à trois voies (v0.42 / mes versions / version de l'autre conversation). Les sections « v0.43 (1 sur 2) » et « v0.43 (2 sur 2) » sont gardées, plus une section « v0.45 ». Le tableau d'état en tête reprend les deux.
-- Les deux manifestes « v0.43 » portaient le même nom : renommés MANIFESTE-v0.43-alertes.txt et MANIFESTE-v0.43-champ-piege.txt.
-- Un test corrigé : tests/unit/checkout-render.test.tsx attendait encore l'ancien nom du champ piège (companyFax) dans le formulaire de commande ; il attend maintenant « cf-extra-note ».
-- Fichiers : 946 (v0.42) + 11 nouveaux (3 manifestes, 3 fichiers de code, 5 tests) = 957, plus ce manifeste = 958. Fichiers modifiés par rapport à la v0.42 : voir les manifestes ci-dessus.
-
-À FAIRE APRÈS AVOIR DÉZIPPÉ
-1) Rien de nouveau côté base de données. Les deux migrations du chantier « communication » restent à passer si ce n'est pas déjà fait : 20261215120000_contact_messages (v0.40) puis 20261216120000_feedback (v0.42), avec npx prisma migrate deploy puis npx prisma generate.
-2) npm install && npx prisma generate && npm run typecheck && npm test && npm run build
-3) Remettre votre dossier public/ à côté (il n'est pas dans ce zip).
-4) À regarder après la mise en ligne : les points « À vérifier » de MANIFESTE-v0.43-champ-piege.txt (recharger la page, envoyer un vrai message, le retrouver dans « Messages ») et de MANIFESTE-v0.44.txt (son après le loader, barre du bas de l'admin, tiroir du compte).
-
-TESTÉ (sandbox sans base, sans public/, sans client Prisma généré) : suite complète lancée sur la v0.42 d'origine puis sur ce projet : aucun échec en plus, sauf 2 tests (tests/unit/contact-chain.test.ts) qui demandent le client Prisma généré ; avec un faux client Prisma, ils passent. Typage : mêmes erreurs que la v0.42 (client Prisma absent).
-NON TESTÉ : npm install, prisma generate, build, base réelle, envoi réel d'e-mails, vrai téléphone.
+v0.45 (cumulatif depuis le zip reçu, remplace v0.44)
+MANIFESTE-v0.44.txt
+src/app/(boutique)/page.tsx
+src/app/(boutique)/robe/[slug]/page.tsx
+src/components/landing/CollectionLoop.tsx
+src/components/shop/ProductGallery.tsx
+src/styles/collection-v2.css
+src/styles/shop.css
+src/components/landing/demo/robe-1-bas.webp
+src/components/landing/demo/robe-1-haut.webp
+src/components/landing/demo/robe-1.webp
+src/components/landing/demo/robe-2-bas.webp
+src/components/landing/demo/robe-2-haut.webp
+src/components/landing/demo/robe-2.webp
+src/components/landing/demo/robe-3-bas.webp
+src/components/landing/demo/robe-3-haut.webp
+src/components/landing/demo/robe-3.webp
+src/components/shop/DemoDress.tsx
+src/content/demo-dresses.ts

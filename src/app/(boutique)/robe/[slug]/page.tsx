@@ -1,8 +1,10 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
+import { DemoDress } from '@/components/shop/DemoDress';
 import { DressBooking } from '@/components/shop/DressBooking';
 import { JsonLd } from '@/components/shop/JsonLd';
 import { VideoPlayer } from '@/components/shop/VideoPlayer';
+import { findDemoDress } from '@/content/demo-dresses';
 import { VIDEOS_CONTENT } from '@/content/videos';
 import { RESERVATION_ENABLED } from '@/lib/constants/features';
 import { dressPath } from '@/lib/constants/routes';
@@ -23,6 +25,8 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   if (!RESERVATION_ENABLED) return {};
+  const demo = findDemoDress(params.slug);
+  if (demo) return { title: demo.name, robots: { index: false } };
   const dress = await getPublicDress(params.slug);
   if (!dress) return {};
   return {
@@ -35,6 +39,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 /** Fiche robe (CDC §17.4). Le numéro de paiement, la valeur de remplacement et l'identité des autres clientes n'en sortent jamais. */
 export default async function DressPage({ params }: PageProps) {
   if (!RESERVATION_ENABLED) notFound();
+  const demo = findDemoDress(params.slug);
+  if (demo) return <DemoDress dress={demo} />;
   const now = new Date();
   const [dress, settings, rental] = await Promise.all([getPublicDress(params.slug, now), getPublicSettings(), getRentalSettings()]);
   if (!dress) {

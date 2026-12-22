@@ -113,21 +113,16 @@
 .fav-text { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; padding: 0 1.25rem; border: 1px solid rgb(248 245 239 / 0.35); border-radius: 999px; background: transparent; color: var(--color-ivory); font: 600 0.8125rem var(--font-body); cursor: pointer; }
 .fav-text.is-on { border-color: var(--color-gold); color: var(--color-gold); }
 
-/* Logo central chromatique, pastille « Maintien », illustrations. */
-.cl-pin { height: calc(180svh - var(--header-h)); }
-.cl-pin .cl-loop { position: sticky; top: var(--header-h); overflow: clip; }
-.cl-loop__logo { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; pointer-events: none; }
-.cl-loop__logo img { width: min(22rem, 70vw); }
-.cl-loop__logo.is-fixed { mix-blend-mode: difference; }
-.cl-loop__logo.is-fixed img { filter: drop-shadow(-6px 0 #ff2d6f) drop-shadow(6px 0 #00e5ff); animation: cl-chroma 2.4s ease-in-out infinite alternate; }
-@keyframes cl-chroma { to { filter: drop-shadow(6px 0 #ff2d6f) drop-shadow(-6px 0 #00e5ff); } }
+/* Titre, liens et onglets hors de la zone à glisser. */
+.cl-sec { background: var(--color-green); color: var(--color-ivory); padding-top: 2rem; }
+.cl-sec__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1.5rem; padding: 0 5vw 1rem; }
+.cl-sec__head h2 { width: 100%; margin: 0; font: 400 var(--text-section)/1.05 var(--font-title); color: var(--color-ivory); }
+.cl-sec__head a { color: var(--color-gold); font-size: 0.875rem; }
+.cl-sec .cl-loop__dock { position: static; padding: 0 0 1rem; pointer-events: auto; }
+.cl-sec .cl-loop { height: min(80svh, 52rem); min-height: 32rem; }
 .cl-cursor { position: absolute; left: 0; top: 0; z-index: 8; pointer-events: none; }
 .cl-cursor span { display: grid; place-items: center; width: 6rem; height: 6rem; margin: -3rem 0 0 -3rem; border-radius: 50%; background: #1fbf5b; color: #fff; font: 800 0.8125rem var(--font-body); text-transform: uppercase; scale: 0; transition: scale 0.25s; }
 .cl-cursor.is-on span { scale: 1; }
 .cl-loop:active .cl-cursor.is-on span { scale: 0.75; }
-@media (pointer: fine) { .cl-loop, .cl-loop:active { cursor: none; } .cl-loop a, .cl-loop button { cursor: pointer; } }
-.cl-demo { position: relative; margin: 0; overflow: hidden; border-radius: 14px; }
-.cl-demo img { width: 100%; height: 100%; object-fit: cover; }
-.cl-demo figcaption { position: absolute; left: 0.5rem; bottom: 0.5rem; padding: 0.15rem 0.5rem; border-radius: 999px; background: rgb(0 0 0 / 0.6); color: #fff; font-size: 0.625rem; }
-@media (prefers-reduced-motion: reduce) { .cl-loop__logo.is-fixed img { animation: none; } }
-.cl-loop__head .cl-loop__go { display: table; color: var(--color-green); }
+@media (pointer: fine) { .cl-loop, .cl-loop:active, .cl-loop .dc__slides { cursor: none; } .cl-loop a:not(.dc__slides), .cl-loop button { cursor: pointer; } }
+.cl-loop__tile:has(a[href^='/robe/illustration-']) .dc__fav { display: none; }
