@@ -27,7 +27,7 @@ html:has(.site-header) .dc .dc__fav.is-on { border-color: #9B1C1C; color: #9B1C1
 html:has(.site-header) .dc .dc__fav.is-on svg { fill: currentColor; }
 
 /* Panier : ligne « photo, nom, taille, quantité × prix, [ retirer ] », un seul bouton. */
-.cd-root :is(.cd-qty, .cd-buttons button) { display: none; }
+.cd-root .cd-buttons button { display: none; }
 
 /* Collection : onglets et recherche + filtre. */
 .cx__pills { display: flex; gap: 0.5rem; overflow-x: auto; }
@@ -53,10 +53,10 @@ html:has(.site-header) body .cx__drawer footer button.is-primary { background: #
 /* En-tête du téléphone : logo centré sur la ligne des boutons, sans chevauchement. */
 @media (max-width: 59.99rem) {
   html:has(.site-header) body .header-inner { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 0.5rem; padding-inline: 1rem 0.75rem; }
-  html:has(.site-header) body .site-header .brand { align-self: center; align-items: center; height: 3.25rem; margin: 0; }
-  html:has(.site-header) body .brand-logo { width: 3.25rem; height: 3.25rem; }
+  html:has(.site-header) body .site-header .brand { align-self: center; align-items: center; height: min(4.5rem, 19vw); margin: 0; }
+  html:has(.site-header) body .brand-logo { width: min(4.5rem, 19vw); height: min(4.5rem, 19vw); }
   html:has(.site-header) body .header-end { min-width: 0; }
-  html:has(.site-header) body .header-end .header-cta { margin: 0 0 0 0.25rem; padding-inline: 1rem; letter-spacing: 0.06em; }
+  html:has(.site-header) body .header-end .header-cta { margin: 0 0 0 0.25rem; padding-inline: 0.85rem; letter-spacing: 0.04em; }
 }
 
 /* La règle générique « .gallery » (grille à colonnes) rétrécissait la photo de la fiche. */
@@ -105,3 +105,10 @@ html:has(.site-header) body .cx__drawer footer button.btn-secondary.is-primary {
 .co form > label.co-check { display: flex; align-items: center; gap: 0.5rem; }
 /* Vignette du panier : à sa hauteur, sans bloc clair dessous. */
 .cd-root :is(.cd-thumb, .cd-media, li > a:first-child) { align-self: start; height: auto; background: transparent; }
+
+.cd-body { flex: 1; min-height: 0; overflow-y: auto; padding: 1rem 1.5rem 2rem; }
+.cd-body .co { padding: 0; margin: 0; }
+.cd-body .co h1 { display: none; }
+html:has(.site-header) .dc .dc__reserved { position: absolute; inset: auto 0.5rem 40% 0.5rem; z-index: 6; padding: 0.6rem; background: #B3121B; color: #fff; font-size: 1.5rem; font-weight: 800; text-align: center; text-transform: uppercase; }
+.dc .dc__media.is-reserved img { filter: grayscale(1); }
+.dc__countdown { margin: 0; color: #B3121B; font-weight: 700; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }

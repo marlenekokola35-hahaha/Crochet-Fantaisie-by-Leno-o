@@ -1,3 +1,4 @@
+import { ShopDrawers } from '@/components/shop/ShopDrawers';
 import type { Metadata } from 'next';
 import { SEO } from '@/content/seo';
 import { AnalyticsTracker } from '@/components/shop/AnalyticsTracker';
@@ -105,6 +106,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
       <MobileMenu items={menuItems} contacts={menuContacts} />
       {/* Tiroir du panier d'achat (v0.21), ouvert par l'icône de l'en-tête ou par « Acheter ». */}
       <CartDrawer />
+      <ShopDrawers />
       <ModalRouteSync />
       <FooterLogoDock />
       <PageTransition />

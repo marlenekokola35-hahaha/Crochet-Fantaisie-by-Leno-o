@@ -125,8 +125,8 @@ describe('bouton et logo de l’en-tête', () => {
     const end = html.indexOf('class="header-end"');
     expect(html.indexOf('class="brand"')).toBeLessThan(end);
     const inEnd = html.slice(end);
-    expect(inEnd.indexOf('cart-btn')).toBeLessThan(inEnd.indexOf('mm-toggle'));
-    expect(inEnd.indexOf('mm-toggle')).toBeLessThan(inEnd.indexOf('header-cta'));
+    expect(inEnd.indexOf('cart-btn')).toBeLessThan(inEnd.indexOf('header-cta'));
+    expect(inEnd.indexOf('header-cta')).toBeLessThan(inEnd.indexOf('mm-toggle'));
     expect(html.indexOf('class="mm-toggle"')).toBeGreaterThan(end);
   });
 

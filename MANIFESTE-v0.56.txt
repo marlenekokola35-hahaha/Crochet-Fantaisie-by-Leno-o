@@ -1,0 +1,15 @@
+Supprimer : src/app/(boutique)/commande/page.tsx
+src/components/shop/CartDrawer.tsx
+src/components/shop/Header.tsx
+src/components/shop/ShopDrawers.tsx
+src/components/shop/DressTile.tsx
+src/components/shop/CartButtons.tsx
+src/components/shop/DressBooking.tsx
+src/components/shop/ReservedUntil.tsx
+src/server/services/online-payments.service.ts
+src/app/api/v1/dresses/[slug]/route.ts
+src/app/api/v1/delivery-zones/route.ts
+src/app/(boutique)/layout.tsx
+src/styles/reference.css
+src/lib/shop/purchase-cart.ts
+tests/unit/mobile-menu.test.tsx

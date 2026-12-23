@@ -3,6 +3,7 @@ import { PURCHASE } from '@/content/purchase';
 import { dressPath } from '@/lib/constants/routes';
 import { formatFcfa } from '@/lib/money';
 import type { DressCardData } from '@/server/services/rental-catalog.queries';
+import { ReservedUntil } from './ReservedUntil';
 import { CartButtons } from './CartButtons';
 import { CardImages } from './CardImages';
 import { FavoriteButton } from './FavoriteButton';
@@ -46,9 +47,13 @@ export function DressCardView({ dress, priority = false }: { dress: DressCardDat
         <p className="dc__buy">{dress.purchasePrice !== null ? `${PURCHASE.buy} ${formatFcfa(dress.purchasePrice)}` : `${PURCHASE.buy} ${PURCHASE.priceOnRequest.toLowerCase()}`}</p>
           </>
         )}
-        <div className="dc__cta">
+        {reserved ? (
+          <ReservedUntil iso={dress.availability.availableAtIso} />
+        ) : (
+          <div className="dc__cta">
           <CartButtons dress={dress} first="dc__btn" second="dc__btn dc__btn--ghost" />
         </div>
+        )}
       </div>
     </article>
   );

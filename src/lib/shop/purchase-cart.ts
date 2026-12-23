@@ -23,6 +23,8 @@ export interface PurchaseLine {
   quantity: number;
   /** Location : les dates et le paiement se font sur la fiche. Absent = achat. */
   mode?: 'rent';
+  /** Dates choisies au calendrier (affichage). */
+  dates?: string;
 }
 
 export interface PurchaseCart {
@@ -40,7 +42,7 @@ export function addPurchaseLine(cart: PurchaseCart, line: Omit<PurchaseLine, 'ke
   const key = purchaseLineKey(line.productId, line.size, line.mode);
   const existing = cart.lines.find((candidate) => candidate.key === key);
   if (existing) {
-    if (line.mode) return cart;
+    if (line.mode) return { ...cart, lines: cart.lines.map((item) => (item.key === existing.key ? { ...item, ...line, key: item.key, quantity: 1 } : item)) };
     return { lines: cart.lines.map((candidate) => (candidate.key === key ? { ...candidate, unitPrice: line.unitPrice, quantity: clampQuantity(candidate.quantity + quantity) } : candidate)) };
   }
   if (cart.lines.length >= MAX_CART_LINES) return cart;
@@ -95,10 +97,10 @@ export function parsePurchaseCart(raw: string | null | undefined): PurchaseCart 
       const size = typeof candidate.size === 'string' && candidate.size.length <= 30 ? candidate.size : null;
       const unitPrice = typeof candidate.unitPrice === 'number' && Number.isInteger(candidate.unitPrice) && candidate.unitPrice >= 0 ? candidate.unitPrice : null;
       const quantity = typeof candidate.quantity === 'number' && Number.isFinite(candidate.quantity) ? clampQuantity(candidate.quantity) : 1;
-      const imageUrl = typeof candidate.imageUrl === 'string' && candidate.imageUrl.startsWith('http') ? candidate.imageUrl : null;
+      const imageUrl = typeof candidate.imageUrl === 'string' && /^(https?:|\/(?!\/))/.test(candidate.imageUrl) ? candidate.imageUrl : null;
       const key = purchaseLineKey(candidate.productId, size, candidate.mode === 'rent' ? 'rent' : undefined);
       if (result.some((line) => line.key === key)) continue;
-      result.push({ key, productId: candidate.productId, slug: candidate.slug, name: candidate.name, imageUrl, imageAlt: typeof candidate.imageAlt === 'string' ? candidate.imageAlt.slice(0, 160) : candidate.name, size, unitPrice, quantity, ...(candidate.mode === 'rent' && { mode: 'rent' as const }) });
+      result.push({ key, productId: candidate.productId, slug: candidate.slug, name: candidate.name, imageUrl, imageAlt: typeof candidate.imageAlt === 'string' ? candidate.imageAlt.slice(0, 160) : candidate.name, size, unitPrice, quantity, ...(candidate.mode === 'rent' && { mode: 'rent' as const }), ...(typeof candidate.dates === 'string' && { dates: candidate.dates }) });
       if (result.length >= MAX_CART_LINES) break;
     }
     return { lines: result };

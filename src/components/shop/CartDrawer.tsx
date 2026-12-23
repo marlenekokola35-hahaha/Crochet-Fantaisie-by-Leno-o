@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef } from 'react';
+import { findDemoDress } from '@/content/demo-dresses';
 import { CART } from '@/content/purchase';
 import { COLLECTION_PATH, dressPath } from '@/lib/constants/routes';
 import { cloudinaryTransform } from '@/lib/cloudinary-url';
@@ -93,9 +94,9 @@ export function CartDrawer() {
               {cart.lines.map((line) => (
                 <li key={line.key} className="cd-line">
                   <Link href={dressPath(line.slug)} className="cd-thumb" onClick={closeCart} tabIndex={-1} aria-hidden="true">
-                    {line.imageUrl ? (
+                    {(line.imageUrl ??= findDemoDress(line.slug)?.images[0]?.url ?? null) ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={cloudinaryTransform(line.imageUrl, 'c_fill,ar_4:5,w_240,f_auto,q_auto')} alt="" width={120} height={150} loading="lazy" />
+                      <img src={cloudinaryTransform(line.imageUrl!, 'c_fill,ar_4:5,w_240,f_auto,q_auto')} alt="" width={120} height={150} loading="lazy" />
                     ) : (
                       <span className="cd-thumb__empty" />
                     )}
@@ -114,6 +115,7 @@ export function CartDrawer() {
                     <p className="cd-price">{line.unitPrice === null ? `${line.quantity} × prix sur demande` : `${line.quantity} × ${formatFcfa(line.unitPrice)}`}</p>
                     <p className="cd-note">{CART.made}</p>
                     <div className="cd-actions">
+                      {!line.mode && (
                       <div className="cd-qty" role="group" aria-label={`Quantité de ${line.name}`}>
                         <button type="button" onClick={() => setQuantity(line.key, line.quantity - 1)} aria-label={`Retirer une unité de ${line.name}`}>
                           −
@@ -123,8 +125,9 @@ export function CartDrawer() {
                           +
                         </button>
                       </div>
+                      )}
                       {line.mode && (
-                        <a className="cd-remove" href={`${dressPath(line.slug)}#louer`} onClick={closeCart}>Location : choisir les dates</a>
+                        <a className="cd-remove" href={`${dressPath(line.slug)}#louer`} onClick={closeCart}>{line.dates ? `Location ${line.dates} · réserver` : 'Location : choisir les dates'}</a>
                       )}
                       <button type="button" className="cd-remove" onClick={() => remove(line.key)}>
                         [ {CART.remove} ]
@@ -141,9 +144,9 @@ export function CartDrawer() {
                 <span>{total > 0 ? formatFcfa(total) : hasUnpriced ? 'Prix sur demande' : '—'}</span>
               </p>
               <div className="cd-buttons">
-                <Link className="cd-btn cd-btn--solid" href="/commande" onClick={closeCart} data-track="cart_checkout">
+                <a className="cd-btn cd-btn--solid" href="#commande" onClick={closeCart} data-track="cart_checkout">
                   {CART.checkout}
-                </Link>
+                </a>
                 <button type="button" className="cd-btn" onClick={closeCart}>
                   {CART.keepShopping}
                 </button>

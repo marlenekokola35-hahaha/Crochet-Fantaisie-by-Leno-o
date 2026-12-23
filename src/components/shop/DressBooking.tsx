@@ -20,6 +20,7 @@ import { AvailabilityCalendar } from './AvailabilityCalendar';
 import { Countdown } from './Countdown';
 import { FavoriteButton } from './FavoriteButton';
 import { ProductGallery } from './ProductGallery';
+import { openRent } from './ShopDrawers';
 import { usePurchaseCart } from './PurchaseCartProvider';
 import { ReservationModal } from './ReservationModal';
 import { SwashTitle } from './SwashText';
@@ -143,8 +144,10 @@ export function DressBooking(props: DressBookingProps) {
   }
 
   function handleRent() {
-    const image = images[0];
-    if (!rentOpen) add({ productId, slug, name: dressName, imageUrl: image?.url ?? null, imageAlt: image?.alt ?? dressName, size: size ? (size.size ?? size.label) : null, unitPrice: price24h, mode: 'rent' });
+    if (window.location.hash !== '#louer') {
+      openRent({ productId, slug, name: dressName, imageUrl: images[0]?.url ?? null, price24h });
+      return;
+    }
     if (rentOpen) bookingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     else setRentOpen(true);
   }

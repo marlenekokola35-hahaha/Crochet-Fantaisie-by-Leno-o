@@ -48,8 +48,6 @@ export function Header({ storeName, links, reservationHref }: { storeName: strin
             <ModalLink hash={MODAL_HASHES.menu} className="header-icon-btn menu-toggle" aria-label="Ouvrir le menu" data-track="header_menu">
               <MenuIcon />
             </ModalLink>
-            <MobileMenuToggle />
-            {/* « Réserver » en dernier : après les favoris, le panier et le menu. */}
             {reservationHref ? (
               <Link href={reservationHref} className="btn header-cta" data-track="header_reserve">
                 <span>
@@ -57,6 +55,7 @@ export function Header({ storeName, links, reservationHref }: { storeName: strin
                 </span>
               </Link>
             ) : null}
+            <MobileMenuToggle />
           </div>
           {/* Liens fixes du bas (ordinateur) : sortis du flux de l'en-tête par le CSS (position fixe), mais dans l'en-tête pour disparaître avec lui au pied de page. */}
           {bottomStart.length > 0 && <ul className="header-links header-links--bottom-start">{renderLinks(bottomStart)}</ul>}

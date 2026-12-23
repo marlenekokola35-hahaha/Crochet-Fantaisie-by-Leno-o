@@ -140,7 +140,7 @@ export async function startOnlinePayment(reference: string, now: Date = new Date
       customerEmail,
       customerName: order.customer.fullName,
       customerPhone: order.customer.phone,
-      returnUrl: site ? `${site}/commande?ref=${encodeURIComponent(order.reference)}&paiement=retour` : undefined,
+      returnUrl: site ? `${site}/?paiement=${encodeURIComponent(order.reference)}#commande` : undefined,
       metadata: { order_reference: order.reference, attempt_id: attempt.id },
     });
     await prisma.paymentAttempt.update({ where: { id: attempt.id }, data: { sessionId: session.id, checkoutUrl: session.checkoutUrl }, select: { id: true } });
