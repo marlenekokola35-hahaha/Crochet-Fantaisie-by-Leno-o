@@ -13,8 +13,12 @@ import { DressTile } from './DressTile';
  * Page collection (v0.47) : pastilles Robe / Chemise / Ensemble, recherche par nom, choix de la collection, tri, puis tiroir « Filtrer & affiner »
  * (type, taille, couleur, disponibilité, prix). Tout se filtre dans le navigateur sur les robes déjà chargées ; changer de collection ouvre sa page.
  */
+const PAGE_SIZE = 12;
+
 export function CollectionExplorer({ collections, current, dresses }: { collections: readonly CollectionCardData[]; current?: string; dresses: readonly DressCardData[] }) {
   const [filters, setFilters] = useState<DressFilters>(EMPTY_FILTERS);
+  const [page, setPage] = useState(0);
+  useEffect(() => setPage(0), [filters]);
   const [open, setOpen] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
   const set = <K extends keyof DressFilters>(key: K, value: DressFilters[K]) => setFilters((previous) => ({ ...previous, [key]: value }));
@@ -81,11 +85,32 @@ export function CollectionExplorer({ collections, current, dresses }: { collecti
           </button>
         </p>
       ) : (
+        <>
         <ul className="cl__grid">
-          {shown.map((dress, index) => (
+          {shown.slice(page * PAGE_SIZE, (page + 1) * PAGE_SIZE).map((dress, index) => (
             <DressTile key={dress.id} dress={dress} priority={index < 3} />
           ))}
         </ul>
+        {shown.length > PAGE_SIZE && (
+          <nav className="cx__pills cx__pager" aria-label="Pagination">
+            {Array.from({ length: Math.ceil(shown.length / PAGE_SIZE) }, (_, i) => (
+              <button
+                key={i}
+                type="button"
+                className="btn-secondary"
+                aria-label={`Page ${i + 1}`}
+                aria-current={i === page ? 'page' : undefined}
+                onClick={(event) => {
+                  event.currentTarget.closest('.cx')?.scrollIntoView({ block: 'start' });
+                  setPage(i);
+                }}
+              >
+                {i + 1}
+              </button>
+            ))}
+          </nav>
+        )}
+        </>
       )}
 
       <div className={open ? 'cx__veil is-open' : 'cx__veil'} onClick={() => setOpen(false)} aria-hidden="true" />

@@ -53,8 +53,8 @@ html:has(.site-header) body .cx__drawer footer button.is-primary { background: #
 /* En-tête du téléphone : logo centré sur la ligne des boutons, sans chevauchement. */
 @media (max-width: 59.99rem) {
   html:has(.site-header) body .header-inner { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 0.5rem; padding-inline: 1rem 0.75rem; }
-  html:has(.site-header) body .site-header .brand { align-self: center; align-items: center; height: min(4.5rem, 19vw); margin: 0; }
-  html:has(.site-header) body .brand-logo { width: min(4.5rem, 19vw); height: min(4.5rem, 19vw); }
+  html:has(.site-header) body .site-header .brand { align-self: center; align-items: center; height: 3.25rem; margin: 0; }
+  html:has(.site-header) body .brand-logo { width: 3.25rem; height: 3.25rem; }
   html:has(.site-header) body .header-end { min-width: 0; }
   html:has(.site-header) body .header-end .header-cta { margin: 0 0 0 0.25rem; padding-inline: 0.85rem; letter-spacing: 0.04em; }
 }
@@ -79,7 +79,6 @@ html:has(.site-header) body .pd .gallery { grid-template-columns: minmax(0, 1fr)
 .cx__bar .cx__search { flex: 1 1 16rem; max-width: none; }
 .cx__bar select { color-scheme: dark; }
 .cx__bar select option { background: #0C2014; color: #F8F5EF; }
-@media (max-width: 599px) { html:has(.site-header) body .cx .cl__grid { grid-template-columns: minmax(0, 1fr); } }
 
 /* Tiroir des filtres : tailles et boutons du design system. */
 html:has(.site-header) body .cx__drawer h2 { margin: 0; font-size: 1.5rem; line-height: 1.2; letter-spacing: 0; }
@@ -112,3 +111,25 @@ html:has(.site-header) body .cx__drawer footer button.btn-secondary.is-primary {
 html:has(.site-header) .dc .dc__reserved { position: absolute; inset: auto 0.5rem 40% 0.5rem; z-index: 6; padding: 0.6rem; background: #B3121B; color: #fff; font-size: 1.5rem; font-weight: 800; text-align: center; text-transform: uppercase; }
 .dc .dc__media.is-reserved img { filter: grayscale(1); }
 .dc__countdown { margin: 0; color: #B3121B; font-weight: 700; font-size: 0.8125rem; font-variant-numeric: tabular-nums; }
+
+/* Icônes de l’en-tête agrandies (favoris, panier, menu). */
+html:has(.site-header) body .header-end .cart-btn svg { width: 1.875rem; height: 1.875rem; }
+html:has(.site-header) body .header-end .mm-toggle { scale: 1.3; }
+
+/* Commande : toute la largeur du panneau. */
+html:has(.site-header) body .cd-body .co { width: 100%; max-width: none; margin: 0; padding: 0; }
+html:has(.site-header) body .cd-body .co form { width: 100%; max-width: none; margin: 0; }
+.cd-body .co :is(input:not([type='radio'], [type='checkbox']), select, textarea) { width: 100%; min-width: 0; }
+.cd-body .co fieldset { min-width: 0; margin: 0; }
+
+/* Collection : 2 cartes par ligne sur téléphone, 4 sur ordinateur, puis pagination. */
+html:has(.site-header) body .cx .cl__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+@media (min-width: 900px) { html:has(.site-header) body .cx .cl__grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.25rem; } }
+.cx__pager { justify-content: center; margin-top: 1.5rem; }
+@media (max-width: 599px) {
+  html:has(.site-header) body .cx .dc__body { padding: 0.6rem; }
+  html:has(.site-header) body .cx .dc .dc__name { font-size: 0.75rem; }
+  html:has(.site-header) body .cx .dc .dc__cta { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.4rem; }
+  html:has(.site-header) body .cx .dc .dc__nav { width: 1.75rem; height: 1.75rem; font-size: 1.1rem; }
+  html:has(.site-header) body .cx .dc .dc__fav { width: 2.25rem; height: 2.25rem; }
+}
