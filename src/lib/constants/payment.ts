@@ -11,10 +11,11 @@ export const PAYMENT_KIND_LABELS: Record<PaymentKindValue, string> = {
 };
 
 export const PAYMENT_METHODS = ['WAVE', 'CASH', 'OTHER'] as const;
-export type PaymentMethodValue = (typeof PAYMENT_METHODS)[number];
+export type PaymentMethodValue = (typeof PAYMENT_METHODS)[number] | 'ONLINE'; // ONLINE : écrit par SasPay, jamais saisi à la main
 
 export const PAYMENT_METHOD_LABELS: Record<PaymentMethodValue, string> = {
   WAVE: 'Wave',
   CASH: 'Espèces',
   OTHER: 'Autre',
+  ONLINE: 'En ligne (SasPay)',
 };

@@ -286,7 +286,7 @@ function cartChanged(problems: string[]): HttpError {
 async function priceAndReserve(tx: Prisma.TransactionClient, items: OrderInput['items']): Promise<PricedLine[]> {
   const products = await tx.product.findMany({
     where: { id: { in: items.map((item) => item.productId) } },
-    select: { id: true, name: true, price: true, salePrice: true, stock: true, status: true, variants: { where: { isActive: true }, select: { id: true, label: true, price: true, salePrice: true, stock: true } } },
+    select: { id: true, name: true, kind: true, purchasePrice: true, price: true, salePrice: true, stock: true, status: true, variants: { where: { isActive: true }, select: { id: true, label: true, price: true, salePrice: true, stock: true } } },
   });
   const byId = new Map(products.map((product) => [product.id, product]));
 
@@ -309,7 +309,11 @@ async function priceAndReserve(tx: Prisma.TransactionClient, items: OrderInput['
         continue;
       }
       const priced = { price: variant?.price ?? product.price, salePrice: variant?.salePrice ?? product.salePrice };
-      const unitPrice = effectivePrice(priced);
+      const unitPrice = product.purchasePrice ?? effectivePrice(priced);
+      if ((product.kind === 'RENTAL' || product.kind === 'QUOTE') && !product.purchasePrice) {
+        problems.push(`${product.name} : prix sur demande, contactez-nous.`);
+        continue;
+      }
       lines.push({
         productId: product.id,
         variantId: variant?.id ?? null,

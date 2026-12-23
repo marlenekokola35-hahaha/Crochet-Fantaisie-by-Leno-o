@@ -43,6 +43,7 @@ export const ONLINE_ATTEMPT_PREPARING_SECONDS = 15;
 /** Garde-fous anti-abus. La référence de réservation est le seul secret de la page : on freine les essais en série. */
 export const ONLINE_PAYMENT_RATE_LIMITS = {
   startPerIp: { limit: 12, windowSeconds: 600 },
+  startPerOrder: { limit: 6, windowSeconds: 3600 },
   startPerReservation: { limit: 6, windowSeconds: 3600 },
   statusPerIp: { limit: 90, windowSeconds: 600 },
 } as const;

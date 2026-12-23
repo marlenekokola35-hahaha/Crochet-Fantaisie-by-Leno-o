@@ -87,6 +87,7 @@ enum PaymentMethod {
   WAVE  // l'acompte passe toujours par Wave
   CASH  // solde remis à la livraison
   OTHER
+  ONLINE
 }
 
 enum PaymentKind {
@@ -431,6 +432,7 @@ model Order {
   items    OrderItem[]
   history  OrderStatusHistory[]
   payments Payment[]
+  paymentAttempts PaymentAttempt[]
   receipt  Receipt?
   emails   EmailNotification[]
 
@@ -1342,4 +1344,36 @@ model Testimonial {
   updatedAt     DateTime @updatedAt
 
   @@index([isPublished, position])
+}
+
+enum PaymentAttemptStatus {
+  PENDING   // session de paiement ouverte, en attente de la confirmation du prestataire
+  SUCCEEDED // paiement vérifié et enregistré dans le registre (ligne Payment créée)
+  FAILED    // le prestataire a signalé un échec
+  REVIEW    // argent reçu mais NON enregistré (montant différent, commande annulée…) : la vendeuse doit trancher
+}
+
+model PaymentAttempt {
+  id        String @id @default(cuid())
+  orderId   String
+  order     Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  provider  String @default("SASPAY")
+  kind      PaymentKind
+  amount    Int // FCFA attendus, figés à la création
+  status    PaymentAttemptStatus @default(PENDING)
+
+  // Identifiant de la session de paiement chez le prestataire (null tant que la session n'est pas créée).
+  sessionId String? @unique
+  // Identifiant de la transaction chez le prestataire ; devient Payment.providerRef quand le paiement est enregistré.
+  providerPaymentId String? @unique
+  checkoutUrl String? @db.Text
+  // Pourquoi l'argent reçu n'a pas été enregistré tout seul (statut REVIEW) : lu par la vendeuse.
+  reviewReason String?
+  // Après cette heure, la session n'est plus proposée de nouveau (un paiement tardif reste accepté).
+  expiresAt DateTime
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([orderId, status])
 }

@@ -21,6 +21,8 @@ export interface PurchaseLine {
   /** Prix d'achat au moment de l'ajout ; null = sur demande. */
   unitPrice: number | null;
   quantity: number;
+  /** Location : les dates et le paiement se font sur la fiche. Absent = achat. */
+  mode?: 'rent';
 }
 
 export interface PurchaseCart {
@@ -29,15 +31,16 @@ export interface PurchaseCart {
 
 export const emptyPurchaseCart = (): PurchaseCart => ({ lines: [] });
 
-export const purchaseLineKey = (productId: string, size: string | null): string => `${productId}:${size ?? ''}`;
+export const purchaseLineKey = (productId: string, size: string | null, mode?: 'rent'): string => `${productId}:${size ?? ''}${mode ? ':rent' : ''}`;
 
 const clampQuantity = (value: number): number => Math.min(Math.max(Math.trunc(value), 1), MAX_LINE_QUANTITY);
 
 /** Ajoute une robe ; la même robe dans la même taille s'ajoute à la ligne existante (quantité bornée). */
 export function addPurchaseLine(cart: PurchaseCart, line: Omit<PurchaseLine, 'key' | 'quantity'>, quantity = 1): PurchaseCart {
-  const key = purchaseLineKey(line.productId, line.size);
+  const key = purchaseLineKey(line.productId, line.size, line.mode);
   const existing = cart.lines.find((candidate) => candidate.key === key);
   if (existing) {
+    if (line.mode) return cart;
     return { lines: cart.lines.map((candidate) => (candidate.key === key ? { ...candidate, unitPrice: line.unitPrice, quantity: clampQuantity(candidate.quantity + quantity) } : candidate)) };
   }
   if (cart.lines.length >= MAX_CART_LINES) return cart;
@@ -64,6 +67,7 @@ export function purchaseSubtotal(cart: PurchaseCart): PurchaseSubtotal {
   let total = 0;
   let hasUnpriced = false;
   for (const line of cart.lines) {
+    if (line.mode === 'rent') continue;
     if (line.unitPrice === null) hasUnpriced = true;
     else total += line.unitPrice * line.quantity;
   }
@@ -92,9 +96,9 @@ export function parsePurchaseCart(raw: string | null | undefined): PurchaseCart 
       const unitPrice = typeof candidate.unitPrice === 'number' && Number.isInteger(candidate.unitPrice) && candidate.unitPrice >= 0 ? candidate.unitPrice : null;
       const quantity = typeof candidate.quantity === 'number' && Number.isFinite(candidate.quantity) ? clampQuantity(candidate.quantity) : 1;
       const imageUrl = typeof candidate.imageUrl === 'string' && candidate.imageUrl.startsWith('http') ? candidate.imageUrl : null;
-      const key = purchaseLineKey(candidate.productId, size);
+      const key = purchaseLineKey(candidate.productId, size, candidate.mode === 'rent' ? 'rent' : undefined);
       if (result.some((line) => line.key === key)) continue;
-      result.push({ key, productId: candidate.productId, slug: candidate.slug, name: candidate.name, imageUrl, imageAlt: typeof candidate.imageAlt === 'string' ? candidate.imageAlt.slice(0, 160) : candidate.name, size, unitPrice, quantity });
+      result.push({ key, productId: candidate.productId, slug: candidate.slug, name: candidate.name, imageUrl, imageAlt: typeof candidate.imageAlt === 'string' ? candidate.imageAlt.slice(0, 160) : candidate.name, size, unitPrice, quantity, ...(candidate.mode === 'rent' && { mode: 'rent' as const }) });
       if (result.length >= MAX_CART_LINES) break;
     }
     return { lines: result };
@@ -106,7 +110,7 @@ export function parsePurchaseCart(raw: string | null | undefined): PurchaseCart 
 /** Message WhatsApp du panier : une ligne par création, puis le sous-total indicatif. Le prix définitif est confirmé par Leno'o. */
 export function buildPurchaseMessage(cart: PurchaseCart, storeName: string): string {
   const lines = cart.lines.map((line) => {
-    const size = line.size ? ` (taille ${line.size})` : '';
+    const size = `${line.mode ? ' [location]' : ''}${line.size ? ` (taille ${line.size})` : ''}`;
     const price = line.unitPrice === null ? 'prix sur demande' : `${line.quantity} × ${formatFcfa(line.unitPrice)}`;
     return `- ${line.name}${size} : ${line.unitPrice === null ? `${line.quantity} × ${price}` : price}`;
   });

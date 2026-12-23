@@ -3,6 +3,7 @@ import { PURCHASE } from '@/content/purchase';
 import { dressPath } from '@/lib/constants/routes';
 import { formatFcfa } from '@/lib/money';
 import type { DressCardData } from '@/server/services/rental-catalog.queries';
+import { CartButtons } from './CartButtons';
 import { CardImages } from './CardImages';
 import { FavoriteButton } from './FavoriteButton';
 
@@ -46,12 +47,7 @@ export function DressCardView({ dress, priority = false }: { dress: DressCardDat
           </>
         )}
         <div className="dc__cta">
-          <Link href={href} className="dc__btn" data-track="dress_card">
-            {PURCHASE.rent}
-          </Link>
-          <Link href={href} className="dc__btn dc__btn--ghost" data-track="dress_card">
-            {PURCHASE.buy}
-          </Link>
+          <CartButtons dress={dress} first="dc__btn" second="dc__btn dc__btn--ghost" />
         </div>
       </div>
     </article>

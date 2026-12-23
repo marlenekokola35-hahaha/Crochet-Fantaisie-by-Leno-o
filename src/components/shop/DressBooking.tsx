@@ -127,6 +127,15 @@ export function DressBooking(props: DressBookingProps) {
   const reserved = availability.reserved || viewed?.state === 'OCCUPIED';
   const ref = { storeName, dressName, reference, size: size.size ?? size.label };
 
+  useEffect(() => {
+    const openFromHash = () => {
+      if (window.location.hash === '#louer') setRentOpen(true);
+    };
+    openFromHash();
+    window.addEventListener('hashchange', openFromHash);
+    return () => window.removeEventListener('hashchange', openFromHash);
+  }, []);
+
   function handleBuy() {
     const image = images[0];
     add({ productId, slug, name: dressName, imageUrl: image?.url ?? null, imageAlt: image?.alt ?? dressName, size: size ? (size.size ?? size.label) : null, unitPrice: purchasePrice });
@@ -134,6 +143,8 @@ export function DressBooking(props: DressBookingProps) {
   }
 
   function handleRent() {
+    const image = images[0];
+    if (!rentOpen) add({ productId, slug, name: dressName, imageUrl: image?.url ?? null, imageAlt: image?.alt ?? dressName, size: size ? (size.size ?? size.label) : null, unitPrice: price24h, mode: 'rent' });
     if (rentOpen) bookingRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     else setRentOpen(true);
   }

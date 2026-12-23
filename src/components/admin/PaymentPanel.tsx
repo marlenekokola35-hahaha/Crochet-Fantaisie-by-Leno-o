@@ -74,7 +74,7 @@ export function PaymentPanel({ orderId, kinds, payments, netPaid, remaining, can
     setPending(true);
     const result = await adminApi.orders.recordPayment(orderId, {
       kind,
-      method,
+      method: method as Exclude<typeof method, 'ONLINE'>,
       amount: parsed,
       ...(receivedAt ? { receivedAt } : {}),
       ...(note.trim() ? { note: note.trim() } : {}),

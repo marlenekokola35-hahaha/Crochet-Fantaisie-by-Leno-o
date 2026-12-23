@@ -2,6 +2,8 @@
 // s'enregistre pas. Le journal ne contient jamais de donnée personnelle d'un client.
 
 export const AUDIT_ACTIONS = [
+  'ONLINE_PAYMENT_RECEIVED',
+  'ONLINE_PAYMENT_REVIEW',
   'ADMIN_PASSWORD_CHANGED', // changement de mot de passe (les autres sessions sont révoquées)
   'CUSTOMER_ANONYMIZED', // effacement d'un client sur demande (details : identifiant de la fiche, nombre de commandes)
   'RETENTION_PURGE', // purge planifiée de fin de conservation (details : nombre de clients anonymisés)

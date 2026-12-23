@@ -3,6 +3,7 @@ import { SASPAY_HEADERS, SASPAY_WEBHOOK_MAX_BYTES } from '@/lib/constants/saspay
 import { HttpError, jsonOk, withApi } from '@/server/http';
 import { getSaspayConfig, verifyWebhookSignature } from '@/server/integrations/saspay';
 import { logError, logInfo } from '@/server/logger';
+import { handleSaspayEvent as handleOrderEvent } from '@/server/services/online-payments.service';
 import { handleSaspayEvent } from '@/server/services/reservation-online-payments.service';
 
 export const dynamic = 'force-dynamic';
@@ -53,7 +54,8 @@ export const POST = withApi(async (request) => {
   const event = body.event ?? request.headers.get(SASPAY_HEADERS.event) ?? '';
 
   try {
-    const outcome = await handleSaspayEvent({ event, data: body.data }, config);
+    let outcome: string = await handleSaspayEvent({ event, data: body.data }, config);
+    if (outcome === 'unmatched') outcome = await handleOrderEvent({ event, data: body.data }, config);
     logInfo('saspay.webhook.processed', { event, outcome });
     return jsonOk({ received: true, outcome });
   } catch (error) {

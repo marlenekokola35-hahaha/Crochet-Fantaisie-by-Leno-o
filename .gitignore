@@ -43,3 +43,6 @@ playwright-report/
 # Notes de lancement locales
 lancement.txt
 .Nouveau dossier
+
+# Documents internes (SasPay, cahier des charges, notes) : jamais dans le dépôt.
+prive/

@@ -35,6 +35,9 @@ interface PurchaseCartContextValue {
 
 const PurchaseCartContext = createContext<PurchaseCartContextValue | null>(null);
 
+/** Sans fournisseur (rendu isolé) : null. */
+export const useOptionalPurchaseCart = () => useContext(PurchaseCartContext);
+
 export function usePurchaseCart(): PurchaseCartContextValue {
   const value = useContext(PurchaseCartContext);
   if (!value) throw new Error('usePurchaseCart doit être utilisé dans <PurchaseCartProvider>');

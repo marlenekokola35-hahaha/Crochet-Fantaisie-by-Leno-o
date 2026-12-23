@@ -41,7 +41,7 @@ export function getSaspayConfig(env: SaspayEnv = getServerEnv()): SaspayConfig |
   if (env.SASPAY_ENABLED?.trim() === '0') return null;
   if (!env.SASPAY_API_KEY || !env.SASPAY_WEBHOOK_SECRET) return null;
 
-  const base = (env.SASPAY_API_BASE ?? SASPAY_DEFAULT_API_BASE).trim().replace(/\/+$/, '');
+  const base = (env.SASPAY_API_BASE?.trim() || SASPAY_DEFAULT_API_BASE).trim().replace(/\/+$/, '');
   let url: URL;
   try {
     url = new URL(base);

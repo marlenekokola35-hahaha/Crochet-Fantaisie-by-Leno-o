@@ -2,12 +2,13 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { CART } from '@/content/purchase';
 import { COLLECTION_PATH, dressPath } from '@/lib/constants/routes';
 import { cloudinaryTransform } from '@/lib/cloudinary-url';
 import { formatFcfa } from '@/lib/money';
 import { buildPurchaseMessage, purchaseSubtotal } from '@/lib/shop/purchase-cart';
+import { CHECKOUT_ENABLED } from '@/lib/constants/features';
 import { whatsappLink } from '@/lib/shop/whatsapp';
 import { usePurchaseCart } from './PurchaseCartProvider';
 
@@ -20,6 +21,7 @@ const FOCUSABLE = 'a[href], button:not([disabled]), input, select, textarea, [ta
  * Se ferme : croix, fond, Échap, changement de page. Le focus reste dans le tiroir tant qu'il est ouvert, puis retourne au bouton.
  */
 export function CartDrawer() {
+  const [delivery, setDelivery] = useState('Livraison à Bouaké');
   const { open, closeCart, cart, setQuantity, remove, storeName, whatsappNumber } = usePurchaseCart();
   const pathname = usePathname();
   const panelRef = useRef<HTMLElement>(null);
@@ -64,7 +66,7 @@ export function CartDrawer() {
 
   const count = cart.lines.reduce((sum, line) => sum + line.quantity, 0);
   const { total, hasUnpriced } = purchaseSubtotal(cart);
-  const checkoutHref = cart.lines.length > 0 ? whatsappLink(whatsappNumber, buildPurchaseMessage(cart, storeName)) : null;
+  const checkoutHref = cart.lines.length > 0 ? whatsappLink(whatsappNumber, `${buildPurchaseMessage(cart, storeName)}\n\nRéception : ${delivery}.`) : null;
 
   return (
     <div className="cd-root" data-open={open ? 'true' : 'false'} aria-hidden={open ? undefined : true}>
@@ -125,6 +127,9 @@ export function CartDrawer() {
                           +
                         </button>
                       </div>
+                      {line.mode && (
+                        <a className="cd-remove" href={`${dressPath(line.slug)}#louer`} onClick={closeCart}>Location : choisir les dates</a>
+                      )}
                       <button type="button" className="cd-remove" onClick={() => remove(line.key)}>
                         [ {CART.remove} ]
                       </button>
@@ -143,9 +148,20 @@ export function CartDrawer() {
               <p className="cd-foot-note">{CART.checkoutNote}</p>
               <div className="cd-buttons">
                 {checkoutHref ? (
+                  <>
+                  {CHECKOUT_ENABLED && <Link className="cd-btn cd-btn--solid" href="/commande" onClick={closeCart}>Payer en ligne</Link>}
+                  <fieldset className="cd-delivery">
+                    <legend>Réception</legend>
+                    {['Livraison à Bouaké', 'Expédition en Côte d’Ivoire', 'International (bientôt)'].map((option, i) => (
+                      <label key={option}>
+                        <input type="radio" name="delivery" checked={delivery === option} disabled={i === 2} onChange={() => setDelivery(option)} /> {option}
+                      </label>
+                    ))}
+                  </fieldset>
                   <a className="cd-btn cd-btn--solid" href={checkoutHref} target="_blank" rel="noopener noreferrer" data-track="cart_checkout">
                     {CART.checkout}
                   </a>
+                  </>
                 ) : (
                   <p className="cd-partial">{CART.noWhatsapp}</p>
                 )}
