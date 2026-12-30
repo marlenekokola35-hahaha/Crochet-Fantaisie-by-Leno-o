@@ -1,0 +1,41 @@
+/* Moments (« Ce que vous allez aimer ») et Shooting (défilement horizontal), 30 déc. 2026. */
+html:has(.site-header) main#contenu :is(.moments, .shooting) { padding-block: 0; color: var(--ed-fg); }
+:is(.moments, .shooting) .ed__head { position: static; }
+.moments__pin { display: grid; gap: 1.5rem; padding-block: 3rem; }
+.ms { display: grid; gap: 1.25rem; }
+.ms__list { list-style: none; margin: 0; padding: 0; }
+.ms__item { display: block; width: 100%; padding: 0.4rem 0 0.4rem 1.25rem; border: 0; border-left: 1px solid transparent; background: none; text-align: left; cursor: pointer; font-family: var(--font-title); font-size: clamp(1.25rem, 2.2vw, 1.875rem); color: var(--ed-muted); transition: color 0.3s; }
+.ms__item.is-on { color: var(--ed-fg); border-left-color: currentColor; }
+.ms__detail { display: block; max-width: 20rem; max-height: 0; overflow: hidden; opacity: 0; font-family: var(--font-body); font-size: 1rem; line-height: 1.45; transition: max-height 0.5s, opacity 0.5s, padding 0.5s; }
+.ms__item.is-on .ms__detail { max-height: 8rem; padding-top: 0.5rem; opacity: 1; }
+.ms__thumbs { display: flex; gap: 0.5rem; }
+.ms__thumbs button { width: 2.75rem; height: 3.5rem; padding: 0; border: 0; background: none; opacity: 0.3; cursor: pointer; transition: opacity 0.3s; }
+.ms__thumbs button.is-on { opacity: 1; }
+.ms__thumbs img, .ms__visual img { width: 100%; height: 100%; object-fit: cover; }
+.ms__visual { position: relative; height: 42svh; overflow: hidden; }
+.ms__visual img { position: absolute; inset: 0; opacity: 0; scale: 1.06; transition: opacity 0.6s, scale 1.2s; }
+.ms__visual img.is-on { opacity: 1; scale: 1; }
+@media (min-width: 761px) {
+  .moments__pin { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 0 4vw; align-items: center; }
+  .moments__pin .ed__head { align-self: start; grid-row: 1; }
+  .ms { grid-column: 2; grid-row: 1; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.2fr); align-items: start; gap: 1.5rem; }
+  .ms__list { align-self: end; }
+  .ms__thumbs { flex-direction: column; }
+  .ms__visual { height: 70svh; }
+}
+@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
+  .moments { height: calc(100svh + 2000px); }
+  .moments__pin { position: sticky; top: 0; height: 100svh; align-content: center; padding-block: var(--header-h, 72px) 1rem; }
+}
+.shooting__pin { display: flex; flex-direction: column; justify-content: center; gap: 2rem; padding-block: 3rem; }
+.shooting__head { text-align: center; }
+.rail { margin-inline: calc(-1 * var(--gutter, 1.25rem)); overflow-x: auto; }
+.rail.is-pinned { overflow: hidden; }
+.rail__track { display: flex; gap: 0.75rem; width: max-content; padding-inline: var(--gutter, 1.25rem); will-change: transform; }
+.rail__card { width: 78vw; display: grid; gap: 0.6rem; align-content: start; justify-items: start; }
+.rail__card img { width: 100%; height: 36svh; object-fit: cover; }
+.rail__card :is(h3, p) { margin: 0; }
+@media (min-width: 761px) { .rail__card { width: min(44vw, 40rem); } .rail__card img { height: 44svh; } }
+@media (prefers-reduced-motion: no-preference) {
+  .shooting__pin { position: sticky; top: 0; min-height: 100svh; padding-block: calc(var(--header-h, 72px) + 0.5rem) 1rem; gap: 1.25rem; }
+}

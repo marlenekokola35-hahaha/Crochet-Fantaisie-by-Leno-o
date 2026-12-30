@@ -6,7 +6,7 @@ import { DressScene } from '@/components/landing/DressScene';
 import { HomeIntro } from '@/components/landing/HomeIntro';
 import '@/styles/contact-minimal.css';
 import '@/styles/process-cta.css';
-import { AboutTeaser } from '@/components/landing/AboutTeaser';
+import '@/styles/home-motion.css';
 import { CollectionBlock } from '@/components/landing/CollectionBlock';
 import { demoCards } from '@/content/demo-dresses';
 import { CollectionLoop } from '@/components/landing/CollectionLoop';
@@ -44,10 +44,10 @@ export const revalidate = 3600;
 export const metadata: Metadata = { title: { absolute: SEO.home.title }, description: SEO.home.description, alternates: { canonical: '/' } };
 
 /**
- * Accueil complet (CDC §17.2, 13 blocs, étape 8), dans l'ordre : héros, chiffres, scène vidéo « atelier », aperçu À propos, collection, étapes,
+ * Accueil complet (CDC §17.2, 13 blocs, étape 8), dans l'ordre : héros, chiffres, scène vidéo « atelier », collection, étapes,
  * processus (vidéo + texte + bouton vers /comment-ca-marche, v0.33), collections (v0.21), moments (liste à image au survol), shooting, sur mesure, galerie (seulement avec de vraies photos),
  * vidéos (seulement avec de vraies vidéos publiées depuis /admin/videos), FAQ, appel à l'action (carte « Réserver maintenant »), contact ; le pied de page vient de la mise en page.
- * Réservation fermée (`NEXT_PUBLIC_RESERVATION_ENABLED=0`) : héros sans bouton vers la collection, chiffres, vidéo, À propos et appel final.
+ * Réservation fermée (`NEXT_PUBLIC_RESERVATION_ENABLED=0`) : héros sans bouton vers la collection, chiffres, vidéo et appel final.
  */
 export default async function HomePage() {
   const testimonials = await listPublishedTestimonials().catch(() => []);
@@ -78,7 +78,6 @@ export default async function HomePage() {
       <ScrollVideo label={HOME_SCROLL.label} posters={HOME_SCROLL.poster} frames={HOME_SCROLL.frames} beats={HOME_SCROLL.beats} lengthVh={HOME_SCROLL.lengthVh} />
       {/* v0.47 : grille des robes à faire glisser ; tant qu'aucune robe n'est publiée, les grandes cartes de collection restent. */}
       {RESERVATION_ENABLED ? <CollectionLoop collections={collections} dresses={dresses.length > 0 ? dresses : demoCards(collections)} /> : null}
-      <AboutTeaser />
       {RESERVATION_ENABLED ? (
         <>
           <CollectionBlock dresses={home.dresses} featured={home.featured} />

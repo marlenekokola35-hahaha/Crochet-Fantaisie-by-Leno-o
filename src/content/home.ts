@@ -54,6 +54,14 @@ export const HOME_OCCASIONS = {
   tag: '(Un modèle, votre événement)',
   text: 'Chaque robe est pensée pour un moment qui compte.',
   items: ['Mariage', 'Anniversaire', 'Cérémonie', 'Soirée', 'Shooting'],
+  /** Une phrase par moment, dans l'ordre (à valider par Leno’o). */
+  details: [
+    'Pour le grand jour ou comme invitée, une tenue en crochet qui se remarque.',
+    'Pour souffler vos bougies dans une robe qui sort de l’ordinaire.',
+    'Une tenue soignée pour les grandes occasions et les photos de famille.',
+    'Une pièce de caractère, pour les sorties qui se prolongent.',
+    'Des créations crochetées qui donnent de la matière à vos images.',
+  ],
   /** Images de chaque moment, dans l'ordre. EN ATTENDANT les vraies photos, ce sont celles du loader (public/loader/), reprises en boucle. */
   images: ['/loader/modele-1.webp', '/loader/modele-2.webp', '/loader/modele-3.webp'],
 } as const;

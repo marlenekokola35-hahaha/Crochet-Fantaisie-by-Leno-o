@@ -1,16 +1,21 @@
-import { EditorialSection } from '@/components/ui/EditorialSection';
+import { SwashTitle } from '@/components/shop/SwashText';
 import { HOME_OCCASIONS } from '@/content/home';
-import { MomentsList } from './MomentsList';
+import { MomentsShowcase } from './MomentsShowcase';
 
-/**
- * « Un modèle, votre événement » : les cinq moments (Mariage, Anniversaire, Cérémonie, Soirée, Shooting), en grand, avec une image au survol sur ordinateur (liste à image révélée) et une vignette par ligne
- * sur téléphone. Aucun filtre par occasion n'existe sur la collection : les mots ne sont pas des liens.
- */
+/** « Un modèle, votre événement » : les cinq moments, présentés comme « Ce que vous allez aimer » (30 déc. 2026). Aucun filtre par occasion n'existe : ce ne sont pas des liens. */
 export function OccasionsBlock() {
   return (
-    <EditorialSection id="moments" title={HOME_OCCASIONS.title} tag={HOME_OCCASIONS.tag} tone="dark">
-      <p>{HOME_OCCASIONS.text}</p>
-      <MomentsList items={HOME_OCCASIONS.items} images={HOME_OCCASIONS.images} />
-    </EditorialSection>
+    <section id="moments" className="ed moments" aria-labelledby="moments-title">
+      <div className="moments__pin">
+        <div className="ed__head">
+          <h2 id="moments-title" className="ed__title">
+            <SwashTitle text={HOME_OCCASIONS.title} />
+          </h2>
+          <span className="ed__tag">{HOME_OCCASIONS.tag}</span>
+          <p>{HOME_OCCASIONS.text}</p>
+        </div>
+        <MomentsShowcase items={HOME_OCCASIONS.items} details={HOME_OCCASIONS.details} images={HOME_OCCASIONS.images} />
+      </div>
+    </section>
   );
 }

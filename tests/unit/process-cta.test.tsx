@@ -50,7 +50,8 @@ describe('accueil v0.33 : processus, appel à l’action, fondu du héros', () =
 
   it('CTA : photo, titre, texte de Leno’o, « Réserver maintenant » vers la collection et « Découvrir notre processus »', () => {
     const html = renderToStaticMarkup(<LenooCta whatsappHref="https://wa.me/2250700000000" reservationOpen />);
-    expect(html).toContain('/brand/cta-lenoo.webp');
+    expect(html).toContain('/brand/cta-lenoo-large.webp');
+    expect(html).toContain('/brand/cta-lenoo-portrait.webp');
     expect(text(html)).toContain('Une occasion particulière en vue ?');
     expect(html).toContain(HOME_CTA.text);
     expect(html).toMatch(/<a href="\/collection" class="hero-collection" data-track="cta_reserve">Réserver maintenant<\/a>/);

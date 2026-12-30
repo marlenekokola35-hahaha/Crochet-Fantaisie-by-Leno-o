@@ -42,18 +42,15 @@ html:has(.site-header) main#contenu .teaser::after {
   .proc .proc__beat { align-content: center; min-height: max(26rem, 62vh); min-height: max(26rem, 62svh); }
 }
 
-/* ---------- 4. Appel à l'action avant le contact (réf. CTA de Meëra) ----------
-   La photo se fond en dégradé dans la carte : transparent à 50 %, moitié carte à 70 %, carte pleine à 97 % (de haut en bas sur téléphone, de gauche à droite sur ordinateur). */
-.cta-lenoo { padding: clamp(2rem, 6vw, 4rem) var(--gutter, 1.25rem); }
-.cta-lenoo__card {
-  --cta-bg: #143524; --cta-bg-half: rgb(20 53 36 / 0.5);
-  position: relative; display: grid; grid-template-columns: minmax(0, 1fr); max-width: 34rem; margin-inline: auto; overflow: hidden; border-radius: 2.25rem;
-  background: var(--cta-bg); color: #F8F5EF; border: 1px solid rgb(197 161 91 / 0.35); box-shadow: 0 1.75rem 3.5rem rgb(0 0 0 / 0.4);
-}
-.cta-lenoo__photo { position: relative; aspect-ratio: 3 / 4; background: #B4AB9C; }
-.cta-lenoo__photo img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* ---------- 4. Appel à l'action avant le contact, plein écran (30 déc. 2026) ----------
+   Téléphone : photo portrait en haut, fondue vers le vert sous le texte. Ordinateur : photo 16:9, mannequin décalé à droite, texte à gauche.
+   Le voile du haut garde l'en-tête blanc lisible. */
+.cta-lenoo { --cta-bg: #143524; --cta-bg-half: rgb(20 53 36 / 0.5); position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; overflow: hidden; background: var(--cta-bg); color: #F8F5EF; }
+.cta-lenoo__photo { position: relative; flex: 1 1 0; min-height: 62svh; background: #E0CFBC; }
+.cta-lenoo__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+.cta-lenoo__photo::before { content: ''; position: absolute; inset: 0 0 auto; z-index: 1; height: 9rem; pointer-events: none; background: linear-gradient(to bottom, rgb(20 53 36 / 0.75), transparent); }
 .cta-lenoo__photo::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, transparent 50%, var(--cta-bg-half) 70%, var(--cta-bg) 97%); }
-.cta-lenoo__body { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: -24%; padding: 0 clamp(1.5rem, 6vw, 2.5rem) clamp(1.75rem, 6vw, 2.5rem); }
+.cta-lenoo__body { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-top: -6rem; padding: 0 clamp(1.5rem, 6vw, 2.5rem) clamp(1.75rem, 6vw, 2.5rem); }
 html:has(.site-header) main#contenu .cta-lenoo__body h2 {
   margin: 0; font-family: var(--font-title); font-weight: 400; font-size: clamp(1.75rem, 7.6vw, 2.6rem); line-height: 1.02;
   letter-spacing: 0.01em; text-transform: uppercase; text-wrap: balance; color: #F8F5EF;
@@ -66,9 +63,11 @@ html:has(.site-header) .cta-lenoo .hero-collection { margin-top: 0; min-height: 
 /* Sur téléphone le bouton prend la largeur de la carte ; il reste le gabarit du DS (le libellé passe à la ligne si besoin). */
 html:has(.site-header) main#contenu .cta-lenoo .btn-process { justify-self: stretch; }
 @media (min-width: 900px) {
-  .cta-lenoo__card { max-width: none; grid-template-columns: minmax(0, 34rem) minmax(0, 1fr); align-items: center; border-radius: 2.75rem; }
-  .cta-lenoo__photo::after { background: linear-gradient(to right, transparent 55%, var(--cta-bg-half) 78%, var(--cta-bg) 99%); }
-  .cta-lenoo__body { max-width: 40rem; margin-top: 0; padding: clamp(2rem, 4vw, 3.5rem) clamp(2rem, 5vw, 4rem) clamp(2rem, 4vw, 3.5rem) 0; }
+  .cta-lenoo { justify-content: center; }
+  .cta-lenoo__photo { position: absolute; inset: 0; z-index: -1; min-height: 0; }
+  .cta-lenoo__photo img { left: 12%; width: 88%; }
+  .cta-lenoo__photo::after { background: linear-gradient(to right, var(--cta-bg) 26%, rgb(20 53 36 / 0.82) 40%, transparent 58%); }
+  .cta-lenoo__body { width: min(36rem, 44%); margin-top: 0; padding: 7rem 0 3rem clamp(2rem, 6vw, 6rem); }
   .cta-lenoo__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem 1rem; }
   html:has(.site-header) main#contenu .cta-lenoo .btn-process { justify-self: start; }
 }

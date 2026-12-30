@@ -1,3 +1,5 @@
+import { SwashTitle } from '@/components/shop/SwashText';
+import { ShootingRail } from './ShootingRail';
 import Link from 'next/link';
 import { EditorialSection } from '@/components/ui/EditorialSection';
 import { HOME_CUSTOM, HOME_PHOTOGRAPHERS } from '@/content/home';
@@ -5,15 +7,35 @@ import { PHOTOGRAPHERS } from '@/content/studio-pages';
 
 /** Aperçu de l'espace photographes (CDC §17.2, bloc 5) : textes de /photographes, rien de plus. */
 export function PhotographersTeaser() {
-  const hourly = PHOTOGRAPHERS.blocks[0];
+  const images = ['/loader/modele-1.webp', '/loader/modele-2.webp', '/loader/modele-3.webp'];
   return (
-    <EditorialSection id="shooting" title={HOME_PHOTOGRAPHERS.title} tag={HOME_PHOTOGRAPHERS.tag} tone="light">
-      <p>{PHOTOGRAPHERS.intro}</p>
-      {hourly ? <p>{hourly.text}</p> : null}
-      <Link className="btn-secondary" href="/photographes">
-        {HOME_PHOTOGRAPHERS.cta}
-      </Link>
-    </EditorialSection>
+    <section id="shooting" className="ed ed--light shooting" aria-labelledby="shooting-title">
+      <div className="shooting__pin">
+        <div className="ed__head shooting__head">
+          <h2 id="shooting-title" className="ed__title">
+            <SwashTitle text={HOME_PHOTOGRAPHERS.title} />
+          </h2>
+          <span className="ed__tag">{HOME_PHOTOGRAPHERS.tag}</span>
+          <p>{PHOTOGRAPHERS.intro}</p>
+        </div>
+        <ShootingRail>
+          {PHOTOGRAPHERS.blocks.map((block, i) => (
+            <article key={block.title} className="rail__card">
+              <img src={images[i % images.length]} alt="" loading="lazy" />
+              <h3>{block.title}</h3>
+              <p>{block.text}</p>
+            </article>
+          ))}
+          <article className="rail__card">
+            <img src="/brand/cta-lenoo-portrait.webp" alt="" loading="lazy" />
+            <p>{PHOTOGRAPHERS.lead}</p>
+            <Link className="btn-secondary" href="/photographes">
+              {HOME_PHOTOGRAPHERS.cta}
+            </Link>
+          </article>
+        </ShootingRail>
+      </div>
+    </section>
   );
 }
 
