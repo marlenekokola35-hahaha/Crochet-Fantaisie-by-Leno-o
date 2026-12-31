@@ -62,3 +62,7 @@ html:has(.site-header) main#contenu .cl-sec .cl-sec__head h2.ed__title { font-si
 .ds__arrow.is-next { right: 0; }
 @media (min-width: 761px) { .ds { max-width: 62rem; } .ds__item { flex-basis: calc((100% - 2rem) / 3); } }
 html:has(.site-header) .cl-view .btn-secondary { display: inline-grid; place-items: center; width: 3rem; min-width: 0; height: 3rem; min-height: 0; padding: 0; border-radius: 50%; }
+
+/* Flèches de l'accueil : les mêmes que sur la fiche robe (chevron blanc nu, ombre portée). */
+html:has(.site-header) #collections :is(.ds__arrow, .dc .dc__nav) { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: #fff; filter: drop-shadow(0 0 4px rgb(0 0 0 / 0.85)); }
+html:has(.site-header) #collections :is(.ds__arrow, .dc .dc__nav) svg { width: 2.75rem; height: 2.75rem; }

@@ -1,5 +1,6 @@
 'use client';
 
+import { Arrow } from './ProductGallery';
 import { gsap } from 'gsap';
 import Link from 'next/link';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -125,8 +126,8 @@ export function CardImages({ images, href, sizes, priority = false, reserved = f
       <span className="dc__beam" data-beam="" aria-hidden="true" />
       {total > 1 && (
         <>
-          <button type="button" className="dc__nav dc__nav--prev" aria-label="Photo précédente" onClick={() => sweepTo(current.current - 1, -1)}>‹</button>
-          <button type="button" className="dc__nav dc__nav--next" aria-label="Photo suivante" onClick={() => sweepTo(current.current + 1, 1)}>›</button>
+          <button type="button" className="dc__nav dc__nav--prev" aria-label="Photo précédente" onClick={() => sweepTo(current.current - 1, -1)}><Arrow direction="prev" /></button>
+          <button type="button" className="dc__nav dc__nav--next" aria-label="Photo suivante" onClick={() => sweepTo(current.current + 1, 1)}><Arrow direction="next" /></button>
         </>
       )}
       {total > 1 && (

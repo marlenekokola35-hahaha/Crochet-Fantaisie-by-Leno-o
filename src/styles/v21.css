@@ -379,3 +379,6 @@ html.on-light:not(.mm-open) body .site-header .header-end .header-cta { backgrou
 .cd-root:has(:is(.cd-lines, .cd-empty)) .cd-btn { border-color: #0C2014; color: #0C2014; }
 .cd-root:has(:is(.cd-lines, .cd-empty)) .cd-btn--solid, .cd-root:has(:is(.cd-lines, .cd-empty)) .cd-empty .btn { background: #0C2014; color: #FFFFFF !important; }
 .cd-root:has(:is(.cd-lines, .cd-empty)) .cd-btn:hover { border-color: #C5A15B; background: #C5A15B; color: #0C2014 !important; }
+
+html:has(.site-header) .cd-root:has(:is(.cd-lines, .cd-empty)) :is(.cd-btn--solid, .cd-empty .btn) { background: #0C2014 !important; color: #F8F5EF !important; }
+html:has(.site-header) .cd-root:has(:is(.cd-lines, .cd-empty)) :is(.cd-btn--solid, .cd-empty .btn):hover { background: #C5A15B !important; color: #0C2014 !important; }

@@ -2,6 +2,7 @@
 
 import { useRef } from 'react';
 import { DressCardView } from '@/components/shop/DressTile';
+import { Arrow } from '@/components/shop/ProductGallery';
 import type { DressCardData } from '@/server/services/rental-catalog.queries';
 
 /** Affichage en carrousel : 3 cartes à la fois sur ordinateur, 1 sur téléphone, avec une flèche de chaque côté (en boucle). */
@@ -28,10 +29,10 @@ export function DressSlider({ dresses }: { dresses: readonly DressCardData[] }) 
       {dresses.length > 1 && (
         <>
           <button type="button" className="ds__arrow is-prev" aria-label="Robes précédentes" onClick={() => move(-1)}>
-            ‹
+            <Arrow direction="prev" />
           </button>
           <button type="button" className="ds__arrow is-next" aria-label="Robes suivantes" onClick={() => move(1)}>
-            ›
+            <Arrow direction="next" />
           </button>
         </>
       )}
