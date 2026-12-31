@@ -297,11 +297,15 @@ export function CollectionLoop({ collections, dresses }: { collections: readonly
         )}
       </header>
       <div className="cl-loop__row cl-view" role="group" aria-label="Affichage des robes">
-        <button type="button" className="btn-secondary" aria-pressed={view === 'drag'} onClick={() => setView('drag')}>
-          Grille à glisser
+        <button type="button" className="btn-secondary" aria-pressed={view === 'drag'} aria-label="Grille à glisser" title="Grille à glisser" onClick={() => setView('drag')}>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" />
+          </svg>
         </button>
-        <button type="button" className="btn-secondary" aria-pressed={view === 'slider'} onClick={() => setView('slider')}>
-          Carrousel
+        <button type="button" className="btn-secondary" aria-pressed={view === 'slider'} aria-label="Carrousel" title="Carrousel" onClick={() => setView('slider')}>
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+            <path d="M7 5h10v14H7zM3 8v8M21 8v8" />
+          </svg>
         </button>
       </div>
       <div className="cl-loop__dock" data-nodrag="">

@@ -50,14 +50,15 @@ html:has(.site-header) main#contenu :is(.moments, .shooting) { padding-block: 0;
 /* Collections : titre centré comme les autres sections, choix de l'affichage, carrousel. */
 .cl-sec .cl-sec__head { flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .cl-sec__title { width: 100%; max-width: 40rem; }
-.cl-sec .cl-sec__head h2.ed__title { font: 300 clamp(1.7rem, 28cqi, 7.5rem)/0.95 var(--font-title); text-transform: uppercase; }
+html:has(.site-header) main#contenu .cl-sec .cl-sec__head h2.ed__title { font-size: min(var(--section-title, 3rem), 17cqi); line-height: 1; text-transform: uppercase; }
 .cl-view { justify-content: center; padding-block: 0 1rem; }
 .cl-sec .cl-loop[hidden] { display: none; }
-.ds { position: relative; padding: 0 1rem 2rem; }
+.ds { position: relative; max-width: 21rem; margin-inline: auto; padding: 0 1.75rem 2rem; }
 .ds__track { display: flex; gap: 1rem; margin: 0; padding: 0; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
 .ds__item { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; }
 .ds .dc__imgs, .ds .dc__slides { touch-action: auto; }
 .ds__arrow { position: absolute; top: 40%; z-index: 13; display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border: 0; border-radius: 50%; background: #FFFFFF; color: var(--color-green); font-size: 1.75rem; line-height: 1; box-shadow: 0 2px 12px rgb(0 0 0 / 0.3); cursor: pointer; }
-.ds__arrow.is-prev { left: 0.5rem; }
-.ds__arrow.is-next { right: 0.5rem; }
-@media (min-width: 761px) { .ds__item { flex-basis: calc((100% - 2rem) / 3); } }
+.ds__arrow.is-prev { left: 0; }
+.ds__arrow.is-next { right: 0; }
+@media (min-width: 761px) { .ds { max-width: 62rem; } .ds__item { flex-basis: calc((100% - 2rem) / 3); } }
+html:has(.site-header) .cl-view .btn-secondary { display: inline-grid; place-items: center; width: 3rem; min-width: 0; height: 3rem; min-height: 0; padding: 0; border-radius: 50%; }
