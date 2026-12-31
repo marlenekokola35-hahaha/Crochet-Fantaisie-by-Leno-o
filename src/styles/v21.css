@@ -352,3 +352,19 @@ html:has(.site-header) .header-end .menu-toggle { position: static; left: auto; 
 @media (min-width: 60rem) {
   html:has(.site-header) .site-header .header-links { display: none !important; }
 }
+
+/* En-tête au-dessus d'un fond clair (CTA, images du Shooting). */
+html.on-light:not(.mm-open) body .site-header .header-end :is(.header-icon-btn, .mm-toggle, a:not(.header-cta), button) { color: var(--color-green) !important; }
+html.on-light:not(.mm-open) body .site-header .header-end .header-cta { background: var(--color-green) !important; color: #F8F5EF !important; }
+
+/* Panneau du menu sur ordinateur (30 déc. 2026). */
+@media (min-width: 60rem) {
+  html.mm-open:has(.site-header) body .site-header .brand { grid-column: 1; justify-self: start; }
+  html:has(.site-header) .mm-overlay .mm-body { justify-content: safe center; padding: 8rem var(--gutter) 1rem; }
+  html:has(.site-header) .mm-overlay .mm-links { grid-template-columns: auto auto; grid-auto-flow: row dense; justify-content: center; align-content: center; align-items: center; justify-items: start; column-gap: 10vw; row-gap: 1.5vh; text-align: left; }
+  html:has(.site-header) .mm-overlay .mm-links > li { grid-column: 1; width: auto; margin: 0; }
+  html:has(.site-header) .mm-overlay .mm-links > li.mm-mask--small { grid-column: 2; margin: 0; }
+  html:has(.site-header) .mm-overlay .mm-link { justify-content: flex-start; }
+  html:has(.site-header) .mm-overlay .mm-link:not(.mm-link--small) { font-size: min(3.5rem, 8vh); }
+  html:has(.site-header) .mm-overlay .mm-foot { display: flex; justify-content: space-between; align-items: center; padding: 1rem 7rem 1rem var(--gutter); }
+}

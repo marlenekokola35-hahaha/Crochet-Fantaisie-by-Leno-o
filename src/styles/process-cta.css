@@ -43,8 +43,8 @@ html:has(.site-header) main#contenu .teaser::after {
 }
 
 /* ---------- 4. Appel à l'action plein écran, après le contact (30 déc. 2026), sans dégradé ----------
-   Bande verte unie sous l'en-tête. Téléphone : photo puis texte. Ordinateur : texte vert posé à gauche, sur le fond beige de la photo. */
-.cta-lenoo { --cta-bg: #143524; position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; padding-top: var(--header-h, 72px); overflow: hidden; background: var(--cta-bg); color: #F8F5EF; }
+   La photo monte jusqu'en haut. Téléphone : photo puis texte. Ordinateur : texte vert posé à gauche, sur le fond beige de la photo. */
+.cta-lenoo { --cta-bg: var(--color-green); position: relative; display: flex; flex-direction: column; min-height: 100vh; min-height: 100svh; overflow: hidden; background: var(--cta-bg); color: #F8F5EF; }
 .cta-lenoo__photo { position: relative; flex: 1 1 0; min-height: 52svh; background: #E0CFBC; }
 .cta-lenoo__photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .cta-lenoo__body { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding: 1.5rem clamp(1.5rem, 6vw, 2.5rem) clamp(1.75rem, 6vw, 2.5rem); }
@@ -60,8 +60,7 @@ html:has(.site-header) .cta-lenoo .hero-collection { margin-top: 0; min-height: 
 /* Sur téléphone le bouton prend la largeur de la carte ; il reste le gabarit du DS (le libellé passe à la ligne si besoin). */
 html:has(.site-header) main#contenu .cta-lenoo .btn-process { justify-self: stretch; }
 @media (min-width: 900px) {
-  .cta-lenoo { padding-top: max(var(--header-h, 72px), 6rem); }
-  .cta-lenoo__photo { position: absolute; inset: max(var(--header-h, 72px), 6rem) 0 0; min-height: 0; }
+  .cta-lenoo__photo { position: absolute; inset: 0; min-height: 0; }
   .cta-lenoo__photo img { object-position: 45% center; }
   .cta-lenoo__body { align-self: flex-start; width: min(34rem, 42%); margin-block: auto; padding: 2rem 0 2rem clamp(2rem, 5vw, 5rem); }
   .cta-lenoo__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.85rem 1rem; }

@@ -23,17 +23,13 @@ export function ShootingRail({ children }: { children: ReactNode }) {
     return () => observer.disconnect();
   }, []);
 
-  // La hauteur de la section donne la course du défilement : un pixel vertical pour un pixel horizontal.
-  useEffect(() => {
-    const section = ref.current?.closest('section');
-    if (!section) return;
-    section.style.height = pinned ? `calc(100svh + ${distance}px)` : '';
-  }, [pinned, distance]);
-
+  // La hauteur du bloc donne la course du défilement : un pixel vertical pour un pixel horizontal.
   return (
-    <div ref={ref} className={pinned ? 'rail is-pinned' : 'rail'}>
-      <div ref={track} className="rail__track" style={pinned ? { transform: `translate3d(${-progress * distance}px, 0, 0)` } : undefined}>
-        {children}
+    <div ref={ref} className={pinned ? 'rail is-pinned' : 'rail'} style={pinned ? { height: `calc(100svh + ${distance}px)` } : undefined}>
+      <div className="rail__pin" data-header-light="">
+        <div ref={track} className="rail__track" style={pinned ? { transform: `translate3d(${-progress * distance}px, 0, 0)` } : undefined}>
+          {children}
+        </div>
       </div>
     </div>
   );

@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useScrollProgress } from './useScrollProgress';
 
 interface Props {
   items: readonly string[];
@@ -9,32 +8,34 @@ interface Props {
   images: readonly string[];
 }
 
-/** Animation « Ce que vous allez aimer » : sur ordinateur la section reste épinglée et le défilement passe d'un moment à l'autre ; sur téléphone, on touche un nom. */
+/** Les moments défilent seuls, 3 s chacun (durée reprise par le trait de progression en CSS). Le défilement de la page ne les pilote pas. */
 export function MomentsShowcase({ items, details, images }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
-  const progress = useScrollProgress(ref, '(min-width: 761px) and (prefers-reduced-motion: no-preference)');
+  const [playing, setPlaying] = useState(false);
   const image = (i: number) => images[i % images.length] ?? '';
 
+  // Ne tourne que lorsque la section est à l'écran ; rien d'automatique avec « réduire les animations ».
   useEffect(() => {
-    if (progress !== null) setActive(Math.min(items.length - 1, Math.floor(progress * items.length)));
-  }, [progress, items.length]);
+    const node = ref.current;
+    if (!node || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const observer = new IntersectionObserver(([entry]) => setPlaying(Boolean(entry?.isIntersecting)), { threshold: 0.25 });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
 
-  // Épinglé : on défile jusqu'à la tranche du moment choisi, sinon le défilement reprendrait la main.
-  function choose(i: number) {
-    setActive(i);
-    const section = ref.current?.closest('section');
-    if (progress === null || !section) return;
-    const top = section.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: top + ((i + 0.5) / items.length) * (section.offsetHeight - window.innerHeight), behavior: 'smooth' });
-  }
+  useEffect(() => {
+    if (!playing) return undefined;
+    const timer = window.setTimeout(() => setActive((active + 1) % items.length), 3000);
+    return () => window.clearTimeout(timer);
+  }, [playing, active, items.length]);
 
   return (
-    <div ref={ref} className="ms">
+    <div ref={ref} className={playing ? 'ms is-playing' : 'ms'}>
       <ul className="ms__list">
         {items.map((label, i) => (
           <li key={label}>
-            <button type="button" className={i === active ? 'ms__item is-on' : 'ms__item'} aria-pressed={i === active} onClick={() => choose(i)}>
+            <button type="button" className={i === active ? 'ms__item is-on' : 'ms__item'} aria-pressed={i === active} onClick={() => setActive(i)}>
               {label}
               <span className="ms__detail">{details[i]}</span>
             </button>
@@ -43,7 +44,7 @@ export function MomentsShowcase({ items, details, images }: Props) {
       </ul>
       <div className="ms__thumbs" aria-hidden="true">
         {items.map((label, i) => (
-          <button key={label} type="button" tabIndex={-1} className={i === active ? 'is-on' : ''} onClick={() => choose(i)}>
+          <button key={label} type="button" tabIndex={-1} className={i === active ? 'is-on' : ''} onClick={() => setActive(i)}>
             <img src={image(i)} alt="" loading="lazy" />
           </button>
         ))}

@@ -13,6 +13,7 @@ import { CollectionLoop } from '@/components/landing/CollectionLoop';
 import { FaqExtract } from '@/components/landing/FaqExtract';
 import { FinalCta } from '@/components/landing/FinalCta';
 import { GalleryBlock } from '@/components/landing/GalleryBlock';
+import { HeaderTone } from '@/components/landing/HeaderTone';
 import { LenooCta } from '@/components/landing/LenooCta';
 import { OccasionsBlock } from '@/components/landing/OccasionsBlock';
 import { ProcessusBlock } from '@/components/landing/ProcessusBlock';
@@ -93,6 +94,7 @@ export default async function HomePage() {
         <VideosBlock videos={videos.gallery} />
       )}
       <FinalCta whatsappHref={settings.whatsappLink} reservationOpen={RESERVATION_ENABLED} />
+      <HeaderTone />
       <LenooCta whatsappHref={settings.whatsappLink} reservationOpen={RESERVATION_ENABLED} />
       <SmoothScroll />
       <JsonLd

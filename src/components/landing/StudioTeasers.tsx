@@ -25,13 +25,17 @@ export function PhotographersTeaser() {
           {PHOTOGRAPHERS.blocks.map((block, i) => (
             <article key={block.title} className="rail__card">
               <img src={images[i % images.length]} alt="" loading="lazy" />
-              <h3>{block.title}</h3>
-              <p>{block.text}</p>
+              <div className="rail__caption">
+                <h3>{block.title}</h3>
+                <p>{block.text}</p>
+              </div>
             </article>
           ))}
           <article className="rail__card">
             <img src="/brand/cta-lenoo-portrait.webp" alt="" loading="lazy" />
-            <p>{PHOTOGRAPHERS.lead}</p>
+            <div className="rail__caption">
+              <p>{PHOTOGRAPHERS.lead}</p>
+            </div>
           </article>
         </ShootingRail>
       </div>

@@ -2,11 +2,11 @@
 
 import { useEffect, useState, type RefObject } from 'react';
 
-/** Avancement (0 à 1) dans la section épinglée qui contient `ref` ; `null` quand l'épinglage est coupé (requête `media` non remplie). */
+/** Avancement (0 à 1) dans le bloc épinglé `ref` ; `null` quand l'épinglage est coupé (requête `media` non remplie). */
 export function useScrollProgress(ref: RefObject<HTMLElement | null>, media: string): number | null {
   const [progress, setProgress] = useState<number | null>(null);
   useEffect(() => {
-    const section = ref.current?.closest('section');
+    const section = ref.current;
     if (!section) return undefined;
     const query = window.matchMedia(media);
     const update = () => {

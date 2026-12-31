@@ -12,7 +12,7 @@ import { ProcessLinkLabel } from './ProcessLinkLabel';
 export function LenooCta({ whatsappHref, reservationOpen }: { whatsappHref: string | null; reservationOpen: boolean }) {
   return (
     <section className="cta-lenoo" aria-labelledby="cta-lenoo-title">
-      <div className="cta-lenoo__photo">
+      <div className="cta-lenoo__photo" data-header-light="">
         {/* Chemins locaux : ces deux images sont servies par le site, sans synchro Cloudinary. */}
         <picture>
           <source media="(min-width: 900px)" srcSet="/brand/cta-lenoo-large.webp" width={2572} height={941} />
