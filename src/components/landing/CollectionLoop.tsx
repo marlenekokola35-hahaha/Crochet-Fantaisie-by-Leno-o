@@ -4,6 +4,8 @@ import { gsap } from 'gsap';
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { DressCardView } from '@/components/shop/DressTile';
+import { SwashTitle } from '@/components/shop/SwashText';
+import { DressSlider } from './DressSlider';
 import { COLLECTIONS_SECTION } from '@/content/purchase';
 import { COLLECTION_PATH, collectionPath } from '@/lib/constants/routes';
 import { computeLoopLayout, wrap } from '@/lib/shop/collection-loop';
@@ -36,6 +38,7 @@ export function CollectionLoop({ collections, dresses }: { collections: readonly
   const tabs = useMemo(() => buildTabs(collections, dresses), [collections, dresses]);
   const [index, setIndex] = useState(0);
   const [garment, setGarment] = useState<Garment | ''>('');
+  const [view, setView] = useState<'drag' | 'slider'>('drag');
   const [size, setSize] = useState<{ width: number; height: number } | null>(null);
   const section = useRef<HTMLDivElement>(null);
   const tiles = useRef<Array<HTMLLIElement | null>>([]);
@@ -66,6 +69,7 @@ export function CollectionLoop({ collections, dresses }: { collections: readonly
     const measure = () => {
       const width = element.offsetWidth;
       const height = element.offsetHeight;
+      if (!width) return;
       // La barre d'adresse d'un téléphone change un peu la hauteur en défilant : la grille n'est pas recalculée pour si peu.
       setSize((previous) => (previous && previous.width === width && Math.abs(previous.height - height) < 120 ? previous : { width, height }));
     };
@@ -75,6 +79,10 @@ export function CollectionLoop({ collections, dresses }: { collections: readonly
   }, []);
 
   useEffect(() => place(), [place, shown]);
+
+  useEffect(() => {
+    if (view === 'drag') window.dispatchEvent(new Event('resize'));
+  }, [view]);
 
   useEffect(() => {
     if (!animateIn.current) return;
@@ -274,7 +282,11 @@ export function CollectionLoop({ collections, dresses }: { collections: readonly
   return (
     <section id="collections" className="cl-sec" aria-labelledby="collections-title">
       <header className="cl-sec__head">
-        <h2 id="collections-title">{COLLECTIONS_SECTION.title}</h2>
+        <div className="ed__head cl-sec__title">
+          <h2 id="collections-title" className="ed__title">
+            <SwashTitle text={COLLECTIONS_SECTION.title} />
+          </h2>
+        </div>
         <Link className="btn-secondary" href={COLLECTION_PATH} data-track="collection_link">
           {COLLECTIONS_SECTION.all}
         </Link>
@@ -284,6 +296,14 @@ export function CollectionLoop({ collections, dresses }: { collections: readonly
           </Link>
         )}
       </header>
+      <div className="cl-loop__row cl-view" role="group" aria-label="Affichage des robes">
+        <button type="button" className="btn-secondary" aria-pressed={view === 'drag'} onClick={() => setView('drag')}>
+          Grille à glisser
+        </button>
+        <button type="button" className="btn-secondary" aria-pressed={view === 'slider'} onClick={() => setView('slider')}>
+          Carrousel
+        </button>
+      </div>
       <div className="cl-loop__dock" data-nodrag="">
         {tabs.length > 1 && (
           <div className="cl-loop__row" role="group" aria-label="Collections">
@@ -308,7 +328,7 @@ export function CollectionLoop({ collections, dresses }: { collections: readonly
           })}
         </div>
       </div>
-      <div className="cl-loop" ref={section}>
+      <div className="cl-loop" ref={section} hidden={view !== 'drag'}>
       <ul className="cl-loop__world" style={{ visibility: layout ? 'visible' : 'hidden' }} onDragStart={(event) => event.preventDefault()}>
         {shown.map((dress, i) => (
           <li
@@ -334,6 +354,7 @@ export function CollectionLoop({ collections, dresses }: { collections: readonly
       </div>
 
       </div>
+      {view === 'slider' && <DressSlider key={`${position}-${garment}`} dresses={shown} />}
     </section>
   );
 }

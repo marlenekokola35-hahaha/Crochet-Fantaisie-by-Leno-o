@@ -9,9 +9,8 @@ const DRESS_HEIGHT_VS_SCREEN = 1.75;
 const DRESS_WIDTH_ON_PHONE = 0.62;
 
 /**
- * Robe 3D épinglée, avec le grand titre CENTRÉ au milieu de l'écran (15 déc. 2026). Pendant 200 % de la hauteur d'écran la scène reste fixe : la robe fait un tour
- * complet et la caméra descend le long de la robe en défilant, comme sur la vidéo de référence. Puis TOUTE la scène (robe + titre) monte avec le texte d'introduction
- * (les enfants), qui arrive juste en dessous : plus rien ne reste collé pendant que le texte monte.
+ * Robe 3D épinglée (30 déc. 2026) : pendant qu'elle fait son tour et que la caméra la descend, le grand titre puis le texte d'introduction
+ * (les enfants) défilent PAR-DESSUS. La rotation dure exactement le temps de leur passage.
  * Même rendu sur ordinateur et sur téléphone : la robe est plus grande que l'écran (elle remplit la largeur d'un téléphone).
  * Animation réduite : robe entière et immobile. Le défilement est fluidifié par Lenis sur ordinateur.
  */
@@ -117,14 +116,18 @@ export function DressScene({ children }: { children?: ReactNode }) {
       <div ref={pinRef} className="intro3d__pin">
         <div className="intro3d__stage">
           <canvas ref={canvasRef} className="intro3d__canvas" role="img" aria-label="Robe verte en crochet, en 3D" />
-          <h2 id="intro3d-title" className="intro3d__title">
-            {/* Deux lettres en calligraphie (13 déc. 2026), comme les autres titres du site : le « a » d'élégance et le « l » de maille. */}
-            <SwashText text="L’élég{a}nce prend forme, " />
-            <em>maille après</em> <SwashText text="mai{l}le" />
-          </h2>
+        </div>
+        <div className="intro3d__flow">
+          <div className="intro3d__head">
+            <h2 id="intro3d-title" className="intro3d__title">
+              {/* Deux lettres en calligraphie (13 déc. 2026), comme les autres titres du site : le « a » d'élégance et le « l » de maille. */}
+              <SwashText text="L’élég{a}nce prend forme, " />
+              <em>maille après</em> <SwashText text="mai{l}le" />
+            </h2>
+          </div>
+          {children}
         </div>
       </div>
-      {children}
     </section>
   );
 }

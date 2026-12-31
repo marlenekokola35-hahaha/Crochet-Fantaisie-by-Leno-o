@@ -141,7 +141,7 @@ export function LandingContactForm({ whatsappHref }: { whatsappHref: string | nu
         <div className="cx__field">
           <label htmlFor={id('contact')}>{copy.contactLabel}</label>
           <input
-            {...describe('contact', `${id('contact')}-help`)}
+            {...describe('contact')}
             className="cx__input"
             type="text"
             name="contact"
@@ -154,13 +154,7 @@ export function LandingContactForm({ whatsappHref }: { whatsappHref: string | nu
             value={values.contact}
             onChange={(event) => change('contact', event.target.value)}
           />
-          {errors.contact ? (
-            fieldError('contact')
-          ) : (
-            <p id={`${id('contact')}-help`} className="cx__help">
-              {copy.contactHelp}
-            </p>
-          )}
+          {errors.contact ? fieldError('contact') : null}
         </div>
       </div>
 

@@ -19,18 +19,18 @@ describe('accueil 15 déc. : scène 3D, titre centré, toute la scène monte ave
     const order = ['intro3d__pin', 'intro3d__stage', 'intro3d__canvas', 'intro3d__title'].map((name) => html.indexOf(name));
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(order.every((index) => index > -1)).toBe(true);
-    expect(html.indexOf('id="suite"')).toBeGreaterThan(html.lastIndexOf('</h2>')); // le texte n'est plus posé sur la scène
+    expect(html.indexOf('id="suite"')).toBeGreaterThan(html.lastIndexOf('</h2>')); // le texte suit le titre, devant la robe
     expect(html).not.toMatch(/intro3d__hero|intro3d__content/);
   });
 
-  it('styles : scène épinglée 200 % de la hauteur d’écran, titre centré et plus collé en haut, texte qui suit dans le flux', () => {
+  it('styles : la scène reste collée pendant que le titre et le texte passent devant', () => {
     const css = style('home-intro.css');
-    expect(rule(css, '.intro3d__pin {')).toMatch(/height: 300svh/);
-    expect(rule(css, '.intro3d__stage {')).toMatch(/position: sticky; top: 0;[^}]*display: grid; place-items: center;[^}]*height: 100svh/);
+    expect(rule(css, '.intro3d__pin {')).toMatch(/display: grid/);
+    expect(rule(css, '.intro3d__stage {')).toMatch(/grid-area: 1 \/ 1;[^}]*position: sticky; top: 0;[^}]*height: 100svh/);
     const title = rule(css, 'main#contenu .intro3d__title {');
     expect(title).toMatch(/position: relative/);
     expect(title).not.toMatch(/sticky/); // plus de titre collé pendant que le texte monte
-    expect(rule(css, '.intro3d > :not(.intro3d__pin)')).toMatch(/position: relative; z-index: 1/);
+    expect(rule(css, '.intro3d__flow {')).toMatch(/position: relative; z-index: 1/);
   });
 });
 
