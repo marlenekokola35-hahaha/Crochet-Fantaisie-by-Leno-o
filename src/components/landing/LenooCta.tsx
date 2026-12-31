@@ -16,7 +16,7 @@ export function LenooCta({ whatsappHref, reservationOpen }: { whatsappHref: stri
         {/* Chemins locaux : ces deux images sont servies par le site, sans synchro Cloudinary. */}
         <picture>
           <source media="(min-width: 900px)" srcSet="/brand/cta-lenoo-large.webp" width={2572} height={941} />
-          <img src="/brand/cta-lenoo-portrait.webp" alt={HOME_CTA.photoAlt} width={1440} height={1280} loading="lazy" />
+          <img src="/brand/cta-lenoo-mobile.webp" alt={HOME_CTA.photoAlt} width={1296} height={2304} loading="lazy" />
         </picture>
       </div>
       <div className="cta-lenoo__body">

@@ -382,3 +382,17 @@ html.on-light:not(.mm-open) body .site-header .header-end .header-cta { backgrou
 
 html:has(.site-header) .cd-root:has(:is(.cd-lines, .cd-empty)) :is(.cd-btn--solid, .cd-empty .btn) { background: #0C2014 !important; color: #F8F5EF !important; }
 html:has(.site-header) .cd-root:has(:is(.cd-lines, .cd-empty)) :is(.cd-btn--solid, .cd-empty .btn):hover { background: #C5A15B !important; color: #0C2014 !important; }
+
+/* FAQ : accordéon au survol (31 déc. 2026). */
+html:has(.site-header) :is(.faq-x, .cf-faq) { display: grid; gap: 0; }
+html:has(.site-header) :is(.faq-x, .cf-faq) details { margin: 0; padding: 0; border: 0; border-bottom: 1px solid color-mix(in srgb, currentColor 16%, transparent); border-radius: 0; background: none; interpolate-size: allow-keywords; }
+html:has(.site-header) :is(.faq-x, .cf-faq) summary { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin: 0; padding: 1.125rem 0.25rem; list-style: none; cursor: pointer; font-family: var(--font-body); font-size: clamp(1.0625rem, 2.4vw, 1.4375rem); font-weight: 600; letter-spacing: -0.02em; transition: background-color 0.6s, padding 0.35s; }
+html:has(.site-header) :is(.faq-x, .cf-faq) summary::-webkit-details-marker { display: none; }
+html:has(.site-header) :is(.faq-x, .cf-faq) summary:hover { background: color-mix(in srgb, currentColor 8%, transparent); transition: background-color 0.08s, padding 0.35s; }
+html:has(.site-header) :is(.faq-x, .cf-faq) details summary::after { content: ''; flex: none; width: 14px; height: 14px; background: var(--color-gold, #C5A15B); transition: scale 0.35s, rotate 0.35s; }
+html:has(.site-header) :is(.faq-x, .cf-faq) details[open] summary { padding-left: 0.875rem; }
+html:has(.site-header) :is(.faq-x, .cf-faq) details[open] summary::after { content: ''; scale: 0.5; rotate: 45deg; }
+html:has(.site-header) :is(.faq-x, .cf-faq) details p { margin: 0; padding: 0 0.875rem 1.25rem; max-width: 56ch; opacity: 0.8; }
+html:has(.site-header) :is(.faq-x, .cf-faq) details::details-content { block-size: 0; overflow: clip; transition: block-size 0.55s cubic-bezier(0.7, 0, 0.2, 1), content-visibility 0.55s allow-discrete; }
+html:has(.site-header) :is(.faq-x, .cf-faq) details[open]::details-content { block-size: auto; }
+@media (prefers-reduced-motion: reduce) { html:has(.site-header) :is(.faq-x, .cf-faq) :is(summary, summary::after, details::details-content) { transition: none; } }

@@ -13,7 +13,7 @@ export function FaqExtract({ rules }: { rules: SiteRules }) {
     <EditorialSection id="faq" title={HOME_FAQ.title} tag={HOME_FAQ.tag} tone="light">
       <div className="faq-x">
         {items.map((item) => (
-          <details key={item.id}>
+          <details key={item.id} {...{ name: 'faq-accueil' }}>
             <summary>{item.question}</summary>
             <p>{item.answer}</p>
           </details>

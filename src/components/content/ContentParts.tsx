@@ -86,7 +86,7 @@ export function FaqList({ items }: { items: readonly RentalFaqItem[] }) {
   return (
     <div className="cf-faq">
       {items.map((item) => (
-        <details key={item.id} id={item.id} className="cf-faq__item">
+        <details key={item.id} id={item.id} className="cf-faq__item" {...{ name: 'faq' }}>
           <summary>{item.question}</summary>
           <p>{item.answer}</p>
         </details>
