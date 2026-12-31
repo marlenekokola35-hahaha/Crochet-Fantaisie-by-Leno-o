@@ -92,8 +92,8 @@ export default async function HomePage() {
       ) : (
         <VideosBlock videos={videos.gallery} />
       )}
-      <LenooCta whatsappHref={settings.whatsappLink} reservationOpen={RESERVATION_ENABLED} />
       <FinalCta whatsappHref={settings.whatsappLink} reservationOpen={RESERVATION_ENABLED} />
+      <LenooCta whatsappHref={settings.whatsappLink} reservationOpen={RESERVATION_ENABLED} />
       <SmoothScroll />
       <JsonLd
         data={{

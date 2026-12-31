@@ -1,4 +1,4 @@
-/* Menu du téléphone (meilleur_menu.html), aux couleurs de la charte. Sous 700 px seulement ; au-delà, l'ancien menu à rideaux (MenuModal) sert.
+/* Menu du téléphone (meilleur_menu.html), aux couleurs de la charte. À toutes les largeurs depuis le 30 déc. 2026.
    Le panneau (z-index 39) est SOUS l'en-tête (z-index 40) : le logo et le bouton restent visibles et touchables pendant que le menu est ouvert. */
 
 /* ---------- Bouton : deux traits qui deviennent une croix ---------- */
@@ -32,7 +32,7 @@ html.mm-open .mm-toggle { color: var(--color-gold); }
 .mm-meta { margin: 0; font-family: var(--font-body); font-size: 0.75rem; letter-spacing: 0.04em; color: color-mix(in srgb, var(--color-ivory) 62%, transparent); }
 
 /* ---------- Téléphone : panneau plein écran, bouton du menu dans l'en-tête (sa position suit le thème vert, voir en bas du fichier) ---------- */
-@media (max-width: 699px) {
+@media all {
   .mm-overlay { display: flex; }
   .mm-toggle { display: inline-grid; }
   .header-inner { justify-content: space-between; padding-inline: 1rem 0.75rem; }
@@ -50,7 +50,7 @@ html.mm-open .mm-toggle { color: var(--color-gold); }
 /* ---------- Accord avec le thème vert (en-tête fixe, logo à gauche sur téléphone) ----------
    Le thème vert (theme-vert.css) donne à la barre un fond vert dès qu'on a défilé (plus depuis le 12 déc.). Depuis le 13 déc. 2026 le bouton à deux traits est à DROITE, à côté du panier
    (dans `.header-end`, voir Header.tsx) : il n'est plus posé en absolu à gauche. Il est blanc sur le héros vert, or au survol et quand le menu est ouvert. */
-@media (max-width: 699px) {
+@media all {
   html:has(.site-header) .mm-toggle { color: #FFFFFF; }
   html:has(.site-header) .mm-toggle:hover { color: #C5A15B; }
   html.mm-open:has(.site-header) .mm-toggle { color: #C5A15B; }

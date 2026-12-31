@@ -73,7 +73,7 @@ describe('accueil v0.33 : processus, appel à l’action, fondu du héros', () =
 
   it('styles : même dégradé que Meëra (50 % → 70 % → 97 %) sous le héros et sur la photo du CTA', () => {
     expect(css).toMatch(/\.teaser::after[^}]*transparent 50%, rgb\(12 32 20 \/ 0\.5\) 70%, #0C2014 97%/);
-    expect(css).toMatch(/\.cta-lenoo__photo::after[^}]*transparent 50%, var\(--cta-bg-half\) 70%, var\(--cta-bg\) 97%/);
+    expect(css).not.toContain('.cta-lenoo__photo::after');
   });
 
   it('styles : sur ordinateur la colonne de gauche (titre + vidéo) est épinglée et le texte de droite défile ; plus de flèche sur le bouton', () => {

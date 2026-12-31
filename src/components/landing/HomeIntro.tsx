@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { ScrollLitText } from './ScrollLitText';
 import { BRAND_CONTACT, } from '@/content/teaser';
 import { formatPhoneDisplay } from '@/lib/shop/phone';
 import { whatsappLink } from '@/lib/shop/whatsapp';
@@ -12,6 +13,7 @@ export function HomeIntro({ contactEmail, reservationOpen }: { contactEmail: str
   return (
     <section className="home-intro" aria-label="Crochet Fantaisie by Leno’o">
       <div className="home-intro__block">
+        <ScrollLitText />
         <p className="home-intro__lead">Un univers où le savoir-faire artisanal rencontre l’élégance des grandes occasions.</p>
         <p>
           Des robes confectionnées par Leno’o, imaginées pour vos soirées, vos cérémonies et vos plus beaux moments. Découvrez des créations

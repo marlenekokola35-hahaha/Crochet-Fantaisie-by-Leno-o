@@ -128,7 +128,7 @@ export function MobileMenu({ items, contacts }: MobileMenuProps) {
   }, []);
 
   return (
-    <nav ref={rootRef} id="menu-mobile" className="mm-overlay" aria-label="Menu principal" {...(open ? {} : { 'aria-hidden': true })}>
+    <nav ref={rootRef} data-lenis-prevent="" id="menu-mobile" className="mm-overlay" aria-label="Menu principal" {...(open ? {} : { 'aria-hidden': true })}>
       <div className="mm-panels" aria-hidden="true">
         <div className="mm-panel mm-panel-top" />
         <div className="mm-panel mm-panel-bottom" />

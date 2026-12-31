@@ -17,6 +17,9 @@ export function PhotographersTeaser() {
           </h2>
           <span className="ed__tag">{HOME_PHOTOGRAPHERS.tag}</span>
           <p>{PHOTOGRAPHERS.intro}</p>
+          <Link className="btn-secondary" href="/photographes">
+            {HOME_PHOTOGRAPHERS.cta}
+          </Link>
         </div>
         <ShootingRail>
           {PHOTOGRAPHERS.blocks.map((block, i) => (
@@ -29,9 +32,6 @@ export function PhotographersTeaser() {
           <article className="rail__card">
             <img src="/brand/cta-lenoo-portrait.webp" alt="" loading="lazy" />
             <p>{PHOTOGRAPHERS.lead}</p>
-            <Link className="btn-secondary" href="/photographes">
-              {HOME_PHOTOGRAPHERS.cta}
-            </Link>
           </article>
         </ShootingRail>
       </div>

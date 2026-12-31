@@ -16,26 +16,24 @@ html:has(.site-header) main#contenu :is(.moments, .shooting) { padding-block: 0;
 .ms__visual img { position: absolute; inset: 0; opacity: 0; scale: 1.06; transition: opacity 0.6s, scale 1.2s; }
 .ms__visual img.is-on { opacity: 1; scale: 1; }
 @media (min-width: 761px) {
-  .moments__pin { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 0 4vw; align-items: center; }
-  .moments__pin .ed__head { align-self: start; grid-row: 1; }
-  .ms { grid-column: 2; grid-row: 1; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.2fr); align-items: start; gap: 1.5rem; }
-  .ms__list { align-self: end; }
+  .ms { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.2fr); align-items: center; gap: 2rem; }
   .ms__thumbs { flex-direction: column; }
-  .ms__visual { height: 70svh; }
+  .ms__visual { height: 48svh; }
 }
 @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
   .moments { height: calc(100svh + 2000px); }
   .moments__pin { position: sticky; top: 0; height: 100svh; align-content: center; padding-block: var(--header-h, 72px) 1rem; }
 }
 .shooting__pin { display: flex; flex-direction: column; justify-content: center; gap: 2rem; padding-block: 3rem; }
-.shooting__head { text-align: center; }
+.moments .ed__head, .shooting__head { display: flex; flex-direction: column; align-items: center; justify-self: center; width: 100%; max-width: 40rem; margin-inline: auto; text-align: center; gap: 0.75rem; }
+:is(.moments, .shooting) .ed__head :is(.ed__title, .ed__tag, p) { margin: 0; }
 .rail { margin-inline: calc(-1 * var(--gutter, 1.25rem)); overflow-x: auto; }
 .rail.is-pinned { overflow: hidden; }
 .rail__track { display: flex; gap: 0.75rem; width: max-content; padding-inline: var(--gutter, 1.25rem); will-change: transform; }
 .rail__card { width: 78vw; display: grid; gap: 0.6rem; align-content: start; justify-items: start; }
-.rail__card img { width: 100%; height: 36svh; object-fit: cover; }
+.rail__card img { width: 100%; height: 28svh; object-fit: cover; }
 .rail__card :is(h3, p) { margin: 0; }
-@media (min-width: 761px) { .rail__card { width: min(44vw, 40rem); } .rail__card img { height: 44svh; } }
+@media (min-width: 761px) { .rail__card { width: min(44vw, 40rem); } .rail__card img { height: 30svh; } }
 @media (prefers-reduced-motion: no-preference) {
   .shooting__pin { position: sticky; top: 0; min-height: 100svh; padding-block: calc(var(--header-h, 72px) + 0.5rem) 1rem; gap: 1.25rem; }
 }

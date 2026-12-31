@@ -5,7 +5,7 @@ import { COLLECTION_PATH, HOW_IT_WORKS_PATH } from '@/lib/constants/routes';
 import { ProcessLinkLabel } from './ProcessLinkLabel';
 
 /**
- * Appel à l'action placé juste avant le formulaire de contact (14 déc. 2026, réf. : CTA de Meëra) : plein écran (30 déc. 2026) : photo 16:9 sur ordinateur, portrait sur téléphone, fondue dans le vert,
+ * Appel à l'action placé juste avant le formulaire de contact (14 déc. 2026, réf. : CTA de Meëra) : plein écran (30 déc. 2026) : photo 16:9 sur ordinateur, portrait sur téléphone, sans dégradé, placé après le contact,
  * avec titre, texte, bouton principal « Réserver maintenant » (la collection ; WhatsApp si la réservation est fermée) et bouton secondaire
  * « Découvrir notre processus » (page /comment-ca-marche, sans flèche). Même dégradé que le bas du héros (process-cta.css).
  */
@@ -15,8 +15,8 @@ export function LenooCta({ whatsappHref, reservationOpen }: { whatsappHref: stri
       <div className="cta-lenoo__photo">
         {/* Chemins locaux : ces deux images sont servies par le site, sans synchro Cloudinary. */}
         <picture>
-          <source media="(min-width: 900px)" srcSet="/brand/cta-lenoo-large.webp" width={1672} height={941} />
-          <img src="/brand/cta-lenoo-portrait.webp" alt={HOME_CTA.photoAlt} width={960} height={1280} loading="lazy" />
+          <source media="(min-width: 900px)" srcSet="/brand/cta-lenoo-large.webp" width={2572} height={941} />
+          <img src="/brand/cta-lenoo-portrait.webp" alt={HOME_CTA.photoAlt} width={1440} height={1280} loading="lazy" />
         </picture>
       </div>
       <div className="cta-lenoo__body">
